@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Five Rooms - Look and Feel</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=IM+Fell+English:ital@0;1&family=Rajdhani:wght@500;700&family=Special+Elite&family=Inter:wght@400;600&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b0d;color:#d6d6d6;font:14px/1.5 Inter,system-ui,sans-serif}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:12px 16px;background:#141418;position:sticky;top:0;z-index:5}
+nav button{background:#22222a;color:#ccc;border:1px solid #33333d;padding:7px 14px;border-radius:6px;cursor:pointer;font:inherit}
+nav button.on{background:#e8e8ee;color:#111;border-color:#e8e8ee}
+.wrap{max-width:1280px;margin:0 auto;padding:16px}
+.stage{container-type:inline-size;position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:#000;font-size:.85cqw}
+.stage svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.ui{position:absolute;inset:0}
+.top{position:absolute;left:2cqw;right:2cqw;top:1.6cqw;display:flex;justify-content:space-between;align-items:flex-start}
+.title{font-size:1.9em}.sub{font-size:1.1em;opacity:.75}
+.btns{display:flex;gap:.8cqw}
+.btn{padding:.5cqw 1.2cqw;font-size:1.15em;cursor:pointer}
+.facts{position:absolute;right:2cqw;top:6.5cqw;width:21cqw;padding:1cqw 1.2cqw;font-size:1.1em}
+.facts h4{margin:0 0 .5cqw;font-size:1.05em;letter-spacing:.08em;text-transform:uppercase}
+.facts div{padding:.2cqw 0}
+.dlg{position:absolute;left:5cqw;right:5cqw;bottom:2.6cqw;padding:1.6cqw 2.2cqw}
+.who{font-size:1.25em;margin-bottom:.4cqw;letter-spacing:.05em}
+.line{font-size:1.6em;line-height:1.35;margin-bottom:1cqw}
+.ch{font-size:1.3em;padding:.45cqw 0}
+.ch.lock{opacity:.9}
+.tag{display:inline-block;font-size:.8em;padding:0 .6cqw;margin-right:.5cqw;border-radius:3px}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.card{background:#16161b;border:1px solid #26262e;border-radius:8px;padding:14px 18px}
+.card h3{margin:0 0 8px;font-size:15px}
+.card ul{margin:0;padding-left:18px}
+.sw{display:flex;gap:6px;margin:8px 0}.sw i{flex:1;height:34px;border-radius:4px;display:block;font:11px/34px monospace;text-align:center;font-style:normal;color:#0008}
+@media(max-width:800px){.notes{grid-template-columns:1fr}}
+
+/* HUB: sterile, severance */
+.hub .title{font:600 1.9em Inter;color:#1d2a33}.hub .sub{color:#3c525a}
+.hub .btn,.hub .facts{background:#e8ecef;color:#1d2a33;border:1px solid #9fb0b7}
+.hub .dlg{background:#e8ecef;color:#1d2a33;border:1px solid #9fb0b7;font-family:Inter}
+.hub .who{color:#4c6a73;font-weight:600;text-transform:uppercase;font-size:1em}
+.hub .ch{border-top:1px solid #c5d0d4}.hub .tag{background:#1d2a33;color:#e8ecef}
+/* MANSION */
+.mansion .title{font:1.9em 'IM Fell English';color:#f0dcae}.mansion .sub{font-style:italic;color:#d9c18a}
+.mansion .btn,.mansion .facts{background:linear-gradient(#e9d9b0,#d4bd84);color:#2b1a10;border:.3cqw double #7a5a1e;font-family:'IM Fell English'}
+.mansion .dlg{background:linear-gradient(#efe0b8,#dcc58c);color:#2b1a10;border:.45cqw double #7a5a1e;border-radius:.6cqw;font-family:'IM Fell English';box-shadow:0 0 3cqw #000a}
+.mansion .who{font-variant:small-caps;color:#7a1f2b;font-size:1.5em}.mansion .ch::before{content:"\2766  ";color:#7a1f2b}.mansion .line{font-style:italic}
+.mansion .tag{background:#7a1f2b;color:#f6e8c4}
+/* SHIP */
+.ship .title,.ship .who,.ship .sub{font-family:Rajdhani;letter-spacing:.14em;text-transform:uppercase;color:#7fe3ff}
+.ship .btn,.ship .facts{background:#071a2a99;color:#bdefff;border:1px solid #4fd2ff;font-family:Rajdhani;clip-path:polygon(0 0,calc(100% - 1cqw) 0,100% 1cqw,100% 100%,1cqw 100%,0 calc(100% - 1cqw))}
+.ship .dlg{background:#06182899;color:#d8f6ff;border:1px solid #4fd2ff;font-family:Rajdhani;font-weight:500;clip-path:polygon(0 0,calc(100% - 2cqw) 0,100% 2cqw,100% 100%,2cqw 100%,0 calc(100% - 2cqw));backdrop-filter:blur(6px)}
+.ship .ch::before{content:"[>] ";color:#4fd2ff}.ship .tag{background:#4fd2ff;color:#031}
+/* HADES */
+.hades .title,.hades .who{font-family:Cinzel;color:#e5c26a;letter-spacing:.08em}.hades .sub{color:#c9a24b;font-family:Cinzel}
+.hades .btn,.hades .facts{background:#1a0d10;color:#e5c26a;border:.2cqw solid #c9a24b;font-family:Cinzel;outline:.15cqw solid #c9a24b44;outline-offset:.3cqw}
+.hades .dlg{background:#1a0d10ee;color:#f3e6c4;border:.3cqw solid #c9a24b;outline:.15cqw solid #c9a24b66;outline-offset:.4cqw;font-family:Cinzel}
+.hades .line{font-size:1.45em}.hades .ch{border:.15cqw solid #c9a24b88;margin:.4cqw 0;padding:.5cqw 1cqw;color:#e5c26a}
+.hades .tag{background:#8c1c1c;color:#f3e6c4}
+/* CYBER */
+.cyber .title,.cyber .who{font-family:Rajdhani;font-weight:700;color:#ff3df2;text-shadow:0 0 .8cqw #ff3df2;letter-spacing:.1em}.cyber .sub{color:#35f0ff;font-family:Rajdhani}
+.cyber .btn,.cyber .facts{background:#12002ccc;color:#35f0ff;border:1px solid #35f0ff;font-family:Rajdhani;box-shadow:0 0 1cqw #35f0ff66}
+.cyber .dlg{background:#0d0022cc;color:#e8fbff;border:1px solid #ff3df2;font-family:Rajdhani;font-weight:500;box-shadow:0 0 2cqw #ff3df255,inset 0 0 2cqw #ff3df222}
+.cyber .ch::before{content:"// ";color:#35f0ff}.cyber .tag{background:#ff3df2;color:#12002c}
+.timeline{margin:.6cqw 0 1cqw;height:1.8cqw;background:#1b0b3a;border:1px solid #35f0ff;position:relative}
+.timeline b{position:absolute;top:0;bottom:0;width:.3cqw;background:#ff3df2;box-shadow:0 0 1cqw #ff3df2}
+.timeline span{position:absolute;top:-1.6cqw;font-size:.9em;color:#ff3df2}
+/* NARCOS */
+.narcos .title{font:1.9em 'Special Elite';color:#f4e27a;text-shadow:.1cqw .1cqw #000}.narcos .sub{font-family:'Special Elite';color:#d9c27a}
+.narcos .btn,.narcos .facts{background:#e8dcc0;color:#2a2013;border:1px solid #2a2013;font-family:'Special Elite';transform:rotate(-.6deg)}
+.narcos .dlg{background:transparent;padding:0;font-family:'Special Elite'}
+.narcos .who{color:#f4e27a;text-shadow:.1cqw .1cqw #000,-.1cqw -.1cqw #000}
+.narcos .line{color:#f9f1b0;font-size:1.9em;text-align:center;text-shadow:.12cqw .12cqw 0 #000,-.12cqw -.12cqw 0 #000,.12cqw -.12cqw 0 #000,-.12cqw .12cqw 0 #000}
+.narcos .chs{display:flex;gap:1cqw;justify-content:center}
+.narcos .ch{background:#e8dcc0;color:#2a2013;padding:.7cqw 1.2cqw;transform:rotate(-1deg);box-shadow:.2cqw .3cqw .8cqw #000a;flex:1;font-size:1.15em}
+.narcos .ch:nth-child(2){transform:rotate(.8deg)}.narcos .tag{background:#7a1f12;color:#f4e27a}
+/* JOURNAL */
+.journal{aspect-ratio:auto;font-size:14px;background:#1c1914;padding:24px;color:#2a2013}
+.paper{background:#e8dfc8;padding:22px;border-radius:4px;box-shadow:0 8px 30px #000a}
+.paper h2{margin:0 0 4px;font:700 22px 'IM Fell English',serif}
+.paper table{border-collapse:collapse;width:100%;margin-top:10px;font-size:13px}
+.paper th,.paper td{border:1px solid #b8a97e;padding:7px 9px;text-align:left;vertical-align:top}
+.paper th{background:#d6c9a4}
+.paper .hit{background:#f0c9c0;font-weight:600}
+.red{background:#2a2013;color:#2a2013;border-radius:2px;user-select:none}
+.id{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.id div{background:#d6c9a4;padding:8px;border-radius:3px;font-size:12px}
+</style></head>
+<body>
+<nav id="nav"></nav>
+<div class="wrap"><div id="view"></div><div class="notes" id="notes"></div></div>
+<script>
+const fig=(x,y,s,c1,c2,more='')=>`<g transform="translate(${x},${y}) scale(${s})"><circle cx="0" cy="-210" r="34" fill="${c2}"/><path d="M-30,-170 Q0,-185 30,-170 L72,0 H-72Z" fill="${c1}"/>${more}</g>`;
+const rnd=(()=>{let s=7;return()=>(s=(s*9301+49297)%233280)/233280})();
+
+/* ---------- HUB ---------- */
+function wallDoor(side,x0,x1,col,label){
+  const t=x=>x*300/560,b=x=>900-x*340/560,m=x=>side==='L'?x:1600-x;
+  const h0=b(x0)-t(x0),h1=b(x1)-t(x1);
+  const p=[[m(x0),t(x0)+h0*.2],[m(x1),t(x1)+h1*.2],[m(x1),b(x1)],[m(x0),b(x0)]];
+  const cx=(m(x0)+m(x1))/2,cy=(p[0][1]+p[3][1])/2;
+  return `<polygon points="${p.map(q=>q.join(',')).join(' ')}" fill="${col}" stroke="#fff3" stroke-width="2"/>
+  <polygon points="${p.map(q=>q.join(',')).join(' ')}" fill="url(#doorglow)" opacity=".5"/>
+  <text x="${cx}" y="${cy}" text-anchor="middle" font-family="Cinzel,serif" font-size="${Math.abs(x1-x0)*.5}" fill="#fff" opacity=".8">${label}</text>`;
+}
+const hubSVG=`<svg class="bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+<defs><linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d4a52"/><stop offset="1" stop-color="#1b2328"/></linearGradient>
+<radialGradient id="doorglow"><stop offset="0" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#000" stop-opacity=".1"/></radialGradient>
+<radialGradient id="lamp"><stop offset="0" stop-color="#e6fff5" stop-opacity=".9"/><stop offset="1" stop-color="#e6fff5" stop-opacity="0"/></radialGradient></defs>
+<rect width="1600" height="900" fill="#cfd8d6"/>
+<polygon points="0,0 560,300 560,560 0,900" fill="#b9c4c2"/><polygon points="1600,0 1040,300 1040,560 1600,900" fill="#aab6b4"/>
+<polygon points="0,0 1600,0 1040,300 560,300" fill="#e3ebea"/><polygon points="0,900 560,560 1040,560 1600,900" fill="url(#fl)"/>
+<rect x="560" y="300" width="480" height="260" fill="#9aa8a6"/>
+${[0,1,2].map(i=>{const y=60+i*90,x=300+i*30;return `<ellipse cx="800" cy="${y*0.35+20}" rx="${380-i*110}" ry="${6}" fill="#fff"/><ellipse cx="800" cy="${y*0.35+20}" rx="${380-i*110}" ry="${40}" fill="url(#lamp)" opacity=".5"/>`}).join('')}
+${wallDoor('L',20,150,'#6a1b26','I')}${wallDoor('L',200,300,'#8b6b1a','III')}${wallDoor('L',340,420,'#8a3b12','V')}
+${wallDoor('R',20,150,'#1b6a86','II')}${wallDoor('R',200,300,'#8a1b78','IV')}
+<rect x="740" y="390" width="120" height="170" fill="#3a4547" stroke="#fff4" stroke-width="2"/><circle cx="800" cy="480" r="10" fill="#cfd8d6"/><text x="800" y="380" text-anchor="middle" font-family="Cinzel,serif" font-size="22" fill="#4a5a5d">THE NIGHT</text>
+<ellipse cx="800" cy="840" rx="320" ry="20" fill="#0006"/>
+<g transform="translate(0,-170)"><rect x="600" y="745" width="400" height="26" fill="#2c3438"/><rect x="620" y="770" width="12" height="70" fill="#2c3438"/><rect x="968" y="770" width="12" height="70" fill="#2c3438"/>
+<rect x="760" y="700" width="80" height="45" fill="#16191b"/><rect x="767" y="707" width="66" height="32" fill="#7de3c4" opacity=".75"/>
+${fig(800,745,.85,'#2f3d44','#c9a98a')}</g>
+</svg>`;
+
+/* ---------- MANSION ---------- */
+let stairs='';for(let i=0;i<9;i++)stairs+=`<rect x="${100+i*48}" y="${700-i*52}" width="48" height="${200+i*52}" fill="${i%2?'#3a2014':'#4a2a1a'}"/><rect x="${100+i*48}" y="${700-i*52}" width="48" height="6" fill="#8a5a30"/>`;
+let keys='',bk='';for(let i=0;i<12;i++){keys+=`<rect x="${1010+i*40}" y="610" width="38" height="70" fill="#f1e8d2" stroke="#222"/>`;if(![2,6,9].includes(i)&&i<11)bk+=`<rect x="${1040+i*40}" y="610" width="22" height="42" fill="#111"/>`;}
+let cand='';for(let i=0;i<8;i++){const a=i/8*Math.PI*2,cx=Math.cos(a)*150,cy=Math.sin(a)*22;cand+=`<rect x="${cx-3}" y="${cy-22}" width="6" height="22" fill="#f1e8d2"/><circle cx="${cx}" cy="${cy-30}" r="22" fill="url(#flame)"/><circle cx="${cx}" cy="${cy-28}" r="5" fill="#ffe9a0"/>`;}
+const mansionSVG=`<svg class="bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs>
+<pattern id="dam" width="64" height="72" patternUnits="userSpaceOnUse"><rect width="64" height="72" fill="#4a1119"/><path d="M32 8Q46 36 32 64Q18 36 32 8Z" fill="#5c1822"/><circle cx="0" cy="0" r="6" fill="#5c1822"/><circle cx="64" cy="72" r="6" fill="#5c1822"/></pattern>
+<radialGradient id="flame"><stop offset="0" stop-color="#ffd27a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+<radialGradient id="glow" cx=".5" cy=".2" r=".9"><stop offset="0" stop-color="#ffb860" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient></defs>
+<rect width="1600" height="900" fill="url(#dam)"/><rect y="640" width="1600" height="260" fill="#2a1610"/><rect y="630" width="1600" height="14" fill="#8a5a30"/>
+<rect x="640" y="130" width="300" height="400" fill="#10131c" stroke="#8a5a30" stroke-width="10"/><circle cx="780" cy="300" r="60" fill="#d9d3b0" opacity=".25"/>
+${stairs}<line x1="100" y1="650" x2="532" y2="190" stroke="#8a5a30" stroke-width="8"/>
+<rect x="532" y="150" width="90" height="260" fill="#4a1119"/><path d="M545 400V235Q577 190 609 235V400Z" fill="none" stroke="#c9a24b" stroke-width="3" stroke-dasharray="6 5"/>
+<text x="577" y="300" text-anchor="middle" font-size="18" font-family="serif" fill="#c9a24b" opacity=".8">(painted)</text>
+<path d="M980 520H1540V820H980Z" fill="#0e0808"/><polygon points="980,520 1540,520 1470,400 1060,400" fill="#1a0f0f" stroke="#3a2222"/>${keys}${bk}
+<rect x="1130" y="605" width="38" height="80" fill="#ffd27a" opacity=".6"/><ellipse cx="1150" cy="640" rx="90" ry="70" fill="url(#flame)"/>
+<g transform="translate(800,0)"><line x1="0" y1="0" x2="0" y2="190" stroke="#c9a24b" stroke-width="4"/><ellipse cx="0" cy="190" rx="150" ry="22" fill="none" stroke="#c9a24b" stroke-width="5"/><g transform="translate(0,190)">${cand}</g></g>
+${fig(430,900,1.5,'#5b2a4a','#d6b898',`<path d="M-72,0 Q0,-60 72,0Z" fill="#7a3a64"/>`)}
+${fig(900,880,1.25,'#14141a','#caa88a')}
+<rect width="1600" height="900" fill="url(#glow)"/></svg>`;
+
+/* ---------- SHIP ---------- */
+let stars='';for(let i=0;i<90;i++)stars+=`<circle cx="${rnd()*1600}" cy="${rnd()*500}" r="${rnd()*1.8+.3}" fill="#fff" opacity="${rnd()*.8+.2}"/>`;
+let panels='';for(let i=0;i<10;i++)panels+=`<rect x="${130+i*125}" y="${700+Math.abs(i-4.5)*8}" width="100" height="46" rx="4" fill="#0a2a3d" stroke="#4fd2ff" stroke-opacity=".6"/><rect x="${140+i*125}" y="${712+Math.abs(i-4.5)*8}" width="${30+(i*17)%60}" height="6" fill="#4fd2ff"/><circle cx="${210+i*125}" cy="${735+Math.abs(i-4.5)*8}" r="4" fill="${i%3?'#7fffa0':'#ffb347'}"/>`;
+const shipSVG=`<svg class="bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs>
+<radialGradient id="pl" cx=".35" cy=".35"><stop offset="0" stop-color="#ffd9a8"/><stop offset=".6" stop-color="#c46a3a"/><stop offset="1" stop-color="#3a1608"/></radialGradient>
+<linearGradient id="hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe8ee"/><stop offset="1" stop-color="#9fb2bf"/></linearGradient></defs>
+<rect width="1600" height="900" fill="url(#hull)"/>
+<rect x="160" y="70" width="1280" height="560" rx="60" fill="#04070f" stroke="#7a8a96" stroke-width="14"/>${stars}
+<circle cx="1050" cy="380" r="230" fill="url(#pl)"/><ellipse cx="1050" cy="380" rx="360" ry="40" fill="none" stroke="#ffd9a8" stroke-opacity=".5" stroke-width="6" transform="rotate(-14 1050 380)"/>
+<circle cx="460" cy="190" r="40" fill="#8fe3ff" opacity=".12"/>
+<path d="M0 660 Q800 590 1600 660V900H0Z" fill="#c4d2dc"/><path d="M0 690 Q800 630 1600 690V900H0Z" fill="#0b1a28"/>${panels}
+<rect x="700" y="640" width="200" height="40" fill="#4fd2ff" opacity=".12"/>
+${fig(380,660,1,'#e9eff3','#2b3b48',`<ellipse cx="0" cy="-210" rx="44" ry="44" fill="#8fd8ff" opacity=".25" stroke="#fff"/>`)}
+</svg>`;
+
+/* ---------- HADES ---------- */
+let rays='';for(let i=0;i<24;i++){const a=i/24*Math.PI*2;rays+=`<line x1="800" y1="400" x2="${800+Math.cos(a)*700}" y2="${400+Math.sin(a)*700}" stroke="#c9a24b" stroke-opacity=".18" stroke-width="3"/>`;}
+const hadesSVG=`<svg class="bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs>
+<pattern id="key" width="60" height="40" patternUnits="userSpaceOnUse"><path d="M0 36H48V8H12V28H36V16H24" fill="none" stroke="#c9a24b" stroke-width="3"/></pattern>
+<radialGradient id="fire"><stop offset="0" stop-color="#ff6a2a"/><stop offset="1" stop-color="#8c1c1c" stop-opacity="0"/></radialGradient></defs>
+<rect width="1600" height="900" fill="#0b0a0e"/>${rays}<circle cx="800" cy="400" r="280" fill="#8c1c1c" opacity=".55"/><circle cx="800" cy="400" r="280" fill="none" stroke="#c9a24b" stroke-width="6"/>
+<rect y="0" width="1600" height="40" fill="url(#key)"/><rect y="860" width="1600" height="40" fill="url(#key)"/>
+<path d="M0 760 Q200 720 400 760T800 760T1200 760T1600 760V860H0Z" fill="#12343c"/><path d="M0 800 Q200 770 400 800T800 800T1200 800T1600 800V860H0Z" fill="#1a4a55"/>
+<g stroke="#c9a24b" stroke-width="5" fill="#120608">
+<path d="M1000 760V300H1060V760" /><path d="M980 300H1080L1060 270H1000Z"/><path d="M360 760V340H420V760"/><path d="M340 340H440L420 310H360Z"/></g>
+<g transform="translate(800,780)"><path d="M-110,0 L-70,-420 Q0,-470 70,-420 L110,0Z" fill="#8c1c1c" stroke="#c9a24b" stroke-width="6"/><circle cx="0" cy="-470" r="58" fill="#caa88a" stroke="#c9a24b" stroke-width="5"/>
+<path d="M-60,-490 Q-40,-600 0,-560 Q40,-600 60,-490 Q0,-540 -60,-490Z" fill="#ff6a2a" stroke="#c9a24b" stroke-width="3"/><path d="M-70,-420 Q0,-380 70,-420" fill="none" stroke="#c9a24b" stroke-width="4"/>
+<path d="M-160,-300 Q-140,-200 -110,-150 M160,-300 Q140,-200 110,-150" stroke="#c9a24b" stroke-width="5" fill="none"/></g>
+<g transform="translate(1300,800) scale(.9)"><path d="M-70,0 L-40,-300 Q0,-330 40,-300 L70,0Z" fill="#14202a" stroke="#c9a24b" stroke-width="4"/><circle cx="0" cy="-350" r="38" fill="#caa88a" stroke="#c9a24b" stroke-width="4"/><path d="M-20,-300 L-70,-200 L-100,-220" stroke="#c9a24b" stroke-width="5" fill="none"/><ellipse cx="-95" cy="-215" rx="30" ry="40" fill="none" stroke="#c9a24b" stroke-width="4"/></g>
+</svg>`;
+
+/* ---------- CYBER ---------- */
+let sky='';for(let i=0;i<22;i++){const w=60+rnd()*80,h=200+rnd()*380,x=i*75-20;sky+=`<rect x="${x}" y="${660-h}" width="${w}" height="${h}" fill="#0a0820" stroke="#35f0ff" stroke-opacity=".25"/>`;for(let j=0;j<10;j++)if(rnd()>.5)sky+=`<rect x="${x+8+(j%3)*(w/3.2)}" y="${660-h+14+Math.floor(j/3)*38}" width="8" height="14" fill="${rnd()>.5?'#ff3df2':'#35f0ff'}" opacity=".8"/>`;}
+let rain='';for(let i=0;i<110;i++){const x=rnd()*1600,y=rnd()*900;rain+=`<line x1="${x}" y1="${y}" x2="${x-10}" y2="${y+32}" stroke="#9fe8ff" stroke-opacity=".28"/>`;}
+const cyberSVG=`<svg class="bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs>
+<linearGradient id="cs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b0a55"/><stop offset=".7" stop-color="#7a145e"/><stop offset="1" stop-color="#ff6a3d"/></linearGradient>
+<filter id="gl"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="1600" height="900" fill="url(#cs)"/>${sky}
+<rect y="660" width="1600" height="240" fill="#08051a"/><path d="M0 760H1600" stroke="#35f0ff" stroke-opacity=".5"/>
+<g filter="url(#gl)" font-family="Rajdhani,sans-serif" font-weight="700"><rect x="1080" y="150" width="300" height="80" fill="none" stroke="#ff3df2" stroke-width="6"/><text x="1230" y="205" text-anchor="middle" font-size="46" fill="#ff3df2">NEON NOODLE</text>
+<rect x="150" y="260" width="60" height="320" fill="none" stroke="#35f0ff" stroke-width="6"/><text x="180" y="430" font-size="40" fill="#35f0ff" transform="rotate(-90 180 430)" text-anchor="middle">CLINIC 24H</text></g>
+${fig(540,860,1.55,'#1b1230','#caa88a',`<rect x="-34" y="-224" width="68" height="14" fill="#35f0ff" filter="url(#gl)"/><path d="M-72,0L-30,-170L30,-170L72,0" fill="none" stroke="#ff3df2" stroke-width="3"/>`)}
+${fig(1050,860,1.3,'#2a1020','#b88a70',`<rect x="-30" y="-222" width="60" height="12" fill="#ff3df2"/>`)}
+${rain}<rect width="1600" height="900" fill="repeating-linear-gradient(0deg,#0000 0 3px,#0003 3px 4px)"/></svg>`;
+
+/* ---------- NARCOS ---------- */
+let blinds='';for(let i=0;i<9;i++)blinds+=`<polygon points="${60+i*120},0 ${110+i*120},0 ${-100+i*120},900 ${-150+i*120},900" fill="#ffd9a0" opacity=".16"/>`;
+const narcosSVG=`<svg class="bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs>
+<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .4  0 0 0 0 .3  0 0 0 .55 0"/></filter>
+<radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".85"/></radialGradient></defs>
+<rect width="1600" height="900" fill="#5b3a1e"/><rect y="560" width="1600" height="340" fill="#2e1b0e"/>
+<rect x="1100" y="120" width="360" height="360" fill="#e8c27a" opacity=".5"/>${blinds}
+<rect x="260" y="610" width="1080" height="40" fill="#3a2412"/><rect x="260" y="650" width="1080" height="250" fill="#24150a"/>
+<rect x="420" y="560" width="260" height="56" fill="#e8dcc0" transform="rotate(-3 550 590)"/><g stroke="#2a2013" stroke-width="2" opacity=".7"><line x1="440" y1="575" x2="660" y2="570"/><line x1="440" y1="590" x2="660" y2="585"/><line x1="440" y1="605" x2="650" y2="600"/></g>
+<rect x="900" y="570" width="140" height="44" rx="8" fill="#111"/><circle cx="1090" cy="600" r="18" fill="#c9b27a"/><rect x="1130" y="590" width="70" height="8" fill="#e8dcc0"/><circle cx="1210" cy="594" r="4" fill="#ff6a2a"/>
+<g transform="translate(800,610)"><path d="M-130,0 L-90,-330 Q0,-380 90,-330 L130,0Z" fill="#cfc4a4"/><path d="M-20,-330 L0,-180 L20,-330Z" fill="#7a1f12"/><circle cx="0" cy="-400" r="56" fill="#b88a68"/><path d="M-30,-370 Q0,-345 30,-370 Q0,-358 -30,-370Z" fill="#1c1208"/><rect x="-46" y="-418" width="40" height="22" rx="6" fill="#111"/><rect x="6" y="-418" width="40" height="22" rx="6" fill="#111"/><path d="M-56,-430 Q0,-480 56,-430 Q0,-445 -56,-430Z" fill="#1c1208"/></g>
+<rect width="1600" height="900" filter="url(#grain)" opacity=".7"/><rect width="1600" height="900" fill="url(#vig)"/></svg>`;
+
+/* ---------- DATA ---------- */
+const ROOMS={
+hub:{label:'Hub',cls:'hub',svg:hubSVG,title:'THE CORRIDOR',sub:'Outer self',who:'Orientation Desk',
+ line:'Welcome back. Please proceed to your assigned door. You may refer to your Journal at any time. Do not mention the lights.',
+ ch:[['Which door should I start with?'],['Who are you?'],['The Night is locked. Why?',1,'Self restored: 5 / 5']],
+ facts:['Self restored: 1 / 5','Name: I███ M██████','Profession: ██████','Bond: ██████'],
+ pal:['#cfd8d6','#4c6a73','#1d2a33','#7de3c4','#6a1b26'],
+ notes:['Sterile, fluorescent, nearly monochrome: the only room that is not a costume.','Flat sans-serif UI, no decoration. The five doors are the only colour.','Outer self speaks corporate and evasive. The Guide at the desk is the hub NPC.','Redacted self-facts fill in as you restore them. Doors glow when a new clue elsewhere connects.']},
+mansion:{label:'1 Victorian Mansion',cls:'mansion',svg:mansionSVG,title:'The Hale Residence',sub:'Dinner at eleven, 1887',who:'Lady Cordelia',
+ line:'“The piano has not been tuned since the night of the dinner, Inspector. And yet someone played it at midnight.”',
+ ch:[['Who plays at midnight?'],['Where were you seated?'],['Then you know the one note that never sounds.',1,'Middle C is silent']],
+ facts:['Piano played at midnight','Seating chart (3 of 6)','The stairs lead nowhere','? Middle C'],
+ pal:['#4a1119','#7a1f2b','#c9a24b','#efe0b8','#2a1610'],
+ notes:['Painted 2.5D layers: wallpaper, staircase, chandelier, piano, figures. Slight parallax on mouse move.','Parchment dialogue box, double-rule gold border, IM Fell English, small-caps names.','Locked choices show a ribbon tag with the fact you need. Learn the fact elsewhere, the option lights up.','Puzzle: timeline and seating deduction; the piano melody is the key.']},
+ship:{label:'2 Spaceship',cls:'ship',svg:shipSVG,title:'ISV Halcyon',sub:'Day 412, deep transit',who:'HALCYON',
+ line:'Crew count: 4 nominal. Five biosigns detected. I have not been informed of a fifth passenger.',
+ ch:[['Show me the biosign log.'],['Translate the unknown signal ◬ ⌖ ⏃.'],['Open the dosage record.',1,'Dr. Vance logged a 2nd dose']],
+ facts:['4 crew, 5 biosigns','Signal glyph ◬ = “sleep” (?)','Medbay accessed 03:12','? Dosage record'],
+ pal:['#dfe8ee','#04070f','#4fd2ff','#ffb347','#c46a3a'],
+ notes:['Clean hard-surface sci-fi. Big viewport, planet with ring, glass HUD panels with cut corners.','Rajdhani uppercase UI, cyan accents, amber for warnings. Typewriter text effect for the AI.','Puzzle: decode the glyph language by cross-referencing log entries (Sennaar-lite).','Easiest room to do in 3D later; for the slice, layered 2.5D is enough.']},
+hades:{label:'3 Hades',cls:'hades',svg:hadesSVG,title:'The Halls Below',sub:'The Bargain of Orpheus',who:'Orpheus',
+ line:'“I would give my voice, my lyre, my name. Only tell me what my father swore, and to whom.”',
+ ch:[['What did your father swear?'],['Whom does an oath bind?'],['You signed twice. The second oath is unbroken.',1,'Julian signed a second contract']],
+ facts:['Oath of silence (Charon)','Oath of return (Persephone)','Two seals on the scroll','? Third oath'],
+ pal:['#0b0a0e','#8c1c1c','#c9a24b','#12343c','#ff6a2a'],
+ notes:['Flat illustrated shapes with thick gold outlines, Greek-key borders, big heroic portraits.','Cinzel type, gold buttons with an inner outline, deep black and crimson. Low animation, high ornament.','Puzzle: match oaths to oath-breakers on a stone tablet. Mostly dialogue driven.','Cheapest to produce and the easiest to make beautiful with AI portraits.']},
+cyber:{label:'4 Cyberpunk',cls:'cyber',svg:cyberSVG,title:'Sector 9 // Lowtown',sub:'Rain. Always rain.',who:'CRANE // Fixer',
+ line:'“Footage doesn’t lie, choom. People edit it. Now who had the keys to that camera?”',
+ ch:[['Play the footage again.'],['Who pulled the logs?'],['Frame 23:41 was cut. Show me the editor.',1,'Frame 23:41 was cut']],
+ facts:['Clip: 23:30 → 23:52','Cut detected at 23:41','Editor ID: [encrypted]','? Who edited'],
+ pal:['#12002c','#ff3df2','#35f0ff','#ff6a3d','#7a145e'],
+ notes:['Painterly neon skyline, rain overlay, scanlines, bloom on signs. Characters get rim lights.','Glass-panel holographic UI with magenta/cyan glow. Scrub-timeline mini-game inline.','Puzzle: scrub the clip, find the cut, trace the editor. The editor is you.','Needs a glow/bloom shader; Godot’s built-in WorldEnvironment glow handles it.']},
+narcos:{label:'5 Narcos',cls:'narcos',svg:narcosSVG,title:'Medellín, 1984',sub:'Tuesday, 9:12 PM',who:'Tomás',
+ line:'“Señor, in this business a number that does not add up is a man that does not wake up.”',
+ ch:[['Show me the ledger.'],['Who counts the money?'],['Page 14 is missing.',1,'Ledger page 14 torn out']],
+ facts:['Ledger: 40 pages','Totals off by $2.1M','Torn edge at p.14','? Who tore it'],
+ pal:['#5b3a1e','#e8c27a','#f4e27a','#7a1f12','#24150a'],
+ notes:['Warm sepia, venetian-blind light, grain and vignette shader, TV-drama freeze-frame feel.','Typewriter font. No dialogue box: yellow outlined subtitles and paper-strip choices.','Puzzle: trace money through the ledger to find which entries do not reconcile.','Grain, vignette and slight color grade are a single post-process shader.']}
+};
+
+/* ---------- RENDER ---------- */
+function stage(k){
+ const r=ROOMS[k];
+ return `<div class="stage ${r.cls}">${r.svg}<div class="ui">
+ <div class="top"><div><div class="title">${r.title}</div><div class="sub">${r.sub}</div></div>
+ <div class="btns"><div class="btn">⌂ Hub</div><div class="btn">✎ Journal</div></div></div>
+ <div class="facts"><h4>Known facts</h4>${r.facts.map(f=>`<div>${f.startsWith('?')?'○':'●'} ${f.replace(/^\? /,'')}</div>`).join('')}</div>
+ <div class="dlg"><div class="who">${r.who}</div><div class="line">${r.line}</div>
+ ${r.cls==='cyber'?'<div class="timeline"><b style="left:58%"></b><span style="left:55%">CUT 23:41</span></div>':''}
+ <div class="${r.cls==='narcos'?'chs':''}">${r.ch.map(c=>`<div class="ch ${c[1]?'lock':''}">${c[1]?`<span class="tag">🔒 ${c[2]}</span>`:''}${c[0]}</div>`).join('')}</div></div>
+ </div></div>`;
+}
+function journal(){
+ return `<div class="stage journal"><div class="paper"><h2>Journal — Who Is Who</h2>
+ <div>Every suspect wears a different costume in each memory. Match them by their <b>tell</b>.</div>
+ <table><tr><th>Real person</th><th>Mansion</th><th>Ship</th><th>Hades</th><th>Cyberpunk</th><th>Narcos</th><th>Tell</th></tr>
+ <tr><td>Cordelia (wife)</td><td>Lady of the house</td><td>Captain</td><td>Persephone</td><td>Board chair</td><td>The widow</td><td class="hit">Turns her ring</td></tr>
+ <tr><td>Dr. Vance (physician)</td><td>The governess</td><td>Medic</td><td>Ferrywoman</td><td>Ripperdoc</td><td>Pharmacist</td><td class="hit">Counts under breath</td></tr>
+ <tr><td>Julian (son)</td><td>The prodigal</td><td>Stowaway</td><td>Orpheus</td><td>Runaway</td><td>The nephew</td><td class="hit">Hums three notes</td></tr>
+ <tr><td>Crane (partner)</td><td>The solicitor</td><td>Mission director</td><td>Minos</td><td>Fixer</td><td>The patron</td><td class="hit">Never sits</td></tr>
+ <tr><td>Tomas (assistant)</td><td>The butler</td><td>HALCYON (AI)</td><td>Hermes</td><td>Courier</td><td>Accountant</td><td class="hit">Fixes his cuffs</td></tr></table>
+ <h2 style="margin-top:20px">Who You Are</h2><div>Five pieces. One returns with each memory you resolve.</div>
+ <div class="id"><div><b>Name</b><br>Ines <span class="red">Marlowe</span></div><div><b>Job</b><br><span class="red">Ghostwriter</span></div><div><b>Link to Augustin</b><br><span class="red">He hired me</span></div><div><b>What you saw</b><br><span class="red">The cut frame</span></div><div><b>What you did</b><br><span class="red">Erased it</span></div></div></div></div>`;
+}
+function show(k){
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+ const v=document.getElementById('view'),n=document.getElementById('notes');
+ if(k==='journal'){v.innerHTML=journal();n.innerHTML=`<div class="card"><h3>Journal</h3><ul><li>Paper dossier, always the same style in every room so it feels like the player’s own tool.</li><li>Cross-room suspect grid is the Blood on the Clocktower style deduction.</li></ul></div><div class="card"><h3>Identity layer</h3><ul><li>Redactions lift as each room resolves.</li><li>The Night door unlocks when all five are visible.</li></ul></div>`;return;}
+ const r=ROOMS[k];v.innerHTML=stage(k);
+ n.innerHTML=`<div class="card"><h3>Style bible: ${r.label}</h3><div class="sw">${r.pal.map(c=>`<i style="background:${c}">${c}</i>`).join('')}</div><ul>${r.notes.slice(0,2).map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="card"><h3>Gameplay & production</h3><ul>${r.notes.slice(2).map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+}
+const nav=document.getElementById('nav');
+[...Object.keys(ROOMS),'journal'].forEach(k=>{const b=document.createElement('button');b.dataset.k=k;b.textContent=k==='journal'?'Journal':ROOMS[k].label;b.onclick=()=>show(k);nav.appendChild(b);});
+show('hub');
+</script></body></html>
