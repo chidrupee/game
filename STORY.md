@@ -38,7 +38,13 @@ Cross-room deduction: each person has one **tell** (a gesture, a phrase, an obje
 ## The door at the end: "The Night"
 Unlocks when all five self-facts are restored. A deduction board: name the killer, the method, the motive, and what *you* did. Choose to accuse, to stay, or to wake.
 
-## Open decisions (see chat)
-1. Are you victim, witness, or culprit?
-2. Who is the killer?
-3. Does the hub Guide help you or keep you under?
+## Locked decisions
+- **Option A, the Witness.** You heard the murder (rooms differ in what you saw).
+- **Killer: Dr. Vance.** The hub Guide is her bedside voice and wants you kept under.
+- The player cannot see themselves during play. Each cleared room gives a memory that reveals one more piece of what you look like: hands, clothes, hair, face, eyes.
+- Room 1 is fully designed in [ROOM1.md](ROOM1.md), including the canon timeline of the night.
+
+## Still open
+- Rooms 2-5 detailed scripts and puzzles.
+- Whether the Dowager (room 1) is the inner self or a separate character.
+- Finale: the choice at the last door.
