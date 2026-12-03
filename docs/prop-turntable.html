@@ -1,0 +1,558 @@
+<title>The Prop Turntable</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600&family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one canvas, two axes of choice — which object, which room's dress. Lineup mode puts all five
+   dresses of one object side by side, which is the whole point of the morph. Dark studio theme. */
+:root{
+  --ink:#0A0806; --panel:#14100C; --panel2:#1C1711; --line:#2E2619;
+  --fg:#EDE4D3; --fg-dim:#A2978A; --fg-faint:#6E6557;
+  --gold:#C9A227; --ember:#D4572A; --ice:#7FA8C9; --jade:#4E7C62;
+  --serif:"Cormorant Garamond",Georgia,serif;
+  --sans:"Archivo","Helvetica Neue",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--ink);color:var(--fg);font-family:var(--sans);line-height:1.6;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:600;text-wrap:balance;margin:0}
+.eyebrow{font-family:var(--mono);font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--fg-faint)}
+p{margin:0}
+
+.hero{margin-top:calc(-1 * env(safe-area-inset-top,0px));border-bottom:1px solid var(--line);
+  background:radial-gradient(110% 90% at 24% 0%,#221B11 0%,var(--ink) 62%)}
+.hero .wrap{padding-top:calc(env(safe-area-inset-top,0px) + 3.4rem);padding-bottom:2.2rem;display:flex;flex-direction:column;gap:.9rem}
+.hero h1{font-size:clamp(2rem,5.2vw,3.3rem);line-height:1.05}
+.hero h1 em{font-style:italic;color:var(--gold)}
+.lede{max-width:62ch;color:var(--fg-dim);font-size:1rem}
+
+section{border-bottom:1px solid var(--line)}
+section .wrap{padding-block:2.4rem;display:flex;flex-direction:column;gap:1.1rem}
+
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.row .lbl{font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-faint);margin-right:.2rem}
+button{font-family:var(--mono);font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;
+  background:var(--panel2);color:var(--fg-dim);border:1px solid var(--line);border-radius:2px;
+  padding:.44rem .72rem;cursor:pointer;min-width:0}
+button:hover{color:var(--fg);border-color:var(--fg-faint)}
+button[aria-pressed="true"]{background:var(--gold);color:#140F08;border-color:var(--gold)}
+button:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+
+.stage{border:1px solid var(--line);background:#0C0A07;border-radius:2px;overflow:hidden;position:relative}
+#cv{display:block;width:100%;height:auto;aspect-ratio:16/9;max-width:100%;touch-action:none;cursor:grab}
+#cv:active{cursor:grabbing}
+#fail{padding:2rem 1.2rem;color:var(--fg-dim);font-size:.92rem;text-align:center}
+.strip{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--panel)}
+.strip div{padding:.55rem .35rem;text-align:center;font-family:var(--mono);font-size:.58rem;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--fg-faint);border-right:1px solid var(--line);min-width:0}
+.strip div:last-child{border-right:0}
+.strip div b{display:block;color:var(--fg-dim);font-weight:500;font-size:.62rem}
+.strip.hide{display:none}
+.info{border-top:1px solid var(--line);background:var(--panel);padding:.85rem 1rem;display:flex;flex-direction:column;gap:.3rem;min-height:5rem}
+.info .t{font-family:var(--mono);font-size:.63rem;letter-spacing:.13em;text-transform:uppercase;color:var(--gold)}
+.info p{font-size:.89rem;color:var(--fg-dim);max-width:80ch}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(248px,1fr));gap:1rem}
+.card{border:1px solid var(--line);background:var(--panel);padding:.95rem 1rem;border-radius:2px;
+  display:flex;flex-direction:column;gap:.45rem;min-width:0}
+.card h4{font-size:1.06rem}
+.card p{font-size:.86rem;color:var(--fg-dim)}
+.card .k{font-family:var(--mono);font-size:.61rem;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-faint)}
+footer .wrap{padding-block:2rem;color:var(--fg-faint);font-size:.8rem;display:flex;flex-direction:column;gap:.35rem}
+</style>
+
+<div class="hero"><div class="wrap">
+  <span class="eyebrow">Live 3D · procedural geometry</span>
+  <h1>The <em>Prop Turntable</em></h1>
+  <p class="lede">Every object built in code and shaded with its room's own ramp and lights. Pick an object,
+  then step it through the five dresses — or leave it in Lineup and see all five at once, which is the thing
+  the morph is actually for. Drag to rotate.</p>
+</div></div>
+
+<section><div class="wrap">
+  <div class="row" id="objRow"><span class="lbl">Object</span></div>
+  <div class="row" id="roomRow"><span class="lbl">Dress</span></div>
+  <div class="row">
+    <span class="lbl">View</span>
+    <button id="tLine" aria-pressed="true">Lineup</button>
+    <button id="tSpin" aria-pressed="true">Rotate</button>
+    <button id="tCel" aria-pressed="true">Cel shade</button>
+    <button id="tOut" aria-pressed="true">Outlines</button>
+  </div>
+
+  <div class="stage">
+    <canvas id="cv"></canvas>
+    <div id="fail" hidden></div>
+    <div class="strip" id="strip">
+      <div>Soirée<b>true</b></div><div>Hall<b>Theodora</b></div><div>Desert<b>Ocampo</b></div>
+      <div>Corridor<b>Austra</b></div><div>Bulb<b>Rauch</b></div>
+    </div>
+    <div class="info" aria-live="polite"><span class="t" id="it">The vessel</span><p id="ip"></p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="cards">
+    <div class="card"><span class="k">What's real here</span><h4>Shading, light, proportion, silhouette</h4>
+      <p>The toon ramp, the inverted-hull outlines, each room's light rig and palette, and the relative size
+      and stance of every prop are all production decisions you are looking at directly. The meshes are
+      placeholder — built from primitives and lathes so they can exist today without an artist.</p></div>
+    <div class="card"><span class="k">What's placeholder</span><h4>The surface detail</h4>
+      <p>No carved stone, no cut crystal facets, no cloth folds, no wear. Those come from modelled assets
+      later. What matters now is that the five dresses read as the <b>same object</b> at a glance, because the
+      entire leak mechanic depends on that recognition.</p></div>
+    <div class="card"><span class="k">Omissions</span><h4>The empty frames are deliberate</h4>
+      <p>Four dresses in the set are missing on purpose, and they show as a dashed cage. The hall has no
+      aperture, the desert no ceiling, the corridor no vessel, the Bulb no seat for two. Each gap says
+      something about the person telling that room.</p></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <p>Prop turntable · companion to the character turntable, the reference board, the evidence matrix, the room boards and the plans.</p>
+  <p>Geometry is procedural placeholder. Shading, lighting, palette and proportion are the production intent.</p>
+</div></footer>
+
+<script>
+(function(){
+var SRC=["https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js",
+         "https://unpkg.com/three@0.128.0/build/three.min.js",
+         "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"];
+var cv=document.getElementById("cv"),fail=document.getElementById("fail");
+function showFail(m){ cv.hidden=true; fail.hidden=false; fail.textContent=m; }
+function load(i){
+  if(i>=SRC.length){ showFail("Couldn't load the 3D library from any allowed CDN. The boards and tables on the other sheets are unaffected."); return; }
+  var s=document.createElement("script"); s.src=SRC[i];
+  s.onload=function(){ if(window.THREE){ try{ init(); }catch(e){ showFail("The 3D view failed to start: "+e.message); } } else load(i+1); };
+  s.onerror=function(){ load(i+1); };
+  document.head.appendChild(s);
+}
+
+/* ---------------- data ---------------- */
+var ROOMS=[
+ {k:"soiree",n:"Soirée",bg:0x150E0B,gnd:0x2A1A10,flat:false,
+  pal:{wood:0x6B3A20,metal:0xC9A227,glass:0xCFE6EA,cloth:0x8C1C2B,dark:0x1A1310,warm:0xFFE9B0,stone:0xD8D2C2,liq:0xE8D48A,pale:0xE8E2D2}},
+ {k:"hall",n:"Hall",bg:0x0B0C09,gnd:0x1A1E18,flat:false,
+  pal:{wood:0x3A2C17,metal:0x9A8A5E,glass:0x8FD6C4,cloth:0x7A1824,dark:0x14160F,warm:0xD4572A,stone:0x8E8A7A,liq:0x8FD6C4,pale:0xB5B0A0}},
+ {k:"desert",n:"Desert",bg:0xC9933F,gnd:0xE8C98A,flat:false,
+  pal:{wood:0x7A5A2E,metal:0x8A7355,glass:0x6E7E6A,cloth:0xB9452F,dark:0x241703,warm:0xFFFDF2,stone:0xB5A078,liq:0x56624F,pale:0xCBB68C}},
+ {k:"corridor",n:"Corridor",bg:0xE4D8C3,gnd:0xBFA982,flat:true,
+  pal:{wood:0x2A2622,metal:0xD9A531,glass:0x3E6B8A,cloth:0xC94F3D,dark:0x2A2622,warm:0xD9A531,stone:0xEFE6D2,liq:0xC94F3D,pale:0xEFE6D2}},
+ {k:"bulb",n:"Bulb",bg:0x070605,gnd:0x1A1714,flat:false,
+  pal:{wood:0x2A251F,metal:0x4A4438,glass:0xCFD6D4,cloth:0x8A8A82,dark:0x1C1915,warm:0xFFD88A,stone:0x6E6552,liq:0xB5751E,pale:0xE4DCC4}}
+];
+var OBJS=[
+ {k:"vessel",n:"Vessel",d:"The hero object. Champagne flute, bronze goblet, sealed flask, painted cup, whisky tumbler. The soirée's is open and half gone; the desert's is stoppered and full — same object, opposite state, and that is Ocampo telling you nothing was shared."},
+ {k:"keylight",n:"Key light",d:"Each room's only real light source, so its dress sets the whole mood. Chandelier, brazier, the sun, a painted disc, one bulb on a flex."},
+ {k:"table",n:"Table",d:"Mahogany pedestal, the ledger stone, a sand-drifted slab, a table drawn in plan, a wide steel table bolted down. The Bulb's width is the point: whoever sits opposite is out of reach."},
+ {k:"tally",n:"Tally",d:"Four of one then one of another, in every dress, meaning exactly the same thing everywhere. The player's calibration tool — if the tally reads true in all five rooms, whoever's account omits it is editing."},
+ {k:"model",n:"House model",d:"Object eleven. The architect's model on the mahogany table, a carved votive house, a plan scratched in sand, the painted plan-view panel in the frieze, a chalk diagram. Once the two plan sheets are stacked, this becomes the sightline tool."},
+ {k:"seat",n:"Seat for two",d:"Velvet settee, a stone step, a woven mat, two figures painted seated — and nothing at all in the Bulb, because in Rauch's account nobody was ever on anyone's side."},
+ {k:"leaks",n:"The leaks",d:"The four misplaced objects, each shown in the room that holds it rather than the room it belongs to. The iron drain set into the hall's marble is Rauch's — a physician's floor, built to be washed down. The chalk diagram and the bronze stylus are both in the desert. The sealed Olympus token sits in the corridor's empty frame. Ocampo's flask stands on the steel table."},
+ {k:"plant",n:"The plant",d:"One object in the whole game. A traveller's flask, stoppered, placed beside the pool in Theodora's hall four days after she read the will. The tell is not the object — it is that her own narration points at it. Real leaks are never mentioned."}
+];
+
+function init(){
+var T=window.THREE;
+var scene=new T.Scene(), cam=new T.PerspectiveCamera(32,16/9,0.1,200);
+var ren=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:false});
+ren.shadowMap.enabled=true; ren.shadowMap.type=T.PCFSoftShadowMap;
+
+/* toon ramp */
+function ramp(n){ var d=new Uint8Array(n); for(var i=0;i<n;i++) d[i]=Math.round(i/(n-1)*255);
+  var fmt=T.LuminanceFormat||T.RedFormat; var t=new T.DataTexture(d,n,1,fmt);
+  t.minFilter=T.NearestFilter; t.magFilter=T.NearestFilter; t.generateMipmaps=false; t.needsUpdate=true; return t; }
+var RAMP=ramp(3);
+var OUTLINE=new T.MeshBasicMaterial({color:0x0A0806,side:T.BackSide});
+var OUTLINK=new T.MeshBasicMaterial({color:0x2A2622,side:T.BackSide});
+
+var cel=true,outl=true,spin=true,lineup=true;
+var curObj="vessel", curRoom="soiree";
+var pending=[], root=new T.Group(); scene.add(root);
+var ang=0.6, drag=false, lastX=0;
+
+function mat(col,flat,opts){
+  opts=opts||{};
+  var m;
+  if(flat){ m=new T.MeshBasicMaterial({color:col,side:T.DoubleSide}); }
+  else if(cel){ m=new T.MeshToonMaterial({color:col,gradientMap:RAMP}); }
+  else { m=new T.MeshStandardMaterial({color:col,roughness:opts.r!==undefined?opts.r:0.7,metalness:opts.m||0}); }
+  if(opts.op!==undefined){ m.transparent=true; m.opacity=opts.op; }
+  if(opts.emi){ m.emissive=new T.Color(opts.emi); if(m.emissiveIntensity!==undefined) m.emissiveIntensity=opts.ei||1; }
+  return m;
+}
+function mk(geo,m,g){ var me=new T.Mesh(geo,m); me.castShadow=true; me.receiveShadow=true; if(g)g.add(me); pending.push(me); return me; }
+function at(o,x,y,z){ o.position.set(x||0,y||0,z||0); return o; }
+function rot(o,x,y,z){ o.rotation.set(x||0,y||0,z||0); return o; }
+function box(w,h,d){ return new T.BoxGeometry(w,h,d); }
+function cyl(rt,rb,h,s){ return new T.CylinderGeometry(rt,rb,h,s||18); }
+function sph(r,s){ return new T.SphereGeometry(r,s||16,s||12); }
+function tor(r,t){ return new T.TorusGeometry(r,t,8,20); }
+function lathe(pts,seg){ var v=[]; for(var i=0;i<pts.length;i++) v.push(new T.Vector2(pts[i][0],pts[i][1]));
+  return new T.LatheGeometry(v,seg||20); }
+function plane(w,h){ return new T.PlaneGeometry(w,h); }
+
+function addOutlines(flat){
+  if(!outl){ pending=[]; return; }
+  var m=flat?OUTLINK:OUTLINE;
+  pending.forEach(function(me){
+    if(!me.geometry.boundingSphere) me.geometry.computeBoundingSphere();
+    var r=(me.geometry.boundingSphere&&me.geometry.boundingSphere.radius)||1;
+    var o=new T.Mesh(me.geometry,m);
+    o.scale.setScalar(1+0.016/Math.max(r,0.03));
+    o.castShadow=false; o.receiveShadow=false;
+    me.add(o);
+  });
+  pending=[];
+}
+function ghost(w,h,d){
+  var g=new T.Group();
+  var e=new T.EdgesGeometry(box(w,h,d));
+  var l=new T.LineSegments(e,new T.LineDashedMaterial({color:0x6E6557,dashSize:0.07,gapSize:0.06}));
+  l.computeLineDistances(); at(l,0,h/2,0); g.add(l);
+  return g;
+}
+
+/* ---------------- builders: BUILD[obj][room](P, flat) ---------------- */
+var B={};
+
+/* ---- VESSEL ---- */
+B.vessel={
+ soiree:function(P,F){var g=new T.Group();
+   mk(lathe([[0,0],[0.26,0],[0.27,0.03],[0.07,0.06],[0.045,0.52],[0.2,0.62],[0.23,1.02],[0.215,1.03],[0,1.04]]),mat(P.glass,F,{op:0.5,r:0.1}),g);
+   mk(lathe([[0,0.66],[0.206,0.72],[0.222,0.96],[0,0.97]]),mat(P.liq,F,{op:0.85}),g); return g;},
+ hall:function(P,F){var g=new T.Group();
+   mk(lathe([[0,0],[0.3,0],[0.31,0.05],[0.1,0.1],[0.08,0.4],[0.3,0.5],[0.34,0.92],[0.32,0.93],[0,0.94]]),mat(P.metal,F,{r:0.35,m:0.7}),g);
+   mk(lathe([[0,0.62],[0.31,0.68],[0.33,0.88],[0,0.89]]),mat(P.liq,F,{op:0.75}),g); return g;},
+ desert:function(P,F){var g=new T.Group();
+   mk(lathe([[0,0],[0.2,0.02],[0.3,0.3],[0.26,0.62],[0.12,0.74],[0.1,0.78],[0,0.79]]),mat(P.glass,F,{r:0.55}),g);
+   at(mk(cyl(0.1,0.11,0.16,12),mat(P.wood,F),g),0,0.86,0);
+   at(mk(tor(0.3,0.03),mat(P.cloth,F),g),0,0.44,0); return g;},
+ corridor:function(P,F){return ghost(0.7,0.9,0.7);},
+ bulb:function(P,F){var g=new T.Group();
+   mk(lathe([[0,0],[0.3,0],[0.31,0.04],[0.3,0.56],[0.27,0.58],[0,0.58]],10),mat(P.glass,F,{op:0.45,r:0.08}),g);
+   mk(lathe([[0,0.05],[0.28,0.06],[0.28,0.28],[0,0.28]],10),mat(P.liq,F,{op:0.9}),g);
+   at(rot(mk(tor(0.33,0.012),mat(P.pale,F,{op:0.45}),g),Math.PI/2,0,0),0.95,0.006,0.2); return g;}
+};
+
+/* ---- KEY LIGHT ---- */
+B.keylight={
+ soiree:function(P,F){var g=new T.Group();
+   at(mk(cyl(0.015,0.015,1.2,6),mat(P.metal,F),g),0,1.3,0);
+   at(mk(lathe([[0,0],[0.18,0.1],[0.1,0.26],[0,0.3]]),mat(P.metal,F,{m:0.6,r:0.3}),g),0,0.62,0);
+   [[0.46,0.62],[0.34,0.46],[0.22,0.3]].forEach(function(r){
+     at(rot(mk(tor(r[0],0.018),mat(P.metal,F,{m:0.6,r:0.3}),g),Math.PI/2,0,0),0,r[1],0); });
+   for(var i=0;i<14;i++){ var a=i/14*Math.PI*2, rr=0.46;
+     at(mk(cyl(0.035,0.005,0.17,6),mat(P.glass,F,{op:0.75,emi:P.warm,ei:0.35}),g),Math.cos(a)*rr,0.52,Math.sin(a)*rr); }
+   for(var j=0;j<5;j++){ var b=j/5*Math.PI*2;
+     at(mk(sph(0.045,8),mat(P.warm,F,{emi:P.warm,ei:1}),g),Math.cos(b)*0.24,0.74,Math.sin(b)*0.24); }
+   return g;},
+ hall:function(P,F){var g=new T.Group();
+   [0,1,2].forEach(function(i){ var a=i/3*Math.PI*2;
+     at(rot(mk(cyl(0.025,0.035,0.78,6),mat(P.wood,F),g),0.14*Math.cos(a),0,-0.14*Math.sin(a)),Math.cos(a)*0.12,0.39,Math.sin(a)*0.12); });
+   at(mk(lathe([[0,0],[0.34,0.04],[0.4,0.2],[0.38,0.22],[0.3,0.08],[0,0.05]]),mat(P.metal,F,{m:0.6,r:0.4}),g),0,0.78,0);
+   at(mk(cyl(0.02,0.19,0.34,8),mat(P.warm,F,{emi:P.warm,ei:1}),g),0,1.02,0); return g;},
+ desert:function(P,F){var g=new T.Group();
+   at(mk(sph(0.34,20),mat(0xFFFDF2,F,{emi:0xFFF0C4,ei:1}),g),0,1.1,0);
+   at(rot(mk(tor(0.52,0.012),mat(0xFFF0C4,F,{op:0.4,emi:0xFFF0C4,ei:0.6}),g),Math.PI/2,0,0),0,1.1,0);
+   for(var i=0;i<8;i++){ var a=i/8*Math.PI*2;
+     at(rot(mk(box(0.03,0.26,0.03),mat(0xFFF0C4,F,{op:0.5,emi:0xFFF0C4,ei:0.6}),g),0,0,-a),Math.cos(a)*0.72,1.1+Math.sin(a)*0.72,0); }
+   return g;},
+ corridor:function(P,F){var g=new T.Group();
+   at(mk(cyl(0.42,0.42,0.012,28),mat(P.warm,true),g),0,0.9,0);
+   rot(g.children[0],Math.PI/2,0,0); return g;},
+ bulb:function(P,F){var g=new T.Group();
+   at(mk(cyl(0.008,0.008,1.0,5),mat(P.wood,F),g),0,1.4,0);
+   at(mk(cyl(0.05,0.05,0.1,10),mat(P.wood,F),g),0,0.86,0);
+   at(mk(lathe([[0,0],[0.1,0.04],[0.13,0.14],[0.09,0.26],[0,0.3]],14),mat(0xFFF2C4,F,{op:0.75,emi:0xFFF2C4,ei:1}),g),0,0.52,0);
+   at(mk(sph(0.03,8),mat(0xFFFDF2,F,{emi:0xFFFDF2,ei:1}),g),0,0.68,0); return g;}
+};
+
+/* ---- TABLE ---- */
+B.table={
+ soiree:function(P,F){var g=new T.Group();
+   at(mk(cyl(1.0,1.0,0.07,30),mat(P.wood,F,{r:0.35}),g),0,0.72,0);
+   at(mk(lathe([[0,0],[0.42,0],[0.4,0.08],[0.14,0.2],[0.11,0.6],[0.16,0.68],[0,0.7]]),mat(P.wood,F,{r:0.35}),g),0,0,0);
+   return g;},
+ hall:function(P,F){var g=new T.Group();
+   at(mk(box(1.5,0.22,0.9),mat(P.stone,F),g),0,0.52,0);
+   at(mk(box(1.65,0.4,1.0),mat(P.stone,F),g),0,0.2,0);
+   for(var i=0;i<4;i++) at(mk(box(0.24,0.02,0.03),mat(P.dark,F),g),-0.5+i*0.3,0.64,0.2);
+   return g;},
+ desert:function(P,F){var g=new T.Group();
+   at(mk(box(1.6,0.18,0.9),mat(P.stone,F),g),0,0.42,0);
+   at(mk(box(0.4,0.34,0.8),mat(P.stone,F),g),-0.5,0.17,0);
+   at(mk(box(0.4,0.34,0.8),mat(P.stone,F),g),0.5,0.17,0);
+   at(rot(mk(sph(0.46,12),mat(0xE8C98A,F),g),0,0,0),-0.62,0.3,0); return g;},
+ corridor:function(P,F){var g=new T.Group();
+   var m=mk(plane(1.5,0.9),mat(P.wood,true),g); rot(m,-Math.PI/2,0,0); at(m,0,0.02,0);
+   var i=mk(plane(1.3,0.72),mat(P.stone,true),g); rot(i,-Math.PI/2,0,0); at(i,0,0.03,0); return g;},
+ bulb:function(P,F){var g=new T.Group();
+   at(mk(box(2.3,0.07,1.0),mat(P.metal,F,{m:0.5,r:0.45}),g),0,0.74,0);
+   at(mk(box(2.2,0.1,0.9),mat(P.wood,F),g),0,0.68,0);
+   [[-1.0,-0.4],[1.0,-0.4],[-1.0,0.4],[1.0,0.4]].forEach(function(p){
+     at(mk(box(0.07,0.66,0.07),mat(P.wood,F),g),p[0],0.33,p[1]); });
+   [[-1.0,-0.4],[1.0,0.4]].forEach(function(p){ at(mk(cyl(0.07,0.07,0.03,8),mat(P.metal,F,{m:0.6}),g),p[0],0.015,p[1]); });
+   return g;}
+};
+
+/* ---- TALLY ---- */
+function stubs(P,F,g,y){
+  for(var i=0;i<4;i++){ var a=i/4*Math.PI*2+0.4;
+    at(rot(mk(cyl(0.028,0.028,0.19,7),mat(P.pale,F),g),0,a,Math.PI/2),Math.cos(a)*0.1,y,Math.sin(a)*0.1); }
+  at(rot(mk(cyl(0.028,0.028,0.19,7),mat(P.cloth,F),g),0,1.1,Math.PI/2),0.02,y+0.04,-0.06);
+}
+B.tally={
+ soiree:function(P,F){var g=new T.Group();
+   mk(lathe([[0,0.02],[0.46,0.02],[0.48,0.1],[0.4,0.12],[0.34,0.05],[0,0.045]]),mat(P.dark,F),g);
+   stubs(P,F,g,0.075); return g;},
+ hall:function(P,F){var g=new T.Group();
+   at(mk(box(1.1,0.16,0.6),mat(P.stone,F),g),0,0.08,0);
+   for(var i=0;i<4;i++) at(mk(box(0.03,0.03,0.3),mat(P.dark,F),g),-0.3+i*0.14,0.17,0);
+   at(mk(box(0.03,0.03,0.3),mat(P.cloth,F),g),0.34,0.17,0); return g;},
+ desert:function(P,F){var g=new T.Group();
+   at(mk(box(1.1,0.2,0.5),mat(P.stone,F),g),0,0.1,0);
+   for(var i=0;i<4;i++) at(mk(box(0.035,0.14,0.04),mat(P.dark,F),g),-0.3+i*0.14,0.14,0.26);
+   at(mk(box(0.035,0.14,0.04),mat(P.cloth,F),g),0.34,0.14,0.26); return g;},
+ corridor:function(P,F){var g=new T.Group();
+   for(var i=0;i<4;i++){ var m=mk(plane(0.05,0.5),mat(P.wood,true),g); at(m,-0.3+i*0.15,0.35,0); }
+   var r=mk(plane(0.05,0.5),mat(P.cloth,true),g); at(r,0.36,0.35,0); return g;},
+ bulb:function(P,F){var g=new T.Group();
+   mk(lathe([[0,0.02],[0.46,0.02],[0.48,0.1],[0.4,0.12],[0.34,0.05],[0,0.045]]),mat(P.dark,F),g);
+   stubs(P,F,g,0.075); return g;}
+};
+
+/* ---- HOUSE MODEL ---- */
+function houseForm(P,F,g,colMain,colRoof,colGlass){
+  at(mk(box(1.1,0.5,0.7),mat(colMain,F),g),-0.15,0.25,0);
+  at(rot(mk(cyl(0.38,0.38,1.12,4),mat(colRoof,F),g),0,Math.PI/4,Math.PI/2),-0.15,0.68,0);
+  at(mk(box(0.5,0.26,0.5),mat(colGlass,F,{op:0.55}),g),0.65,0.13,0);
+  at(mk(box(0.54,0.03,0.54),mat(colRoof,F),g),0.65,0.28,0);
+  at(mk(box(0.1,0.4,0.1),mat(colRoof,F),g),-0.42,0.78,0.1);
+}
+B.model={
+ soiree:function(P,F){var g=new T.Group();
+   at(mk(box(1.9,0.05,1.2),mat(P.wood,F),g),0,0.02,0);
+   var h=new T.Group(); houseForm(P,F,h,P.pale,P.wood,P.glass); at(h,0,0.05,0); g.add(h); return g;},
+ hall:function(P,F){var g=new T.Group();
+   at(mk(box(1.6,0.14,1.0),mat(P.stone,F),g),0,0.07,0);
+   var h=new T.Group(); houseForm(P,F,h,P.stone,P.metal,P.stone); h.scale.setScalar(0.86); at(h,0,0.14,0); g.add(h); return g;},
+ desert:function(P,F){var g=new T.Group();
+   at(mk(box(2.0,0.06,1.3),mat(P.stone,F),g),0,0.03,0);
+   at(mk(box(1.1,0.07,0.7),mat(P.dark,F),g),-0.15,0.08,0);
+   at(mk(box(0.98,0.05,0.58),mat(P.stone,F),g),-0.15,0.1,0);
+   at(mk(box(0.5,0.07,0.5),mat(P.dark,F),g),0.65,0.08,0);
+   at(mk(box(0.4,0.05,0.4),mat(P.stone,F),g),0.65,0.1,0); return g;},
+ corridor:function(P,F){var g=new T.Group();
+   var p=mk(plane(1.9,1.2),mat(P.stone,true),g); rot(p,-Math.PI/2,0,0); at(p,0,0.02,0);
+   var a=mk(plane(1.1,0.7),mat(P.wood,true),g); rot(a,-Math.PI/2,0,0); at(a,-0.15,0.03,0);
+   var b=mk(plane(0.95,0.56),mat(P.stone,true),g); rot(b,-Math.PI/2,0,0); at(b,-0.15,0.04,0);
+   var c=mk(plane(0.5,0.5),mat(P.glass,true),g); rot(c,-Math.PI/2,0,0); at(c,0.65,0.03,0); return g;},
+ bulb:function(P,F){var g=new T.Group();
+   at(mk(box(1.9,0.03,1.2),mat(P.dark,F),g),0,0.015,0);
+   function line(w,d,x,z){ at(mk(box(w,0.012,d),mat(P.pale,F,{emi:0xE4DCC4,ei:0.25}),g),x,0.035,z); }
+   line(1.1,0.02,-0.15,-0.35); line(1.1,0.02,-0.15,0.35); line(0.02,0.7,-0.7,0); line(0.02,0.7,0.4,0);
+   line(0.5,0.02,0.65,-0.25); line(0.5,0.02,0.65,0.25); line(0.02,0.5,0.9,0);
+   at(mk(cyl(0.07,0.07,0.012,14),mat(P.cloth,F,{emi:0x8C1C2B,ei:0.4}),g),0.65,0.04,0); return g;}
+};
+
+/* ---- SEAT FOR TWO ---- */
+B.seat={
+ soiree:function(P,F){var g=new T.Group();
+   at(mk(box(1.7,0.22,0.72),mat(P.cloth,F),g),0,0.42,0);
+   at(mk(box(1.7,0.52,0.16),mat(P.cloth,F),g),0,0.76,-0.32);
+   at(mk(box(0.18,0.42,0.7),mat(P.cloth,F),g),-0.86,0.68,0);
+   at(mk(box(0.18,0.42,0.7),mat(P.cloth,F),g),0.86,0.68,0);
+   for(var i=0;i<3;i++) at(mk(box(0.5,0.12,0.6),mat(P.cloth,F,{r:0.9}),g),-0.56+i*0.56,0.58,0.02);
+   [[-0.76,-0.28],[0.76,-0.28],[-0.76,0.28],[0.76,0.28]].forEach(function(p){
+     at(mk(cyl(0.05,0.04,0.3,8),mat(P.wood,F),g),p[0],0.16,p[1]); });
+   return g;},
+ hall:function(P,F){var g=new T.Group();
+   at(mk(box(1.7,0.22,0.8),mat(P.stone,F),g),0,0.11,0);
+   at(mk(box(1.5,0.2,0.6),mat(P.stone,F),g),0,0.32,-0.08); return g;},
+ desert:function(P,F){var g=new T.Group();
+   at(mk(box(1.6,0.06,0.9),mat(P.cloth,F),g),0,0.03,0);
+   for(var i=0;i<7;i++) at(mk(box(0.03,0.075,0.88),mat(P.wood,F,{op:0.8}),g),-0.66+i*0.22,0.04,0); return g;},
+ corridor:function(P,F){var g=new T.Group();
+   [-0.4,0.4].forEach(function(x){
+     var h=mk(plane(0.34,0.34),mat(P.wood,true),g); at(h,x,0.78,0);
+     var b=mk(plane(0.54,0.62),mat(P.wood,true),g); at(b,x,0.4,0); });
+   var s=mk(plane(1.6,0.07),mat(P.metal,true),g); at(s,0,0.08,0.02); return g;},
+ bulb:function(P,F){return ghost(1.7,0.8,0.8);}
+};
+
+/* ---- THE LEAKS (one per column, each in the room that holds it) ---- */
+B.leaks={
+ soiree:function(P,F){return ghost(0.9,0.9,0.9);},
+ hall:function(P,F){ var g=new T.Group();
+   /* green-black marble floor slab */
+   var MARB=mat(0x18231C,F,{r:0.22,m:0.1});
+   at(mk(box(2.4,0.22,1.7),MARB,g),0,0.11,0);
+   /* veining, as two pale inlay strips */
+   at(rot(mk(box(2.3,0.004,0.035),mat(0x5E6E60,F,{r:0.2}),g),0,0.22,0),0,0.223,-0.3);
+   at(rot(mk(box(2.3,0.004,0.022),mat(0x4A5A4E,F,{r:0.2}),g),0,-0.14,0),0.1,0.223,0.42);
+   /* the red runner's edge, so the room is unmistakable */
+   at(mk(box(0.42,0.025,1.7),mat(0x7A1824,F,{r:0.9}),g),-0.95,0.233,0);
+   at(mk(box(0.03,0.03,1.7),mat(0xC9A227,F,{m:0.8,r:0.3}),g),-0.73,0.236,0);
+   /* the drain: a deep black void, a heavy iron rim, six bars */
+   var IRON=mat(0x6E6052,F,{m:0.45,r:0.72});
+   at(mk(cyl(0.44,0.38,0.34,26),mat(0x050605,F),g),0.25,0.05,0);
+   at(rot(mk(tor(0.46,0.055),IRON,g),Math.PI/2,0,0),0.25,0.228,0);
+   at(rot(mk(cyl(0.46,0.46,0.02,26),mat(0x3A332C,F,{r:0.8}),g),0,0,0),0.25,0.218,0);
+   for(var i=0;i<6;i++){ var z=-0.355+i*0.142;
+     var w=0.88*Math.sqrt(Math.max(0.04,1-(z/0.46)*(z/0.46)));
+     at(mk(box(w,0.045,0.055),IRON,g),0.25,0.236,z); }
+   return g;},
+ desert:function(P,F){ var g=new T.Group();
+   var d=B.model.bulb(ROOMS[4].pal,F); d.scale.setScalar(0.62); at(d,0,0.02,0); g.add(d);
+   var s=new T.Group();
+   at(rot(mk(cyl(0.022,0.01,0.6,8),mat(0x9A8A5E,F,{m:0.7,r:0.35}),s),Math.PI/2,0,0.4),0,0,0);
+   at(s,0.1,0.46,0.42); g.add(s); return g;},
+ corridor:function(P,F){ var g=new T.Group();
+   /* panel 04's empty frame, dashed */
+   var e=new T.EdgesGeometry(box(1.2,1.5,0.06));
+   var l=new T.LineSegments(e,new T.LineDashedMaterial({color:0x8C1C2B,dashSize:0.09,gapSize:0.08}));
+   l.computeLineDistances(); at(l,0,0.82,0); g.add(l);
+   /* the Olympus token, standing in the empty frame */
+   var tk=new T.Group();
+   var GOLD=mat(0xC9A227,F,{m:0.85,r:0.28}), DK=mat(0x4A3A12,F,{m:0.6,r:0.5});
+   mk(cyl(0.3,0.3,0.045,34),GOLD,tk); rot(tk.children[tk.children.length-1],Math.PI/2,0,0);
+   /* raised rim + inner ring */
+   var r1=mk(tor(0.285,0.016),GOLD,tk); rot(r1,0,0,0); at(r1,0,0,0.026);
+   var r2=mk(tor(0.21,0.009),DK,tk); at(r2,0,0,0.026);
+   /* meander border: short bars around the rim */
+   for(var i=0;i<24;i++){ var a=i/24*Math.PI*2;
+     var b=mk(box(0.028,0.055,0.012),DK,tk);
+     at(b,Math.cos(a)*0.248,Math.sin(a)*0.248,0.03); rot(b,0,0,a); }
+   /* the temple on its cloud: steps, six columns, pediment */
+   at(mk(box(0.235,0.028,0.016),GOLD,tk),0,-0.082,0.036);
+   at(mk(box(0.19,0.022,0.016),GOLD,tk),0,-0.057,0.036);
+   for(var c=0;c<6;c++) at(mk(box(0.018,0.095,0.014),GOLD,tk),-0.075+c*0.03,0.0,0.036);
+   at(mk(box(0.205,0.02,0.016),GOLD,tk),0,0.058,0.036);
+   at(rot(mk(cyl(0.105,0.105,0.014,3),GOLD,tk),Math.PI/2,0,0),0,0.088,0.036);
+   /* rays behind the pediment */
+   for(var k=0;k<5;k++){ var ra=(-0.5+k*0.25);
+     var ry=mk(box(0.01,0.07,0.01),DK,tk); at(ry,Math.sin(ra)*0.14,0.125+Math.cos(ra)*0.03,0.03); rot(ry,0,0,ra); }
+   at(tk,0,0.82,0.05); g.add(tk);
+   return g;},
+ bulb:function(P,F){ return B.vessel.desert(ROOMS[2].pal,F); }
+};
+
+/* ---- THE PLANT ---- */
+B.plant={
+ soiree:function(P,F){return ghost(0.8,0.9,0.8);},
+ hall:function(P,F){ var g=new T.Group();
+   at(mk(cyl(0.6,0.66,0.16,24),mat(ROOMS[1].pal.stone,F),g),0,0.08,0);
+   at(mk(cyl(0.52,0.52,0.03,24),mat(ROOMS[1].pal.glass,F,{op:0.6,emi:0x8FD6C4,ei:0.3}),g),0,0.17,0);
+   var v=B.vessel.desert(ROOMS[2].pal,F); at(v,0.0,0.18,0); g.add(v); return g;},
+ desert:function(P,F){return ghost(0.8,0.9,0.8);},
+ corridor:function(P,F){return ghost(0.8,0.9,0.8);},
+ bulb:function(P,F){return ghost(0.8,0.9,0.8);}
+};
+
+/* ---------------- lights ---------------- */
+function rig(room,g,scale){
+  var amb,key,fill;
+  if(room.k==="soiree"){ amb=new T.AmbientLight(0x3A2A1E,0.5); key=new T.PointLight(0xFFE9B0,1.5,14); at(key,0.6*scale,3.0*scale,1.2*scale);
+    fill=new T.DirectionalLight(0x16243A,0.4); at(fill,-2,1.4,-2); }
+  else if(room.k==="hall"){ amb=new T.AmbientLight(0x2A3630,0.6); key=new T.PointLight(0xE08A4A,1.25,13); at(key,1.2*scale,2.2*scale,1.5*scale);
+    fill=new T.DirectionalLight(0x8FD6C4,0.75); at(fill,-1.6,1.2,-1.0); }
+  else if(room.k==="desert"){ amb=new T.AmbientLight(0xC9933F,0.55); key=new T.DirectionalLight(0xFFFDF2,1.5); at(key,1.0,3.4,0.8);
+    fill=new T.DirectionalLight(0xE8C98A,0.3); at(fill,-1.4,0.5,-1.2); }
+  else if(room.k==="corridor"){ amb=new T.AmbientLight(0xFFFFFF,1.0); key=new T.DirectionalLight(0xFFFFFF,0.0); at(key,0,2,1);
+    fill=new T.DirectionalLight(0xFFFFFF,0.0); at(fill,0,1,0); }
+  else { amb=new T.AmbientLight(0x101010,0.18); key=new T.PointLight(0xFFD88A,2.0,9); at(key,0,2.3*scale,0.3*scale);
+    fill=new T.DirectionalLight(0x3A4A5A,0.12); at(fill,-1.5,0.8,-1.6); }
+  key.castShadow=true; if(key.shadow){ key.shadow.mapSize.width=1024; key.shadow.mapSize.height=1024; }
+  g.add(amb); g.add(key); g.add(fill);
+}
+
+/* ---------------- build scene ---------------- */
+function build(){
+  while(root.children.length) root.remove(root.children[0]);
+  pending=[];
+  var obj=OBJS.filter(function(o){return o.k===curObj;})[0];
+  var strip=document.getElementById("strip");
+  strip.className=lineup?"strip":"strip hide";
+
+  var list = lineup ? ROOMS : ROOMS.filter(function(r){return r.k===curRoom;});
+  var span = lineup ? 2.9 : 0;
+  var start = lineup ? -(list.length-1)/2*span : 0;
+
+  list.forEach(function(room,i){
+    var cell=new T.Group();
+    at(cell,start+i*span,0,0);
+    var P=room.pal, F=room.flat;
+    /* plinth */
+    var pm = F ? new T.MeshBasicMaterial({color:room.gnd,side:T.DoubleSide})
+               : new T.MeshStandardMaterial({color:room.gnd,roughness:0.95});
+    var pl=new T.Mesh(new T.CylinderGeometry(1.35,1.4,0.12,28),pm);
+    pl.receiveShadow=true; at(pl,0,-0.06,0); cell.add(pl);
+    /* backdrop card for the flat room so it reads as a drawing */
+    if(F){ var bd=new T.Mesh(plane(2.6,2.4),new T.MeshBasicMaterial({color:P.stone,side:T.DoubleSide}));
+      at(bd,0,1.05,-0.9); cell.add(bd); }
+    var fn = B[curObj] && B[curObj][room.k];
+    var piece = fn ? fn(P,F) : ghost(0.8,0.8,0.8);
+    cell.add(piece);
+    rig(room,cell,1);
+    root.add(cell);
+  });
+  addOutlines(ROOMS.filter(function(r){return r.k===curRoom;})[0] && ROOMS.filter(function(r){return r.k===curRoom;})[0].flat);
+
+  /* background */
+  var bgRoom = lineup ? {bg:0x0C0A07} : ROOMS.filter(function(r){return r.k===curRoom;})[0];
+  scene.background=new T.Color(bgRoom.bg);
+
+  cam.position.set(0, lineup?3.4:1.9, lineup?12.4:5.2);
+  cam.lookAt(0, lineup?0.75:0.7, 0);
+
+  document.getElementById("it").textContent=obj.n;
+  document.getElementById("ip").textContent=obj.d;
+}
+
+/* ---------------- ui ---------------- */
+function mkBtn(row,label,pressed,fn){
+  var b=document.createElement("button"); b.textContent=label;
+  b.setAttribute("aria-pressed",pressed?"true":"false");
+  b.addEventListener("click",fn); row.appendChild(b); return b;
+}
+var objRow=document.getElementById("objRow"), roomRow=document.getElementById("roomRow");
+var objBtns=[], roomBtns=[];
+OBJS.forEach(function(o){ objBtns.push(mkBtn(objRow,o.n,o.k===curObj,function(){
+  curObj=o.k; objBtns.forEach(function(b,i){ b.setAttribute("aria-pressed", OBJS[i].k===curObj?"true":"false"); }); build(); })); });
+ROOMS.forEach(function(r){ roomBtns.push(mkBtn(roomRow,r.n,false,function(){
+  curRoom=r.k; lineup=false; tLine.setAttribute("aria-pressed","false");
+  roomBtns.forEach(function(b,i){ b.setAttribute("aria-pressed", ROOMS[i].k===curRoom?"true":"false"); }); build(); })); });
+
+var tLine=document.getElementById("tLine"),tSpin=document.getElementById("tSpin"),
+    tCel=document.getElementById("tCel"),tOut=document.getElementById("tOut");
+tLine.addEventListener("click",function(){ lineup=!lineup; tLine.setAttribute("aria-pressed",lineup);
+  if(lineup) roomBtns.forEach(function(b){b.setAttribute("aria-pressed","false");}); build(); });
+tSpin.addEventListener("click",function(){ spin=!spin; tSpin.setAttribute("aria-pressed",spin); });
+tCel.addEventListener("click",function(){ cel=!cel; tCel.setAttribute("aria-pressed",cel); build(); });
+tOut.addEventListener("click",function(){ outl=!outl; tOut.setAttribute("aria-pressed",outl); build(); });
+
+cv.addEventListener("pointerdown",function(e){ drag=true; lastX=e.clientX; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener("pointerup",function(e){ drag=false; });
+cv.addEventListener("pointermove",function(e){ if(!drag)return; ang+=(e.clientX-lastX)*0.01; lastX=e.clientX; });
+
+function resize(){ var w=cv.clientWidth||900, h=Math.round(w*9/16);
+  ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2)); ren.setSize(w,h,false);
+  cam.aspect=w/h; cam.updateProjectionMatrix(); }
+window.addEventListener("resize",resize);
+
+var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var clock=new T.Clock();
+function tick(){
+  requestAnimationFrame(tick);
+  var d=clock.getDelta();
+  if(spin&&!reduce) ang+=d*0.42;
+  root.children.forEach(function(c){ c.rotation.y=ang; });
+  ren.render(scene,cam);
+}
+build(); resize(); tick();
+}
+load(0);
+})();
+</script>

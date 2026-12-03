@@ -1,0 +1,558 @@
+<title>The Unobserved Hour</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  /* Layout: a case file on a dark desk. The matrix is the page; everything else annotates it. */
+  :root {
+    --ink: #0C0B0A; --ink-2: #15120F; --ink-3: #1E1915; --ink-4: #272118;
+    --line: #332B24; --line-soft: #241E19;
+    --fg: #E9E3D7; --fg-dim: #A29786; --fg-faint: #6D6457;
+    --gold: #E8B968; --blood: #8E2A28; --blood-dim: #4A1C1B;
+    --true: #6E8A6A; --ink-cream: #EFE7D5;
+    --f-display: "Cormorant Garamond", Georgia, serif;
+    --f-body: "Archivo", system-ui, sans-serif;
+    --f-mono: "IBM Plex Mono", ui-monospace, monospace;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ink); color: var(--fg); font-family: var(--f-body); font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 5rem; }
+  h1, h2, h3, h4 { font-family: var(--f-display); font-weight: 600; text-wrap: balance; margin: 0; }
+  h1 { font-size: clamp(2.3rem, 6vw, 3.8rem); line-height: 1.02; letter-spacing: -0.015em; }
+  h2 { font-size: clamp(1.5rem, 3.2vw, 2.1rem); line-height: 1.1; }
+  h3 { font-size: 1.22rem; }
+  h4 { font-size: 1.05rem; }
+  p { margin: 0; }
+  .eyebrow { font-family: var(--f-mono); font-size: 0.66rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--fg-faint); }
+  .mono { font-family: var(--f-mono); font-size: 0.72rem; }
+  .lede { font-size: 1.03rem; color: var(--fg-dim); max-width: 66ch; }
+
+  header.top { padding-block: 3.4rem 2rem; }
+  header.top h1 { margin-top: 0.7rem; }
+  header.top h1 em { font-style: italic; color: var(--gold); }
+  header.top .lede { margin-top: 1.2rem; }
+
+  section { padding-block: 3.8rem 0; }
+  .sec-head { border-top: 1px solid var(--line); padding-top: 1.25rem; margin-bottom: 1.9rem; }
+  .sec-head h2 { margin-top: 0.5rem; }
+  .sec-head p { margin-top: 0.75rem; }
+
+  /* ---------- view switcher ---------- */
+  .views { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+  button { font-family: var(--f-mono); font-size: 0.67rem; letter-spacing: 0.1em; text-transform: uppercase; background: var(--ink-2); color: var(--fg-dim); border: 1px solid var(--line); border-radius: 2px; padding: 0.55rem 0.8rem; cursor: pointer; transition: color 0.18s, border-color 0.18s, background 0.18s; }
+  button:hover { color: var(--fg); border-color: var(--fg-faint); }
+  button[aria-pressed="true"] { color: var(--ink); background: var(--gold); border-color: var(--gold); }
+  button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  /* ---------- matrix ---------- */
+  .tw { overflow-x: auto; border: 1px solid var(--line); border-radius: 2px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; min-width: 760px; }
+  th, td { text-align: left; padding: 0.7rem 0.8rem; border-bottom: 1px solid var(--line-soft); border-right: 1px solid var(--line-soft); vertical-align: top; }
+  th:last-child, td:last-child { border-right: 0; }
+  tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
+  thead th { font-family: var(--f-mono); font-size: 0.6rem; letter-spacing: 0.13em; text-transform: uppercase; color: var(--fg-faint); background: var(--ink-3); white-space: nowrap; font-weight: 500; }
+  thead th.t { color: var(--gold); font-variant-numeric: tabular-nums; }
+  tbody th { background: var(--ink-3); font-family: var(--f-body); font-weight: 500; font-size: 0.86rem; white-space: nowrap; color: var(--fg); }
+  tbody th small { display: block; font-family: var(--f-mono); font-size: 0.56rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-faint); font-weight: 400; margin-top: 0.15rem; }
+  td { color: var(--fg-dim); }
+  td.lie { background: rgba(142,42,40,0.14); }
+  td.lie .claimed { color: #E0908C; text-decoration: line-through; text-decoration-color: rgba(224,144,140,0.5); }
+  td.lie .actual { display: block; font-family: var(--f-mono); font-size: 0.62rem; letter-spacing: 0.03em; color: var(--fg-faint); margin-top: 0.22rem; }
+  td.quiet { color: var(--fg-faint); background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(255,255,255,0.016) 5px 10px); }
+  td.kill { box-shadow: inset 0 0 0 1px var(--gold); background: rgba(232,185,104,0.1); }
+  td.kill .tagk { display: block; font-family: var(--f-mono); font-size: 0.58rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin-top: 0.22rem; }
+  td .note { display: block; font-size: 0.76rem; color: var(--fg-faint); margin-top: 0.25rem; }
+  td.hole { background: rgba(232,185,104,0.05); }
+  .legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.4rem; margin-top: 0.9rem; }
+  .legend span { display: inline-flex; align-items: center; gap: 0.45rem; font-family: var(--f-mono); font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-faint); }
+  .legend i { width: 15px; height: 11px; border-radius: 1px; flex: 0 0 auto; }
+  .vnote { margin-top: 1rem; border-left: 2px solid var(--line); padding-left: 0.95rem; font-size: 0.9rem; color: var(--fg-dim); max-width: 78ch; min-height: 3.4em; }
+  .vnote strong { color: var(--fg); font-weight: 500; }
+
+  /* ---------- cards ---------- */
+  .grid { display: grid; gap: 1px; background: var(--line-soft); border: 1px solid var(--line); border-radius: 2px; overflow: hidden; }
+  @media (min-width: 700px) { .grid.two { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 680px) { .grid.four { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1020px) { .grid.four { grid-template-columns: repeat(4, 1fr); } }
+  @media (min-width: 900px) { .grid.three { grid-template-columns: repeat(3, 1fr); } }
+  .grid > article, .grid > div { background: var(--ink-2); padding: 1.35rem; min-width: 0; display: flex; flex-direction: column; gap: 0.7rem; }
+  .grid h3, .grid h4 { margin-bottom: 0.1rem; }
+  .grid p { font-size: 0.89rem; color: var(--fg-dim); }
+  .grid p strong { color: var(--fg); font-weight: 500; }
+  .tag { font-family: var(--f-mono); font-size: 0.58rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--fg-faint); }
+  .tag.gold { color: var(--gold); }
+  .proves { border-left: 2px solid var(--line); padding-left: 0.85rem; margin-top: auto; }
+  .proves .tag { display: block; margin-bottom: 0.2rem; }
+  .proves p { color: var(--fg); font-size: 0.87rem; }
+
+  /* ---------- leak table ---------- */
+  table.leaks { min-width: 680px; font-size: 0.85rem; }
+  table.leaks td.dir { font-family: var(--f-mono); font-size: 0.74rem; color: var(--fg); white-space: nowrap; }
+  table.leaks td.slot { font-family: var(--f-mono); color: var(--gold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pill { display: inline-block; font-family: var(--f-mono); font-size: 0.56rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 2px 6px; border-radius: 2px; border: 1px solid currentColor; white-space: nowrap; }
+  .pill.ok { color: #8FAE8A; }
+  .pill.plant { color: #E0908C; }
+  .pill.absent { color: var(--gold); }
+
+  /* ---------- paths ---------- */
+  .path { background: var(--ink-2); border: 1px solid var(--line); border-radius: 2px; padding: 1.4rem; display: flex; flex-direction: column; gap: 0.85rem; min-width: 0; }
+  .path-top { display: flex; align-items: baseline; justify-content: space-between; gap: 0.8rem; }
+  .pct { font-family: var(--f-mono); font-size: 1.5rem; color: var(--gold); font-variant-numeric: tabular-nums; line-height: 1; }
+  .path ol { margin: 0; padding-left: 1.15rem; display: flex; flex-direction: column; gap: 0.4rem; }
+  .path li { font-size: 0.87rem; color: var(--fg-dim); }
+  .path li strong { color: var(--fg); font-weight: 500; }
+  .wall { border: 1px solid var(--blood-dim); background: rgba(142,42,40,0.1); border-radius: 2px; padding: 0.8rem 0.9rem; margin-top: auto; }
+  .wall .tag { color: #E0908C; display: block; margin-bottom: 0.2rem; }
+  .wall p { font-size: 0.86rem; color: var(--fg); }
+
+  .callout { border: 1px solid #5C3A1F; background: linear-gradient(180deg, rgba(232,185,104,0.07), transparent); border-radius: 2px; padding: 1.35rem 1.45rem; display: flex; flex-direction: column; gap: 0.7rem; }
+  .callout .eyebrow { color: var(--gold); }
+  .callout p { font-size: 0.93rem; color: var(--fg-dim); max-width: 76ch; }
+  .callout p strong { color: var(--fg); font-weight: 500; }
+
+  .accuse { border: 1px solid var(--line); border-radius: 2px; background: var(--ink-3); padding: 1.5rem 1.4rem; margin-top: 1.4rem; }
+  .accuse .sentence { font-family: var(--f-display); font-size: clamp(1.1rem, 2.6vw, 1.6rem); line-height: 1.65; color: var(--fg-dim); }
+  .accuse .slot { display: inline-block; border-bottom: 2px solid var(--gold); color: var(--gold); padding: 0 0.45rem; min-width: 6.5rem; text-align: center; font-family: var(--f-body); font-size: 0.78em; }
+  .accuse .maths { margin-top: 1.2rem; font-family: var(--f-mono); font-size: 0.74rem; color: var(--fg-faint); line-height: 1.9; }
+  .accuse .maths b { color: var(--gold); font-weight: 500; }
+
+  .levers { display: flex; flex-direction: column; gap: 1px; background: var(--line-soft); border: 1px solid var(--line); border-radius: 2px; overflow: hidden; counter-reset: lv; }
+  .lever { background: var(--ink-2); padding: 1.2rem 1.4rem; display: grid; grid-template-columns: 2rem 1fr; gap: 1rem; align-items: start; min-width: 0; }
+  .lever::before { counter-increment: lv; content: counter(lv); font-family: var(--f-mono); font-size: 0.78rem; color: var(--gold); padding-top: 3px; font-variant-numeric: tabular-nums; }
+  .lever h4 { margin-bottom: 0.3rem; }
+  .lever p { font-size: 0.88rem; color: var(--fg-dim); }
+  .lever p strong { color: var(--fg); font-weight: 500; }
+
+  .arc { display: flex; flex-direction: column; gap: 1px; background: var(--line-soft); border: 1px solid var(--line); border-radius: 2px; overflow: hidden; }
+  .beat { background: var(--ink-2); padding: 1.25rem 1.4rem; display: grid; gap: 0.3rem 1.1rem; grid-template-columns: 1fr; min-width: 0; }
+  @media (min-width: 720px) { .beat { grid-template-columns: 8.5rem 1fr; } }
+  .beat .when { font-family: var(--f-mono); font-size: 0.6rem; letter-spacing: 0.13em; text-transform: uppercase; color: var(--gold); padding-top: 0.3rem; }
+  .beat h4 { margin-bottom: 0.25rem; }
+  .beat p { font-size: 0.89rem; color: var(--fg-dim); }
+  .beat p strong { color: var(--fg); font-weight: 500; }
+</style>
+
+<div class="wrap">
+
+  <header class="top">
+    <p class="eyebrow">Gameplay design &middot; evidence matrix &middot; v0.1</p>
+    <h1>The <em>Unobserved</em> Hour</h1>
+    <p class="lede">Five people, six hours, one murder, and eight lies. This is the full solution laid bare &mdash; the ground truth, what each suspect claims instead, what leaks out against their will, and the three different ways a player can get to the end. Plus the structural reasons none of it can be guessed.</p>
+  </header>
+
+  <!-- ============ MATRIX ============ -->
+  <section>
+    <div class="sec-head">
+      <p class="eyebrow">01 &middot; The night</p>
+      <h2>Where everyone actually was, and what they say instead</h2>
+      <p class="lede">Switch between the truth and each account. Struck cells are lies, with the fact underneath. The player never sees the truth view &mdash; this is the designer's copy.</p>
+    </div>
+
+    <div class="views" id="views"></div>
+    <div class="tw"><table id="matrix"></table></div>
+    <div class="legend">
+      <span><i style="background:#272118"></i>Fact</span>
+      <span><i style="background:rgba(142,42,40,0.5)"></i>Lie, with truth beneath</span>
+      <span><i style="background:rgba(232,185,104,0.3);box-shadow:inset 0 0 0 1px #E8B968"></i>The murder</span>
+      <span><i style="background:#1A1612"></i>Not asserted</span>
+    </div>
+    <p class="vnote" id="vnote"></p>
+  </section>
+
+  <!-- ============ GEOGRAPHY ============ -->
+  <section>
+    <div class="sec-head">
+      <p class="eyebrow">02 &middot; The constraint that does the work</p>
+      <h2>The house is a logic puzzle</h2>
+      <p class="lede">Locations aren't flavour. They restrict who can be where, and they turn partial information into deduction &mdash; the way a sudoku turns three numbers into nine.</p>
+    </div>
+    <div class="grid three">
+      <div>
+        <span class="tag gold">Rule one</span>
+        <h3>One place each, per hour</h3>
+        <p>Nobody is in two rooms at once, and a room can only hold so many. Fill enough cells and the rest collapse out by elimination, with no new evidence needed.</p>
+      </div>
+      <div>
+        <span class="tag gold">Rule two</span>
+        <h3>The cellar has one door</h3>
+        <p>The only route to the cellar is the <strong>service stair</strong>. So anyone who went down passed the stair &mdash; and the stair is where the maid was. This single fact is why her ledger can clear a man.</p>
+      </div>
+      <div>
+        <span class="tag gold">Rule three</span>
+        <h3>The conservatory is glass</h3>
+        <p>It is <strong>visible from the terrace.</strong> Anyone standing out there at the hour of death would have watched a murder through the glass. Remember that Rauch claims the terrace.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ANCHORS ============ -->
+  <section>
+    <div class="sec-head">
+      <p class="eyebrow">03 &middot; Hard facts</p>
+      <h2>Four physical anchors, and not one more</h2>
+      <p class="lede">The only evidence in the game that isn't somebody's account. Keep them scarce &mdash; they are the fixed points every claim gets measured against, and a fifth would make the case solvable without the witness.</p>
+    </div>
+    <div class="grid four">
+      <article>
+        <span class="tag">In the conservatory</span>
+        <h4>The burnt candle</h4>
+        <p>Lit at eleven on the housekeeper's standing routine, pinned to the kitchen board. Found burnt down by about forty minutes.</p>
+        <div class="proves"><span class="tag gold">Establishes</span><p>Death at roughly <strong>11:40</strong>. Nothing else in the game pins the hour.</p></div>
+      </article>
+      <article>
+        <span class="tag">In her dressing room</span>
+        <h4>The packed case</h4>
+        <p>Strapped, labelled, and standing by the door. Two tickets inside, not one.</p>
+        <div class="proves"><span class="tag gold">Establishes</span><p>Theodora was <strong>leaving that night</strong>, with someone &mdash; so "I never left the party" is false.</p></div>
+      </article>
+      <article>
+        <span class="tag">In the study desk</span>
+        <h4>The forged letter</h4>
+        <p>Auguste's signature continuing the observatory funding, dated that evening. The blotter above it still carries the mirror of the ink.</p>
+        <div class="proves"><span class="tag gold">Establishes</span><p>Rauch was <strong>at that desk</strong>, not on the terrace. It convicts him of forgery and alibis him for murder.</p></div>
+      </article>
+      <article>
+        <span class="tag">Below stairs</span>
+        <h4>The emptied safe</h4>
+        <p>Open, cleaned out, and the contents stacked in the cellar beside a glass with his prints on it.</p>
+        <div class="proves"><span class="tag gold">Establishes</span><p>Ocampo was <strong>in the cellar</strong>. Also that he robbed the house, which is why he'd rather you thought he was upstairs.</p></div>
+      </article>
+    </div>
+    <div class="callout" style="margin-top:1.4rem">
+      <p class="eyebrow">The trick in that set</p>
+      <p>Two of the four anchors <strong>exonerate</strong> suspects rather than incriminating them. Players expect physical evidence to narrow toward a culprit; here it mostly clears people, and the one person it never places anywhere is the one who did it. <strong>Theodora is the only suspect with no physical trace at all</strong> &mdash; and absence of evidence is the thing a player has to learn to read.</p>
+    </div>
+  </section>
+
+  <!-- ============ LEAKS ============ -->
+  <section>
+    <div class="sec-head">
+      <p class="eyebrow">04 &middot; Involuntary evidence</p>
+      <h2>The leak ledger</h2>
+      <p class="lede">Objects from one genre appearing in another's account. One-way only: a leak means <em>that narrator noticed that person</em>, never that they were mutually present. The narrator controls the narration. They don't control what leaked in.</p>
+    </div>
+    <div class="tw">
+      <table class="leaks">
+        <thead><tr><th>Whose room</th><th>Leaked object</th><th class="t">Hour</th><th>Reads as</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td class="dir">Theodora</td><td>A space-room instrument</td><td class="slot">9:00</td><td>She was watching for Rauch from the moment the party began.</td><td><span class="pill ok">True</span></td></tr>
+          <tr><td class="dir">Theodora</td><td>A crystal flute &mdash; soir&eacute;e</td><td class="slot">9:40</td><td>Anchors her scene to the real drawing room. Her only honest hour.</td><td><span class="pill ok">True</span></td></tr>
+          <tr><td class="dir">Theodora</td><td>A seamed, labelled panel</td><td class="slot">10:20</td><td><strong>She saw Rauch at the study desk</strong> &mdash; which puts her outside the drawing room, contradicting her own testimony.</td><td><span class="pill ok">True</span></td></tr>
+          <tr><td class="dir">Theodora</td><td class="quiet">&mdash; nothing &mdash;</td><td class="slot">11:00</td><td>No object, no person, no anchor.</td><td><span class="pill absent">The hole</span></td></tr>
+          <tr><td class="dir">Theodora</td><td class="quiet">&mdash; nothing &mdash;</td><td class="slot">11:40</td><td>Everyone else leaks something somewhere. She leaks nothing in the two hours that matter.</td><td><span class="pill absent">The hole</span></td></tr>
+          <tr><td class="dir">Rauch</td><td>Brass, grain crawling on it</td><td class="slot">9:40</td><td>He watched Ocampo arrive and be taken into the study.</td><td><span class="pill ok">True</span></td></tr>
+          <tr><td class="dir">Rauch</td><td>A nicotine-yellowed lighter</td><td class="slot">11:40</td><td>Puts Ocampo at the scene at the hour of death. <strong>And Rauch's own testimony points at it.</strong></td><td><span class="pill plant">Planted</span></td></tr>
+          <tr><td class="dir">Rauch</td><td class="quiet">&mdash; no Theodora, ever &mdash;</td><td class="slot">all</td><td>She leaks him twice. He leaks her never. <strong>A perfectly scrubbed account is itself the evidence of the affair.</strong></td><td><span class="pill absent">Asymmetry</span></td></tr>
+          <tr><td class="dir">Ocampo</td><td>A bronze from the collection</td><td class="slot">9:40</td><td>The argument in the study. He doesn't hide the meeting, only what it was about.</td><td><span class="pill ok">True</span></td></tr>
+          <tr><td class="dir">Ocampo</td><td>A flat ink figure, no thickness</td><td class="slot">9:40</td><td><strong>He is the only person in the game who leaks Austra.</strong> He came from nothing and still looks at servants.</td><td><span class="pill ok">True</span></td></tr>
+          <tr><td class="dir">Ocampo</td><td class="quiet">&mdash; nothing &mdash;</td><td class="slot">9:00</td><td>He claims to have been at the party. He cannot leak a single thing from an hour he wasn't in the house.</td><td><span class="pill absent">Empty claim</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout" style="margin-top:1.4rem">
+      <p class="eyebrow">The two best clues in the game</p>
+      <p><strong>Theodora's 10:20 leak contradicts Theodora's own testimony.</strong> She says she never left the drawing room; the room she built shows her seeing Rauch at a desk in another wing. She didn't know she'd put it there. That is the whole premise of the leak mechanic paying off in a single object.</p>
+      <p>And <strong>Ocampo's leak validates the witness who clears him.</strong> His account proves the maid was at the study door at 9:40, which proves her ledger is accurate, which is what eventually makes her record admissible &mdash; the record that takes him off the hook and puts Theodora on it. The man you are meant to accuse hands you the evidence that acquits him.</p>
+    </div>
+  </section>
+
+  <!-- ============ PATHS ============ -->
+  <section>
+    <div class="sec-head">
+      <p class="eyebrow">05 &middot; Routes</p>
+      <h2>Three paths, each of which stalls at seventy per cent</h2>
+      <p class="lede">Every route is a legitimate way to play and every route hits a wall it cannot pass on its own. That's deliberate: the last stretch is always the intersection, so no player can cheese one system to the end.</p>
+    </div>
+    <div class="grid three" style="background:transparent;border:0;gap:1rem">
+      <div class="path">
+        <div class="path-top"><h3>The Clockmaker</h3><span class="pct">70%</span></div>
+        <span class="tag">Physical evidence first</span>
+        <ol>
+          <li>Find the candle. <strong>Pin death at 11:40.</strong></li>
+          <li>The forged letter puts Rauch at the desk, not the terrace.</li>
+          <li>The safe puts Ocampo in the cellar.</li>
+          <li>The case proves Theodora was leaving, so her testimony is false.</li>
+          <li>Three suspects unwitnessed at 11:40; two now have physical alibis.</li>
+        </ol>
+        <div class="wall"><span class="tag">The wall</span><p>No physical trace puts Theodora <em>in the conservatory</em>. The case proves she was leaving, not that she was there. You need a witness.</p></div>
+      </div>
+      <div class="path">
+        <div class="path-top"><h3>The Translator</h3><span class="pct">70%</span></div>
+        <span class="tag">The ledger first</span>
+        <ol>
+          <li>Decode the pictographs using names and objects learned in the other rooms.</li>
+          <li>Recover the stair log: <strong>Ocampo down at 10:20 and never back up.</strong></li>
+          <li>Theodora up the stair at 10:20, contradicting her account.</li>
+          <li>And the entry that matters: <strong>Theodora leaving the conservatory.</strong></li>
+        </ol>
+        <div class="wall"><span class="tag">The wall</span><p>The ledger carries hours but no significance. "Theodora left the conservatory at 11:40" means nothing until you independently know that 11:40 is when he died. You need the clock.</p></div>
+      </div>
+      <div class="path">
+        <div class="path-top"><h3>The Interrogator</h3><span class="pct">70%</span></div>
+        <span class="tag">Contradictions first</span>
+        <ol>
+          <li>Notice the leak asymmetry: she sees him twice, he never sees her. <strong>The affair.</strong></li>
+          <li>Catch the plant &mdash; the only leaked object a narrator ever mentions.</li>
+          <li>Catch the terrace: if Rauch were really out there, he'd have watched it happen through the glass.</li>
+          <li>Motive established. Two liars exposed.</li>
+        </ol>
+        <div class="wall"><span class="tag">The wall</span><p>Motive is not opportunity. You've proven Rauch is a forger and a frame-up artist, and that Theodora had every reason &mdash; but not that she was in the room. You need both the clock and the ledger.</p></div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:1.4rem">
+      <p class="eyebrow">The chokepoint</p>
+      <p>All three paths converge on needing <strong>the candle and the ledger together</strong>. One supplies the hour; the other supplies the person. Neither is sufficient, and nothing else in the game substitutes for either. That single dependency is what guarantees a player has to use more than one of their skills, and it's why the maid can't be optional.</p>
+    </div>
+  </section>
+
+  <!-- ============ DIFFICULTY ============ -->
+  <section>
+    <div class="sec-head">
+      <p class="eyebrow">06 &middot; Why it isn't easy</p>
+      <h2>Six levers against a lucky guess</h2>
+      <p class="lede">The honest risk with this design is that a player shrugs, picks the wife, and is right. Here's what stops that from being a way to play.</p>
+    </div>
+
+    <div class="levers">
+      <div class="lever">
+        <div>
+          <h4>Every finding must cite its evidence</h4>
+          <p>A diary entry isn't a cell you fill, it's a claim plus <strong>the thing that proves it</strong>. You cannot log "Theodora, conservatory, 11:40" without attaching the ledger entry. This is the single most important rule on the page: it makes a correct guess <em>unenterable</em>.</p>
+        </div>
+      </div>
+      <div class="lever">
+        <div>
+          <h4>The hour of death is not given</h4>
+          <p>The body is found at 12:20 and was last seen alive at 11:00. The player gets <strong>a window, not a time</strong>, and narrowing it is the first real puzzle. Until the hour is pinned, no alibi means anything &mdash; so the usual first move of "who has no alibi" doesn't even parse.</p>
+        </div>
+      </div>
+      <div class="lever">
+        <div>
+          <h4>Three people are unwitnessed, not two</h4>
+          <p>At 11:40 Theodora is in the conservatory, Rauch is in the study and Ocampo is in the cellar &mdash; <strong>all three alone</strong>. "Find the one with no alibi" returns three names. Only physical evidence separates them, and only for two of the three.</p>
+        </div>
+      </div>
+      <div class="lever">
+        <div>
+          <h4>Agreement is not corroboration</h4>
+          <p>Theodora and Rauch <em>both</em> place him in the drawing room at 10:20. Two independent accounts agreeing feels like proof, and it's false &mdash; she's covering for him, he's covering for himself. The forged letter breaks it later. <strong>Burn the player on this early</strong>, cheaply, so they learn that collusion looks exactly like confirmation.</p>
+        </div>
+      </div>
+      <div class="lever">
+        <div>
+          <h4>The reliable signal has one exception</h4>
+          <p>Leaks are involuntary, so they're trustworthy &mdash; except once. One planted object means a player can never mechanically trust the leak system either. Every mechanism in the game has a hole in it, which is what forces triangulation instead of procedure.</p>
+        </div>
+      </div>
+      <div class="lever">
+        <div>
+          <h4>Findings seal in threes and name nothing when wrong</h4>
+          <p>Submit three; all correct and they seal with ink and wax; any wrong and the page blots <strong>without saying which</strong>. Combined with citation, there's no oracle to query and no way to binary-search the answer.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="accuse">
+      <p class="eyebrow" style="color:var(--gold)">The final accusation is a sentence, not a name</p>
+      <p class="sentence" style="margin-top:0.9rem">
+        At <span class="slot">11:40</span>, in the <span class="slot">conservatory</span>,
+        <span class="slot">Theodora</span> killed Auguste Vance, and I know because of
+        <span class="slot">the ledger</span>.
+      </p>
+      <p class="maths">
+        4 suspects &times; 6 rooms &times; 6 hours &times; 14 evidence items = <b>2,016 combinations</b><br>
+        One blind guess: <b>0.05%</b> &middot; and every slot must be independently cited to be submittable at all
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ ARC ============ -->
+  <section>
+    <div class="sec-head">
+      <p class="eyebrow">07 &middot; The shape of a playthrough</p>
+      <h2>The arc most players will actually walk</h2>
+      <p class="lede">Roughly three to four hours. The design wants a confident wrong answer in the middle &mdash; being wrong once is what makes the real answer land.</p>
+    </div>
+    <div class="arc">
+      <div class="beat">
+        <span class="when">First 20 min</span>
+        <div><h4>The real room</h4><p>The soir&eacute;e. The body, the chandelier, the stopped party. You learn the house, the weapon and the window &mdash; <strong>but not the hour</strong>. You find the candle without yet knowing it matters.</p></div>
+      </div>
+      <div class="beat">
+        <span class="when">20&ndash;60 min</span>
+        <div><h4>Four accounts, and the lesson</h4><p>You walk the testimonies, start collecting leaked objects, and confidently log that Rauch was in the drawing room at 10:20 because two people said so. <strong>The page blots.</strong> First real lesson.</p></div>
+      </div>
+      <div class="beat">
+        <span class="when">1&ndash;2 hours</span>
+        <div><h4>The wrong answer</h4><p>Ocampo. Cartel money, a gun, no alibi, and an object of his sitting in the hour of death. The case is excellent. <strong>The diary refuses to close.</strong> Most players will spend a while certain the game is broken.</p></div>
+      </div>
+      <div class="beat">
+        <span class="when">2&ndash;3 hours</span>
+        <div><h4>The reframe</h4><p>Rauch's testimony <em>mentions</em> the lighter. Nothing in forty-odd leaked objects has ever been mentioned before. The frame collapses, the affair surfaces in the leak asymmetry, and the terrace claim turns out to be self-defeating.</p></div>
+      </div>
+      <div class="beat">
+        <span class="when">Last hour</span>
+        <div><h4>The maid</h4><p>You go back to the flat ink room you've been able to enter since minute one and could never read. The notation resolves. Ocampo goes down the stair and never comes up. <strong>And Theodora walks out of the conservatory at 11:40.</strong></p></div>
+      </div>
+      <div class="beat">
+        <span class="when">Close</span>
+        <div><h4>Back to the soir&eacute;e</h4><p>The identical room, unchanged, now completely legible. You make the accusation standing where it happened &mdash; and the last thing you understand is that the only honest account of the evening was written by the one person nobody in that house would have thought to ask.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <p class="eyebrow">08 &middot; Tuning</p>
+      <h2>What to change after the first playtest</h2>
+    </div>
+    <div class="grid two">
+      <div>
+        <span class="tag" style="color:#E0908C">Solved too fast &mdash; under 90 minutes</span>
+        <p>Don't add suspects; add <strong>ambiguity to the hour</strong>. Make the candle's burn rate depend on whether the conservatory door stood open, which the latch tells you, which the player must find first. One extra inferential step on the gating clue is worth more than any amount of new content.</p>
+        <p>Second lever: remove one of the four anchors. The safe is the most expendable &mdash; it mostly repeats what Ocampo's own account admits.</p>
+      </div>
+      <div>
+        <span class="tag" style="color:#8FAE8A">Stuck too long &mdash; over five hours</span>
+        <p>Don't reveal anything. Make the <strong>decoding of the ledger more gradual</strong>, so partial translation gives partial sense and the player always feels a step closer. The failure mode of a language puzzle is bingo-card flatness, not difficulty.</p>
+        <p>And let the diary acknowledge near-misses: if two of three findings are right, still blot the page &mdash; but let the <strong>ink dry lighter</strong>. No information, just warmth.</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var SLOTS = ["9:00", "9:40", "10:20", "11:00", "11:40", "12:20"];
+  var PEOPLE = [
+    { id: "auguste", name: "Auguste", role: "Victim" },
+    { id: "theodora", name: "Theodora", role: "Killer" },
+    { id: "rauch", name: "Rauch", role: "Planter" },
+    { id: "ocampo", name: "Ocampo", role: "Framed" },
+    { id: "austra", name: "Austra", role: "Witness" }
+  ];
+
+  // ground truth
+  var TRUTH = {
+    auguste:  ["Drawing room", "Study", "Drawing room", "Conservatory", "Conservatory", "Found"],
+    theodora: ["Drawing room", "Drawing room", "Service stair", "Conservatory", "Conservatory", "Drawing room"],
+    rauch:    ["Drawing room", "Terrace", "Study", "Study", "Study", "Drawing room"],
+    ocampo:   ["Not arrived", "Study", "Cellar", "Cellar", "Cellar", "Drawing room"],
+    austra:   ["Drawing room", "Study door", "Kitchen", "Service stair", "Service stair", "Kitchen"]
+  };
+  var TRUTH_NOTE = {
+    auguste:  ["At the piano", "Ocampo demands payment", "Shaken, back at the piano", "She tells him she's leaving", "Struck with a bronze", "12:20"],
+    theodora: ["", "Her only honest hour", "Going up to pack", "“I'm leaving”", "Returns and kills him", ""],
+    rauch:    ["Wrong suit, awkward", "Avoiding the room", "Forging the signature", "Finishing the letter", "Still at the desk", ""],
+    ocampo:   ["", "The argument", "Moving the cash down", "", "Alone, unwitnessed", ""],
+    austra:   ["Serving", "Sees the argument", "", "Hears raised voices", "Sees her leave", ""]
+  };
+
+  // each suspect's own account; null = they assert nothing for that hour
+  var CLAIMS = {
+    theodora: ["Drawing room", "Drawing room", "Drawing room", "Drawing room", "Drawing room", "Drawing room"],
+    rauch:    ["Drawing room", "Terrace", "Drawing room", "Terrace", "Terrace", "Drawing room"],
+    ocampo:   ["Drawing room", "Study", "Drawing room", "Drawing room", "Drawing room", "Drawing room"],
+    austra:   ["Drawing room", "Study door", "Kitchen", "Service stair", null, "Kitchen"]
+  };
+  var CLAIM_NOTE = {
+    theodora: ["", "", "Her leak says otherwise", "", "", ""],
+    rauch:    ["", "", "She says this too", "", "He'd have seen it through the glass", ""],
+    ocampo:   ["Wasn't in the house", "“a friendly talk”", "Nobody saw him there", "", "", ""],
+    austra:   ["", "", "", "", "Scratched out", ""]
+  };
+
+  var VIEWS = [
+    { id: "truth", label: "Ground truth",
+      note: "What actually happened. <strong>Three people are alone at 11:40</strong> — Theodora in the conservatory, Rauch in the study, Ocampo in the cellar — so “who has no alibi” returns three names, not one." },
+    { id: "theodora", label: "Theodora's account",
+      note: "She claims the drawing room for six straight hours and never moves. It's the most complete account and the least true: <strong>three of six cells are false</strong>. Her own leaked object at 10:20 contradicts it." },
+    { id: "rauch", label: "Rauch's account",
+      note: "He puts himself on the terrace for the hours he was at the study desk. <strong>The lie is self-defeating</strong> — the conservatory is glass and visible from the terrace, so if he were really out there he watched a murder and said nothing." },
+    { id: "ocampo", label: "Ocampo's account",
+      note: "He lies to hide the money, not the murder, so he claims the party for the hours he was in the cellar. It makes him look better socially and <strong>far worse forensically</strong>: he's claiming rooms where nobody saw him." },
+    { id: "austra", label: "Austra's ledger",
+      note: "Not an account — a private record, and the only accurate one in the house. She lies by <strong>omission</strong>: the 11:40 entry is scratched out, because she was somewhere a maid had no business being. Recovering that entry is the last beat of the game." }
+  ];
+
+  var active = "truth";
+  var viewsEl = document.getElementById("views");
+  var tableEl = document.getElementById("matrix");
+  var noteEl = document.getElementById("vnote");
+
+  VIEWS.forEach(function (v) {
+    var b = document.createElement("button");
+    b.textContent = v.label;
+    b.setAttribute("aria-pressed", String(v.id === active));
+    b.addEventListener("click", function () {
+      active = v.id;
+      Array.prototype.forEach.call(viewsEl.children, function (c, i) {
+        c.setAttribute("aria-pressed", String(VIEWS[i].id === active));
+      });
+      render();
+    });
+    viewsEl.appendChild(b);
+  });
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function render() {
+    var view = null;
+    VIEWS.forEach(function (v) { if (v.id === active) view = v; });
+    noteEl.innerHTML = view ? view.note : "";
+
+    var html = "<thead><tr><th>Who</th>";
+    SLOTS.forEach(function (s) { html += '<th class="t">' + s + "</th>"; });
+    html += "</tr></thead><tbody>";
+
+    PEOPLE.forEach(function (p) {
+      html += "<tbody_row>";
+      html += "<tr><th>" + p.name + "<small>" + p.role + "</small></th>";
+
+      for (var i = 0; i < SLOTS.length; i++) {
+        var truth = TRUTH[p.id][i];
+        var tnote = TRUTH_NOTE[p.id][i];
+        var isKill = (p.id === "auguste" && i === 4);
+        var cls = [], body = "";
+
+        if (active === "truth") {
+          body = esc(truth);
+          if (tnote) body += '<span class="note">' + esc(tnote) + "</span>";
+          if (isKill) { cls.push("kill"); body += '<span class="tagk">The murder</span>'; }
+        } else if (p.id !== active) {
+          // other people's rows aren't asserted by this account
+          cls.push("quiet");
+          body = "—";
+        } else {
+          var claim = CLAIMS[p.id] ? CLAIMS[p.id][i] : null;
+          var cnote = CLAIM_NOTE[p.id] ? CLAIM_NOTE[p.id][i] : "";
+          if (claim === null) {
+            cls.push("hole");
+            body = '<span class="claimed" style="text-decoration:none;color:var(--gold)">Omitted</span>';
+            if (cnote) body += '<span class="actual">' + esc(cnote) + " · truth: " + esc(truth) + "</span>";
+          } else if (claim !== truth) {
+            cls.push("lie");
+            body = '<span class="claimed">' + esc(claim) + "</span>";
+            body += '<span class="actual">actually: ' + esc(truth) + (cnote ? " · " + esc(cnote) : "") + "</span>";
+          } else {
+            body = esc(claim);
+            if (cnote) body += '<span class="note">' + esc(cnote) + "</span>";
+          }
+        }
+        html += '<td class="' + cls.join(" ") + '">' + body + "</td>";
+      }
+      html += "</tr>";
+    });
+
+    html += "</tbody>";
+    tableEl.innerHTML = html.replace(/<tbody_row>/g, "");
+  }
+
+  render();
+})();
+</script>

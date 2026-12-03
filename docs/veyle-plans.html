@@ -1,0 +1,427 @@
+<title>The Veyle Plans</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: two plans on one shared coordinate grid, stacked on demand. The controls are the argument —
+   the overlay is where three deductions become visible. Single committed dark-drafting theme. */
+:root{
+  --ink:#0A0806; --panel:#14100C; --panel2:#1C1711; --line:#2E2619;
+  --fg:#EDE4D3; --fg-dim:#A2978A; --fg-faint:#6E6557;
+  --gold:#C9A227; --ember:#D4572A; --ice:#7FA8C9; --jade:#4E7C62; --crimson:#8C1C2B;
+  --f1:#7FA8C9; --f2:#C9A227;
+  --serif:"Cormorant Garamond",Georgia,serif;
+  --sans:"Archivo","Helvetica Neue",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--ink);color:var(--fg);font-family:var(--sans);line-height:1.6;margin:0}
+.wrap{max-width:1140px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:600;text-wrap:balance;margin:0}
+.eyebrow{font-family:var(--mono);font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--fg-faint)}
+p{margin:0}
+
+.hero{margin-top:calc(-1 * env(safe-area-inset-top,0px));border-bottom:1px solid var(--line);
+  background:radial-gradient(110% 90% at 28% 0%,#1E1A12 0%,var(--ink) 62%)}
+.hero .wrap{padding-top:calc(env(safe-area-inset-top,0px) + 4rem);padding-bottom:2.6rem;display:flex;flex-direction:column;gap:1rem}
+.hero h1{font-size:clamp(2.2rem,5.6vw,3.6rem);line-height:1.05}
+.hero h1 em{font-style:italic;color:var(--gold)}
+.lede{max-width:64ch;color:var(--fg-dim);font-size:1.02rem}
+
+section{border-bottom:1px solid var(--line)}
+section .wrap{padding-block:2.8rem;display:flex;flex-direction:column;gap:1.4rem}
+.shead{display:flex;flex-direction:column;gap:.5rem}
+.shead h2{font-size:clamp(1.5rem,3.3vw,2.1rem)}
+
+/* controls */
+.controls{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+button{font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;
+  background:var(--panel2);color:var(--fg-dim);border:1px solid var(--line);border-radius:2px;
+  padding:.5rem .8rem;cursor:pointer;min-width:0}
+button:hover{color:var(--fg);border-color:var(--fg-faint)}
+button[aria-pressed="true"]{background:var(--gold);color:#140F08;border-color:var(--gold)}
+button:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+.slide{display:flex;align-items:center;gap:.6rem;font-family:var(--mono);font-size:.66rem;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--fg-faint)}
+input[type=range]{accent-color:var(--gold);width:150px;max-width:40vw}
+
+.stage{border:1px solid var(--line);background:#0C0A07;border-radius:2px;overflow:hidden}
+.stage svg{display:block;width:100%;height:auto;max-width:100%}
+.readout{border-top:1px solid var(--line);background:var(--panel);padding:.85rem 1rem;
+  display:flex;flex-direction:column;gap:.3rem;min-height:5.4rem}
+.readout .t{font-family:var(--mono);font-size:.64rem;letter-spacing:.13em;text-transform:uppercase;color:var(--gold)}
+.readout p{font-size:.9rem;color:var(--fg-dim);max-width:78ch}
+
+.legend{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;font-family:var(--mono);font-size:.66rem;
+  letter-spacing:.06em;color:var(--fg-faint)}
+.legend span{display:flex;align-items:center;gap:.4rem}
+.sw{width:14px;height:3px;display:inline-block}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem}
+.card{border:1px solid var(--line);background:var(--panel);padding:1rem 1.05rem;border-radius:2px;
+  display:flex;flex-direction:column;gap:.5rem;min-width:0}
+.card h4{font-size:1.08rem}
+.card p{font-size:.87rem;color:var(--fg-dim)}
+.card .k{font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-faint)}
+.card.hot{border-left:3px solid var(--ember)}
+
+.tscroll{overflow-x:auto;border:1px solid var(--line);border-radius:2px;background:var(--panel)}
+table{width:100%;border-collapse:collapse;font-size:.85rem;min-width:620px}
+th,td{text-align:left;vertical-align:top;padding:.56rem .7rem;border-bottom:1px solid var(--line)}
+th{font-family:var(--mono);font-size:.61rem;letter-spacing:.13em;text-transform:uppercase;color:var(--fg-faint);font-weight:500;white-space:nowrap}
+td{color:var(--fg-dim)} td:first-child{font-family:var(--serif);font-size:.99rem;color:var(--fg);white-space:nowrap}
+footer .wrap{padding-block:2.2rem;color:var(--fg-faint);font-size:.82rem;display:flex;flex-direction:column;gap:.4rem}
+</style>
+
+<div class="hero"><div class="wrap">
+  <span class="eyebrow">Evidence item 12 · two sheets</span>
+  <h1>The <em>Veyle Plans</em></h1>
+  <p class="lede">Two architect's sheets, found in different rooms and never together. One is the ground floor,
+  one is the floor above. Laid over each other on the same grid they stop being a map and become a vertical
+  object — and three things nobody's testimony mentions become visible at once.</p>
+</div></div>
+
+<section><div class="wrap">
+  <div class="controls">
+    <button id="b1" aria-pressed="true">Ground floor</button>
+    <button id="b2" aria-pressed="false">First floor</button>
+    <button id="bo" aria-pressed="false">Overlay</button>
+    <span class="slide"><label for="op">Upper sheet</label><input type="range" id="op" min="0" max="100" value="100"></span>
+    <button id="bs" aria-pressed="false">Sightlines</button>
+  </div>
+
+  <div class="stage">
+  <svg viewBox="0 0 1040 700" role="img" aria-label="Floor plans of the Veyle house on a shared grid: ground floor with drawing room, study, conservatory, terrace, kitchen, service stair and bonded cellar hatch; first floor with bedrooms, landing and the same service stair.">
+    <defs>
+      <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+        <path d="M20 0 H0 V20" fill="none" stroke="#1C1711" stroke-width="1"/>
+      </pattern>
+      <pattern id="glass" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <path d="M0 0 V10" stroke="#7FA8C9" stroke-width="1.2" opacity=".5"/>
+      </pattern>
+      <pattern id="paved" width="12" height="12" patternUnits="userSpaceOnUse">
+        <path d="M12 0 H0 V12" fill="none" stroke="#3A3226" stroke-width="1"/>
+      </pattern>
+    </defs>
+    <rect width="1040" height="700" fill="#0A0806"/>
+    <rect width="1040" height="700" fill="url(#grid)"/>
+
+    <!-- ================= GROUND FLOOR ================= -->
+    <g id="floor1">
+      <!-- garden, beyond the north wall. No terrace on this sheet: it is a floor up. -->
+      <g>
+        <text x="750" y="84" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="11" fill="#4A4336" letter-spacing="1.6">GARDEN</text>
+        <text x="750" y="100" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#8C1C2B" letter-spacing="1.2">NO TERRACE ON THIS SHEET</text>
+      </g>
+
+      <!-- outer wall -->
+      <rect x="100" y="108" width="800" height="472" fill="#120F0B" stroke="#7FA8C9" stroke-width="3"/>
+
+      <!-- conservatory: single storey, glass -->
+      <g>
+        <rect x="720" y="120" width="168" height="220" fill="#0E1418" stroke="#7FA8C9" stroke-width="2"/>
+        <rect x="720" y="120" width="168" height="220" fill="url(#glass)"/>
+        <text x="804" y="222" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="17" fill="#CFE4F2">Conservatory</text>
+        <text x="804" y="242" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="10" fill="#7FA8C9" letter-spacing="1.2">GLAZED LANTERN · TERRACE OVER</text>
+        <text x="804" y="326" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="10" fill="#C9A227" letter-spacing="1.2">BODY FOUND 12:20</text>
+        <!-- the glazed lantern, seen from below -->
+        <rect x="748" y="148" width="112" height="112" fill="none" stroke="#CFE4F2" stroke-width="2" stroke-dasharray="6 5"/>
+        <path d="M748 148 L860 260 M860 148 L748 260" stroke="#CFE4F2" stroke-width="1" opacity=".45"/>
+        <text x="804" y="146" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#CFE4F2" letter-spacing="1">LANTERN ABOVE</text>
+      </g>
+
+      <!-- kitchen -->
+      <g>
+        <rect x="160" y="120" width="260" height="200" fill="#151109" stroke="#7FA8C9" stroke-width="2"/>
+        <text x="290" y="214" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="17" fill="#EDE4D3">Kitchen</text>
+        <text x="290" y="234" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="10" fill="#6E6557" letter-spacing="1.2">AUSTRA 10:20, 12:20</text>
+      </g>
+
+      <!-- service stair: the vertical spine -->
+      <g>
+        <rect x="440" y="120" width="100" height="200" fill="#1A1409" stroke="#D4572A" stroke-width="2.5"/>
+        <g stroke="#D4572A" stroke-width="1.4" opacity=".8">
+          <path d="M440 150 H540"/><path d="M440 178 H540"/><path d="M440 206 H540"/>
+          <path d="M440 234 H540"/><path d="M440 262 H540"/><path d="M440 290 H540"/>
+        </g>
+        <text x="490" y="138" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="10" fill="#D4572A" letter-spacing="1.1">SERVICE STAIR</text>
+        <!-- cellar hatch at its foot -->
+        <rect x="454" y="296" width="72" height="20" fill="#0A0806" stroke="#D4572A" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="490" y="310" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#D4572A" letter-spacing=".8">HATCH</text>
+      </g>
+
+      <!-- entrance hall + main stair -->
+      <g>
+        <rect x="560" y="140" width="160" height="200" fill="#141009" stroke="#7FA8C9" stroke-width="2"/>
+        <text x="640" y="196" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="15" fill="#EDE4D3">Hall</text>
+        <g stroke="#4A6C84" stroke-width="1.3">
+          <path d="M572 240 H708"/><path d="M572 258 H708"/><path d="M572 276 H708"/><path d="M572 294 H708"/><path d="M572 312 H708"/>
+        </g>
+        <text x="640" y="232" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#7FA8C9" letter-spacing="1">MAIN STAIR</text>
+      </g>
+
+      <!-- drawing room -->
+      <g>
+        <rect x="160" y="340" width="300" height="220" fill="#17110A" stroke="#7FA8C9" stroke-width="2"/>
+        <text x="310" y="438" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="19" fill="#EDE4D3">Drawing Room</text>
+        <text x="310" y="458" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="10" fill="#C9A227" letter-spacing="1.2">THE SOIRÉE · ROOM 05</text>
+        <!-- piano -->
+        <path d="M180 530 q34 -22 62 -14 l4 10 q-30 -6 -62 14 z" fill="#2A1C18" stroke="#4A3328" stroke-width="1"/>
+        <text x="214" y="552" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#6E6557">PIANO</text>
+        <!-- table + model -->
+        <ellipse cx="368" cy="506" rx="38" ry="22" fill="#3A1D10" stroke="#6B3A20" stroke-width="1"/>
+        <rect x="358" y="498" width="20" height="14" fill="#C9A227" opacity=".7"/>
+        <text x="368" y="542" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#C9A227">MODEL</text>
+      </g>
+
+      <!-- study -->
+      <g>
+        <rect x="480" y="360" width="240" height="200" fill="#15110B" stroke="#7FA8C9" stroke-width="2"/>
+        <text x="600" y="446" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="17" fill="#EDE4D3">Study</text>
+        <text x="600" y="466" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="10" fill="#6E6557" letter-spacing="1.2">SAFE · CASE · BLOTTER</text>
+        <rect x="692" y="372" width="20" height="30" fill="#2A251F" stroke="#8C1C2B" stroke-width="1.6"/>
+        <text x="678" y="392" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="9" fill="#8C1C2B">SAFE</text>
+      </g>
+
+      <!-- east wing corridor strip -->
+      <g>
+        <rect x="740" y="360" width="148" height="200" fill="#120F0A" stroke="#7FA8C9" stroke-width="2"/>
+        <text x="814" y="456" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="14" fill="#A2978A">Corridor</text>
+        <text x="814" y="474" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#6E6557" letter-spacing="1">ROOM 03</text>
+      </g>
+
+      <text x="110" y="596" font-family="IBM Plex Mono,monospace" font-size="11" fill="#7FA8C9" letter-spacing="2">SHEET 1 · GROUND FLOOR</text>
+      <text x="110" y="616" font-family="IBM Plex Mono,monospace" font-size="9" fill="#6E6557" letter-spacing="1.2">FOUND: STUDY, INSIDE THE PACKED CASE</text>
+    </g>
+
+    <!-- ================= FIRST FLOOR ================= -->
+    <g id="floor2">
+      <!-- footprint stops short of the conservatory wing -->
+      <rect x="100" y="108" width="620" height="472" fill="#120B06" fill-opacity=".92" stroke="#C9A227" stroke-width="3"/>
+
+      <!-- Austra's room, over the kitchen -->
+      <g>
+        <rect x="160" y="120" width="260" height="200" fill="#1A1206" stroke="#C9A227" stroke-width="2"/>
+        <text x="290" y="212" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="16" fill="#F2E3BE">Austra's Room</text>
+        <text x="290" y="232" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="10" fill="#8A7558" letter-spacing="1.1">THE LEDGER IS KEPT HERE</text>
+      </g>
+
+      <!-- service stair, identical footprint -->
+      <g>
+        <rect x="440" y="120" width="100" height="200" fill="#241705" stroke="#D4572A" stroke-width="2.5"/>
+        <g stroke="#D4572A" stroke-width="1.4" opacity=".8">
+          <path d="M440 150 H540"/><path d="M440 178 H540"/><path d="M440 206 H540"/>
+          <path d="M440 234 H540"/><path d="M440 262 H540"/><path d="M440 290 H540"/>
+        </g>
+        <text x="490" y="138" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="10" fill="#D4572A" letter-spacing="1.1">SERVICE STAIR</text>
+      </g>
+
+      <!-- landing, over the hall and main stair, with the east window -->
+      <g>
+        <rect x="560" y="140" width="160" height="200" fill="#1A1206" stroke="#C9A227" stroke-width="2"/>
+        <text x="640" y="206" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="15" fill="#F2E3BE">Landing</text>
+        <g stroke="#8A7036" stroke-width="1.3">
+          <path d="M572 240 H708"/><path d="M572 258 H708"/><path d="M572 276 H708"/><path d="M572 294 H708"/><path d="M572 312 H708"/>
+        </g>
+        <!-- the door out to the terrace -->
+        <rect x="716" y="200" width="8" height="60" fill="#CFE4F2"/>
+        <path d="M724 200 A60 60 0 0 1 724 260" fill="none" stroke="#4A6C84" stroke-width="1.5" opacity=".7"/>
+        <text x="640" y="334" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#CFE4F2" letter-spacing="1">TERRACE DOOR →</text>
+      </g>
+
+      <!-- THE TERRACE: the flat roof of the conservatory wing -->
+      <g>
+        <rect x="720" y="120" width="168" height="220" fill="url(#paved)" stroke="#C9A227" stroke-width="2.5"/>
+        <!-- balustrade along the outer edges -->
+        <g stroke="#8A7036" stroke-width="2">
+          <path d="M720 120 H888 V340 H720"/>
+        </g>
+        <g fill="#8A7036">
+          <circle cx="744" cy="124" r="2.6"/><circle cx="780" cy="124" r="2.6"/><circle cx="816" cy="124" r="2.6"/>
+          <circle cx="852" cy="124" r="2.6"/><circle cx="884" cy="150" r="2.6"/><circle cx="884" cy="186" r="2.6"/>
+          <circle cx="884" cy="222" r="2.6"/><circle cx="884" cy="258" r="2.6"/><circle cx="884" cy="294" r="2.6"/>
+          <circle cx="852" cy="336" r="2.6"/><circle cx="816" cy="336" r="2.6"/><circle cx="780" cy="336" r="2.6"/>
+        </g>
+        <!-- the lantern, standing proud of the paving: you look down through it -->
+        <rect x="748" y="148" width="112" height="112" fill="#0E1418" stroke="#CFE4F2" stroke-width="2.5"/>
+        <rect x="748" y="148" width="112" height="112" fill="url(#glass)"/>
+        <path d="M804 148 V260 M748 204 H860" stroke="#7FA8C9" stroke-width="1.5" opacity=".7"/>
+        <text x="804" y="290" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="16" fill="#F2E3BE">Terrace</text>
+        <text x="804" y="308" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#C9A227" letter-spacing="1.1">RAUCH'S CLAIMED POSITION</text>
+        <text x="804" y="138" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#CFE4F2" letter-spacing="1">GLAZED LANTERN</text>
+      </g>
+
+      <!-- Theodora's bedroom, over the drawing room -->
+      <g>
+        <rect x="160" y="340" width="300" height="220" fill="#1C1307" stroke="#C9A227" stroke-width="2"/>
+        <text x="310" y="436" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="18" fill="#F2E3BE">Theodora's Room</text>
+        <text x="310" y="456" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="10" fill="#8A7558" letter-spacing="1.1">SEPARATE ROOMS, 9 YEARS</text>
+      </g>
+
+      <!-- Auguste's room, over the study -->
+      <g>
+        <rect x="480" y="360" width="240" height="200" fill="#1C1307" stroke="#C9A227" stroke-width="2"/>
+        <text x="600" y="438" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="16" fill="#F2E3BE">Auguste's Room</text>
+        <text x="600" y="458" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="10" fill="#8A7558" letter-spacing="1.1">FLOOR REGISTER, EAST WALL</text>
+        <rect x="692" y="372" width="20" height="30" fill="#2A1F05" stroke="#C9A227" stroke-width="1.6" stroke-dasharray="4 3"/>
+        <text x="678" y="392" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="9" fill="#C9A227">REGISTER</text>
+      </g>
+
+      <text x="110" y="596" font-family="IBM Plex Mono,monospace" font-size="11" fill="#C9A227" letter-spacing="2">SHEET 2 · FIRST FLOOR</text>
+      <text x="110" y="616" font-family="IBM Plex Mono,monospace" font-size="9" fill="#8A7558" letter-spacing="1.2">FOUND: AUSTRA'S ROOM, BEHIND THE LEDGER</text>
+    </g>
+
+    <!-- ================= SIGHTLINES ================= -->
+    <g id="sight" opacity="0">
+      <!-- straight down through the lantern -->
+      <g>
+        <circle cx="804" cy="204" r="34" fill="none" stroke="#D4572A" stroke-width="2.5"/>
+        <circle cx="804" cy="204" r="19" fill="none" stroke="#D4572A" stroke-width="1.6" opacity=".7"/>
+        <circle cx="804" cy="204" r="5" fill="#D4572A"/>
+        <path d="M804 158 V180 M804 228 V250 M758 204 H780 M828 204 H850" stroke="#D4572A" stroke-width="2"/>
+        <text x="804" y="368" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="10" fill="#D4572A" letter-spacing="1">STRAIGHT DOWN · 11 FEET</text>
+      </g>
+      <!-- register, study to bedroom above -->
+      <g>
+        <path d="M702 388 L702 420" stroke="#C9A227" stroke-width="3"/>
+        <circle cx="702" cy="388" r="5" fill="#C9A227"/>
+        <text x="760" y="340" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="10" fill="#C9A227" letter-spacing="1">SOUND CARRIES</text>
+      </g>
+      <!-- the vertical spine -->
+      <g>
+        <path d="M490 320 L490 296" stroke="#D4572A" stroke-width="4"/>
+        <text x="370" y="286" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="10" fill="#D4572A" letter-spacing="1">ONE ROUTE DOWN</text>
+      </g>
+    </g>
+
+    <!-- compass -->
+    <g transform="translate(948,628)">
+      <circle cx="0" cy="0" r="26" fill="none" stroke="#2E2619" stroke-width="1"/>
+      <path d="M0 -22 L6 4 L0 -2 L-6 4 Z" fill="#A2978A"/>
+      <text x="0" y="-28" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="10" fill="#6E6557">N</text>
+    </g>
+    <text x="110" y="664" font-family="IBM Plex Mono,monospace" font-size="9" fill="#4A4336" letter-spacing="1.4">VEYLE HOUSE · SHARED GRID, 1 SQUARE = 1 FOOT 6</text>
+  </svg>
+  <div class="readout" id="readout" aria-live="polite">
+    <span class="t" id="rt">Ground floor</span>
+    <p id="rp">Seven locations on one level. The conservatory is a glass single-storey wing with doors onto the terrace — which is why standing on that terrace means seeing into it. The service stair is the only way to the bonded cellar below, and its hatch is at the stair's foot.</p>
+  </div>
+  </div>
+
+  <div class="legend">
+    <span><i class="sw" style="background:#7FA8C9"></i> ground floor</span>
+    <span><i class="sw" style="background:#C9A227"></i> first floor</span>
+    <span><i class="sw" style="background:#D4572A"></i> vertical circulation</span>
+    <span><i class="sw" style="background:#CFE4F2"></i> glazing</span>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="shead">
+    <span class="eyebrow">The overlay</span>
+    <h2>Three things only the stack shows</h2>
+    <p class="lede">Each sheet alone is an inventory of rooms. Stacked, they are a section through a house, and
+    the alignments are evidence. None of the four accounts mentions any of this.</p>
+  </div>
+  <div class="cards">
+    <div class="card hot"><span class="k">Alignment 01</span><h4>The terrace is the conservatory's roof</h4>
+      <p>They occupy the same footprint, one directly above the other, with a <b>glazed lantern</b> between
+      them. So Rauch's alibi does not merely overlook the murder room — it places him standing on top of it,
+      eleven feet up, beside the window in its roof. And the terrace appears on <b>neither</b> sheet alone in
+      a way that makes sense: it is not on the ground floor at all, which is why his claimed position cannot
+      even be located until the sheets are stacked.</p></div>
+    <div class="card hot"><span class="k">Alignment 02</span><h4>The service stair is the only spine</h4>
+      <p>It occupies the identical footprint on both sheets, and the cellar hatch sits at its foot. There is no
+      second stair, no dumb-waiter, no outside cellar door — the cellar is <b>bonded</b>, which by law means
+      one sealed entrance. Whoever was on that stair controls the only route in or out, and Austra was on it
+      from 11:00.</p></div>
+    <div class="card hot"><span class="k">Alignment 03</span><h4>Auguste's room sits directly over the study</h4>
+      <p>And there is a floor register in the east wall of both, four feet from the safe. Sound carries. Anyone
+      in that bedroom heard the safe being opened at 11:00 — which makes Rauch's theft audible, and gives you
+      a witness position nobody has claimed.</p></div>
+    <div class="card hot"><span class="k">Consequence</span><h4>A silence that runs both ways</h4>
+      <p>If Rauch had really been on that terrace he was looking down at Theodora. And Theodora, in the
+      conservatory, was looking up through the lantern at whoever stood on it. Neither places the other,
+      because each would have to admit where they were to do it. The mutual cover between them is not an
+      arrangement they made — it is the shape of the building.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="shead">
+    <span class="eyebrow">As a puzzle object</span>
+    <h2>How the player gets them</h2>
+  </div>
+  <div class="tscroll"><table>
+    <thead><tr><th>Stage</th><th>Where</th><th>What happens</th></tr></thead>
+    <tbody>
+      <tr><td>Sheet 1</td><td>The study, folded inside the packed case</td>
+        <td>Reads as nothing — a house plan in a man's own house. Logs as a diary item with no citable finding attached. One detail nags: there is no terrace on it, and a man has told you he spent the hour of death standing on one.</td></tr>
+      <tr><td>Sheet 2</td><td>Austra's room, behind the ledger</td>
+        <td>She has had it for years. It is how she learned the house before she could read its language. Finding it requires the glyphs.</td></tr>
+      <tr><td>The stack</td><td>The diary, or the model on the mahogany table</td>
+        <td>Drag one sheet onto the other. They snap when the service stair aligns — the only alignment that fits — and the three findings unlock as citable.</td></tr>
+      <tr><td>The model</td><td>Long Room, on the mahogany table</td>
+        <td>Once stacked, the architect's model becomes usable: pick any room and it draws what is visible from it. The sightlines stop being text.</td></tr>
+      <tr><td>The morph</td><td>All five rooms</td>
+        <td>Object eleven. A carved votive house in the hall, a plan scratched in sand in the desert, a painted plan-view panel in the frieze, a chalk diagram under the bulb.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="cards">
+    <div class="card"><span class="k">Why it snaps</span><h4>One correct registration, found by feel</h4>
+      <p>Let the player rotate and slide freely, with a soft magnetic pull near the true position. No hint
+      text. The stair is a strong, narrow, unmistakable shape on both sheets, so the alignment is findable in
+      under a minute by anyone, and it feels like their discovery rather than a lock opening.</p></div>
+    <div class="card"><span class="k">Fairness</span><h4>The sheets are not a gate</h4>
+      <p>Every deduction the overlay unlocks can also be reached the long way, by walking the terrace at the
+      right angle or hearing the register from the bedroom. The plans make it certain and citable, which is
+      what the diary demands — they never make it possible where it wasn't.</p></div>
+    <div class="card"><span class="k">Scope</span><h4>Cheap, and worth building early</h4>
+      <p>Two SVG-style textures, one drag interaction, one snap test, one sightline renderer that is a handful
+      of raycasts against a floor-plan polygon set. A day or two of work, and it removes the need for the
+      player to memorise a single spatial fact.</p></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <p>Plans sheet · companion to the reference board, the character turntable, the evidence matrix, the hall-and-soirée board and the morph board.</p>
+  <p>Grid is shared between sheets so the overlay registers exactly. One square is eighteen inches.</p>
+</div></footer>
+
+<script>
+(function(){
+  var f1=document.getElementById("floor1"),f2=document.getElementById("floor2"),
+      sg=document.getElementById("sight"),op=document.getElementById("op"),
+      b1=document.getElementById("b1"),b2=document.getElementById("b2"),bo=document.getElementById("bo"),
+      bs=document.getElementById("bs"),rt=document.getElementById("rt"),rp=document.getElementById("rp");
+
+  var TEXT={
+    f1:["Ground floor","Six locations on one level, and no terrace anywhere on the sheet — the conservatory is a single-storey wing with a glazed lantern in its roof, and the terrace is the flat roof above it, a floor up. The service stair is the only way to the bonded cellar, its hatch at the stair's foot."],
+    f2:["First floor","Four rooms, a landing, and the terrace: the paved flat roof of the conservatory wing, balustraded, reached by a door off the landing. The glazed lantern stands proud of the paving in the middle of it."],
+    ov:["Overlay · stacked on the shared grid","The terrace is directly on top of the conservatory, with the lantern between them. Rauch's alibi puts him eleven feet above the body, looking down through glass. The service stair registers exactly on both sheets — the only vertical route in the house. And Auguste's bedroom sits over the study with a floor register between them, so the safe is audible from the bed."]
+  };
+  var mode="f1", sightOn=false;
+
+  function set(m){
+    mode=m;
+    b1.setAttribute("aria-pressed", m==="f1");
+    b2.setAttribute("aria-pressed", m==="f2");
+    bo.setAttribute("aria-pressed", m==="ov");
+    var o=(parseInt(op.value,10)||0)/100;
+    if(m==="f1"){ f1.setAttribute("opacity","1"); f2.setAttribute("opacity","0"); }
+    else if(m==="f2"){ f1.setAttribute("opacity","0.14"); f2.setAttribute("opacity","1"); }
+    else { f1.setAttribute("opacity","1"); f2.setAttribute("opacity", String(0.18+0.62*o)); }
+    var t=TEXT[m]; rt.textContent=t[0]; rp.textContent=t[1];
+  }
+  b1.addEventListener("click",function(){set("f1");});
+  b2.addEventListener("click",function(){set("f2");});
+  bo.addEventListener("click",function(){set("ov");});
+  op.addEventListener("input",function(){ if(mode!=="ov"){set("ov");} else {set("ov");} });
+  bs.addEventListener("click",function(){
+    sightOn=!sightOn;
+    bs.setAttribute("aria-pressed",sightOn);
+    sg.setAttribute("opacity", sightOn?"1":"0");
+  });
+  set("f1");
+})();
+</script>

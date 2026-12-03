@@ -1,0 +1,685 @@
+<title>A House of Accounts</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  /* Layout: a dark gallery wall. Palettes and room mocks hang on it as lit panels,
+     so colour is judged against a neutral warm-black rather than against each other. */
+  :root {
+    --ink: #0C0B0A;
+    --ink-2: #15120F;
+    --ink-3: #1E1915;
+    --line: #332B24;
+    --line-soft: #241E19;
+    --fg: #E9E3D7;
+    --fg-dim: #A29786;
+    --fg-faint: #6D6457;
+    --gold: #E8B968;
+
+    --f-display: "Cormorant Garamond", Georgia, serif;
+    --f-body: "Archivo", system-ui, sans-serif;
+    --f-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+    color-scheme: dark;
+
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ink);
+    color: var(--fg);
+    font-family: var(--f-body);
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 0 5rem;
+  }
+
+  /* ---------- type ---------- */
+  h1, h2, h3, h4 { font-family: var(--f-display); font-weight: 600; text-wrap: balance; margin: 0; }
+  h1 { font-size: clamp(2.6rem, 7vw, 4.4rem); line-height: 1.02; letter-spacing: -0.015em; }
+  h2 { font-size: clamp(1.6rem, 3.4vw, 2.2rem); line-height: 1.1; }
+  h3 { font-size: 1.3rem; line-height: 1.2; }
+  p { margin: 0; }
+
+  .eyebrow {
+    font-family: var(--f-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--fg-faint);
+  }
+  .mono { font-family: var(--f-mono); font-size: 0.74rem; letter-spacing: 0.02em; }
+  .dim { color: var(--fg-dim); }
+  .faint { color: var(--fg-faint); }
+  .lede { font-size: 1.05rem; max-width: 62ch; color: var(--fg-dim); }
+
+  /* ---------- hero ---------- */
+  .hero {
+    margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+    padding-top: calc(env(safe-area-inset-top, 0px) + 4.5rem);
+    padding-bottom: 3rem;
+    border-bottom: 1px solid var(--line);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(60% 90% at 50% -20%, rgba(232,185,104,0.16), transparent 70%);
+    pointer-events: none;
+  }
+  .hero-inner { position: relative; z-index: 1; }
+  .hero h1 { margin-top: 0.7rem; }
+  .hero h1 em { font-style: italic; color: var(--gold); }
+  .hero .lede { margin-top: 1.4rem; }
+
+  .credits {
+    margin-top: 2.2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 2.2rem;
+    row-gap: 0.4rem;
+  }
+  .credits div { min-width: 0; }
+  .credits dt { font-family: var(--f-mono); font-size: 0.64rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--fg-faint); }
+  .credits dd { margin: 0.15rem 0 0; font-size: 0.92rem; color: var(--fg); }
+
+  /* palette strip overview */
+  .strip { display: flex; margin-top: 2.6rem; border: 1px solid var(--line); border-radius: 2px; overflow: hidden; }
+  .strip > div { flex: 1 1 0; min-width: 0; height: 54px; display: grid; place-items: end start; padding: 0 0 6px 8px; }
+  .strip span { font-family: var(--f-mono); font-size: 0.56rem; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.85; }
+
+  /* ---------- sections ---------- */
+  section { padding-block: 4.2rem 0; }
+  .sec-head { border-top: 1px solid var(--line); padding-top: 1.3rem; margin-bottom: 2.2rem; }
+  .sec-head h2 { margin-top: 0.5rem; }
+  .sec-head p { margin-top: 0.7rem; }
+
+  /* ---------- people ---------- */
+  .people { display: grid; gap: 1px; background: var(--line-soft); border: 1px solid var(--line); border-radius: 2px; overflow: hidden; }
+  @media (min-width: 720px) { .people { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1020px) { .people { grid-template-columns: repeat(3, 1fr); } }
+
+  .person { background: var(--ink-2); padding: 1.5rem 1.4rem 1.6rem; min-width: 0; display: flex; flex-direction: column; gap: 0.85rem; }
+  .person-top { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+  .person h3 { font-size: 1.42rem; }
+  .person h3 small { display: block; font-family: var(--f-mono); font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--fg-faint); margin-bottom: 0.3rem; font-weight: 400; }
+  .age { font-family: var(--f-mono); font-size: 0.78rem; color: var(--fg-faint); font-variant-numeric: tabular-nums; }
+  .role { display: inline-block; font-family: var(--f-mono); font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; padding: 3px 7px; border: 1px solid currentColor; border-radius: 2px; align-self: flex-start; }
+  .person p { font-size: 0.9rem; color: var(--fg-dim); }
+  .hides { border-left: 2px solid var(--line); padding-left: 0.8rem; }
+  .hides .mono { display: block; color: var(--fg-faint); margin-bottom: 0.2rem; }
+  .hides p { color: var(--fg); font-size: 0.88rem; }
+  .victim { background: var(--ink-3); }
+
+  /* ---------- rooms ---------- */
+  .room { border: 1px solid var(--line); border-radius: 2px; overflow: hidden; margin-bottom: 1.6rem; background: var(--ink-2); }
+  .room-head { padding: 1.3rem 1.4rem; display: flex; flex-wrap: wrap; gap: 0.6rem 1.2rem; align-items: baseline; justify-content: space-between; border-bottom: 1px solid var(--line); }
+  .room-head h3 { font-size: 1.55rem; }
+  .room-head .mono { color: var(--fg-faint); }
+
+  .room-body { display: grid; gap: 1px; background: var(--line-soft); }
+  @media (min-width: 860px) { .room-body { grid-template-columns: 1.15fr 1fr; } }
+
+  /* the live mock panel */
+  .mock { position: relative; aspect-ratio: 16 / 10; min-width: 0; overflow: hidden; }
+  .mock-tag { position: absolute; left: 10px; bottom: 8px; z-index: 6; font-family: var(--f-mono); font-size: 0.56rem; letter-spacing: 0.14em; text-transform: uppercase; }
+  .mock > .layer { position: absolute; inset: 0; }
+  .grain { background-image: var(--grain); mix-blend-mode: overlay; pointer-events: none; }
+
+  .spec { background: var(--ink-2); padding: 1.3rem 1.4rem 1.5rem; min-width: 0; display: flex; flex-direction: column; gap: 1.05rem; }
+  .spec-row { display: grid; grid-template-columns: 5.6rem 1fr; gap: 0.9rem; align-items: start; }
+  .spec-row > .mono { color: var(--fg-faint); padding-top: 2px; }
+  .spec-row p { font-size: 0.88rem; color: var(--fg-dim); }
+  .spec-row p strong { color: var(--fg); font-weight: 500; }
+
+  .sw { display: flex; flex-wrap: wrap; gap: 6px; }
+  .sw figure { margin: 0; width: 58px; min-width: 0; }
+  .sw i { display: block; height: 30px; border-radius: 2px; border: 1px solid rgba(255,255,255,0.09); }
+  .sw figcaption { font-family: var(--f-mono); font-size: 0.52rem; letter-spacing: 0.04em; color: var(--fg-faint); margin-top: 3px; }
+
+  /* ---------- prop test ---------- */
+  .props { display: grid; gap: 1px; background: var(--line-soft); border: 1px solid var(--line); border-radius: 2px; overflow: hidden; }
+  @media (min-width: 620px) { .props { grid-template-columns: repeat(5, 1fr); } }
+  .prop { background: var(--ink-2); padding: 1.1rem 0.9rem 1.2rem; text-align: center; min-width: 0; }
+  .prop .stage { height: 110px; display: grid; place-items: center; border-radius: 2px; margin-bottom: 0.8rem; position: relative; overflow: hidden; }
+  .prop h4 { font-size: 1rem; }
+  .prop .mono { display: block; color: var(--fg-faint); margin-top: 0.25rem; line-height: 1.45; font-size: 0.64rem; }
+
+  /* ---------- callout ---------- */
+  .callout { border: 1px solid #5C3A1F; background: linear-gradient(180deg, rgba(232,185,104,0.07), transparent); border-radius: 2px; padding: 1.3rem 1.4rem; display: flex; flex-direction: column; gap: 0.7rem; }
+  .callout .eyebrow { color: var(--gold); }
+  .callout p { font-size: 0.93rem; color: var(--fg-dim); max-width: 72ch; }
+  .callout p strong { color: var(--fg); font-weight: 500; }
+
+  /* ---------- status ---------- */
+  .status { display: grid; gap: 1px; background: var(--line-soft); border: 1px solid var(--line); border-radius: 2px; overflow: hidden; }
+  @media (min-width: 700px) { .status { grid-template-columns: 1fr 1fr; } }
+  .status > div { background: var(--ink-2); padding: 1.3rem 1.4rem 1.5rem; min-width: 0; }
+  .status ul { margin: 0.9rem 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.55rem; }
+  .status li { font-size: 0.89rem; color: var(--fg-dim); padding-left: 1.3rem; position: relative; }
+  .status li::before { content: "—"; position: absolute; left: 0; color: var(--fg-faint); }
+  .status .open li::before { content: "?"; font-family: var(--f-mono); color: var(--gold); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  .tw { overflow-x: auto; border: 1px solid var(--line); border-radius: 2px; }
+  th, td { text-align: left; padding: 0.7rem 0.9rem; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+  thead th { font-family: var(--f-mono); font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--fg-faint); background: var(--ink-3); white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.t { font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--gold); }
+  td strong { font-weight: 500; }
+
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+
+<!-- shared SVG filters for the prop row -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="objgrain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" result="n"/>
+      <feColorMatrix in="n" type="saturate" values="0" result="g"/>
+      <feComposite in="g" in2="SourceGraphic" operator="in" result="c"/>
+      <feBlend in="SourceGraphic" in2="c" mode="overlay"/>
+    </filter>
+    <filter id="softglow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2.2" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <linearGradient id="goldgrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F0C661"/><stop offset="0.5" stop-color="#C08C2A"/><stop offset="1" stop-color="#6E4E16"/>
+    </linearGradient>
+    <linearGradient id="polymer" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FDFEFF"/><stop offset="0.55" stop-color="#D6DBE0"/><stop offset="1" stop-color="#7B828A"/>
+    </linearGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#D8AE63"/><stop offset="1" stop-color="#7E5E2C"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">Visual reference board &middot; v0.1 &middot; five rooms, one house</p>
+      <h1>A House of <em>Accounts</em></h1>
+      <p class="lede">A man is killed at his own party. Four people tell you four self-flattering lies about it. The only honest witness is a servant whose language nobody in the house ever learned.</p>
+
+      <dl class="credits">
+        <div><dt>Setting</dt><dd>The Vance house, 1952</dd></div>
+        <div><dt>Structure</dt><dd>4 testimonies + 1 real room</dd></div>
+        <div><dt>Deduction</dt><dd>Who &times; Where &times; When</dd></div>
+        <div><dt>Weapon</dt><dd>Known from minute one</dd></div>
+        <div><dt>Fail state</dt><dd>None. The diary scars.</dd></div>
+      </dl>
+
+      <div class="strip" role="img" aria-label="The five room palettes side by side">
+        <div style="background:#14100E;color:#E8B968"><span>Soir&eacute;e</span></div>
+        <div style="background:#E8B968;color:#14100E"><span>gold</span></div>
+        <div style="background:#6B6560;color:#E3DCCB"><span>Myth</span></div>
+        <div style="background:#8B1A2B;color:#E3DCCB"><span>pomegranate</span></div>
+        <div style="background:#05070A;color:#4FD8E8"><span>Space</span></div>
+        <div style="background:#EDEFF2;color:#05070A"><span>polymer</span></div>
+        <div style="background:#C89A5B;color:#2A1D10"><span>Narcos</span></div>
+        <div style="background:#4A5E3A;color:#E6DCC3"><span>cane</span></div>
+        <div style="background:#EFE7D5;color:#2E2A26"><span>Ledger</span></div>
+        <div style="background:#2E2A26;color:#EFE7D5"><span>iron gall</span></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ PEOPLE ============ -->
+  <section>
+    <div class="sec-head">
+      <p class="eyebrow">01 &middot; Cast</p>
+      <h2>Five people, four guilty secrets, one murder</h2>
+      <p class="lede">Everybody lies, and nobody lies about everything. Lying is not the tell &mdash; if the killer lied most, the game would solve itself on instinct.</p>
+    </div>
+
+    <div class="people">
+      <article class="person victim">
+        <div class="person-top">
+          <h3><small>The victim</small>Auguste Vance</h3><span class="age">58</span>
+        </div>
+        <span class="role" style="color:#E8B968">Host</span>
+        <p>Laundered Ocampo's cartel money through a collection of antiquities, then spent thirty years buying respectability with it. Funds an observatory. Holds the room at the piano.</p>
+        <div class="hides"><span class="mono">Dies at</span><p>11:40pm, the conservatory, struck with a bronze from his own collection.</p></div>
+      </article>
+
+      <article class="person">
+        <div class="person-top">
+          <h3><small>The killer</small>Theodora Vance</h3><span class="age">41</span>
+        </div>
+        <span class="role" style="color:#D4A33C">Mythological room</span>
+        <p>A genuine opera talent. Marrying him ended her career, and he preferred her as a thing in the house rather than a voice on a stage.</p>
+        <div class="hides"><span class="mono">Hides</span><p>That she was leaving him that night &mdash; and with whom.</p></div>
+        <div class="hides"><span class="mono">Lies about</span><p>Location.</p></div>
+      </article>
+
+      <article class="person">
+        <div class="person-top">
+          <h3><small>The planter</small>Emil Rauch</h3><span class="age">36</span>
+        </div>
+        <span class="role" style="color:#4FD8E8">Space room</span>
+        <p>Astronomer. Auguste funded his observatory, then withdrew it. He is also Theodora's lover and the man she was leaving with. The only person in the house who calls her <em>Thea</em>.</p>
+        <div class="hides"><span class="mono">Hides</span><p>He forged Auguste's signature on a funding letter at 10:20 &mdash; money to disappear on.</p></div>
+        <div class="hides"><span class="mono">Lies about</span><p>Time. And he plants an object to frame Ocampo, not knowing what she did.</p></div>
+      </article>
+
+      <article class="person">
+        <div class="person-top">
+          <h3><small>The framed man</small>Rafael Ocampo</h3><span class="age">50</span>
+        </div>
+        <span class="role" style="color:#C89A5B">Narcos room</span>
+        <p>The source of all the money. Came that night to collect, carried a gun, emptied the safe into the cellar. Guilty of a great deal.</p>
+        <div class="hides"><span class="mono">Hides</span><p>The gun and the cash. He was alone in the cellar at 11:40 &mdash; which is why the frame works.</p></div>
+        <div class="hides"><span class="mono">Lies about</span><p>What he carried.</p></div>
+      </article>
+
+      <article class="person">
+        <div class="person-top">
+          <h3><small>The witness</small>Austra Liepa</h3><span class="age">24</span>
+        </div>
+        <span class="role" style="color:#EFE7D5">The ledger</span>
+        <p>A displaced person from Latvia, three years in the country, no English the household bothers with. Keeps a private pictographic ledger because she can't write in any language anyone here reads.</p>
+        <div class="hides"><span class="mono">Hides</span><p>She saw the murder &mdash; from a part of the house a maid had no business being in.</p></div>
+        <div class="hides"><span class="mono">Lies about</span><p>Nothing. She omits. A gap in a ledger is visible, if you know what a full one looks like.</p></div>
+      </article>
+
+      <article class="person" style="background:var(--ink-3)">
+        <div class="person-top"><h3><small>The rule</small>Nobody saw her</h3></div>
+        <span class="role" style="color:var(--fg-faint)">Design law</span>
+        <p>At 11:40, <strong>two</strong> people have no alibi: Theodora and Ocampo, both alone and unseen. The structure of the evidence genuinely cannot separate them.</p>
+        <div class="hides"><span class="mono">Which means</span><p>Only Austra's ledger can. The hole in the graph isn't a missing witness. It's a missing translation.</p></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ TIMELINE ============ -->
+  <section>
+    <div class="sec-head">
+      <p class="eyebrow">02 &middot; Ground truth</p>
+      <h2>What actually happened</h2>
+      <p class="lede">The player never sees this table. It is what every room is lying about.</p>
+    </div>
+
+    <div class="tw">
+      <table>
+        <thead><tr><th>Time</th><th>Auguste</th><th>Theodora</th><th>Rauch</th><th>Ocampo</th><th>Austra</th></tr></thead>
+        <tbody>
+          <tr><td class="t">9:00</td><td>Piano, drawing room</td><td>Drawing room</td><td>Drawing room</td><td>&mdash; not arrived</td><td>Serving</td></tr>
+          <tr><td class="t">9:40</td><td><strong>Study</strong>, argument</td><td>Drawing room</td><td>Terrace</td><td><strong>Study</strong>, demands payment</td><td>Serving &mdash; <strong>sees it</strong></td></tr>
+          <tr><td class="t">10:20</td><td>Drawing room, shaken</td><td>Stairs</td><td><strong>Study</strong>, forges letter</td><td>Cellar, with the cash</td><td>Kitchen</td></tr>
+          <tr><td class="t">11:00</td><td><strong>Conservatory</strong></td><td><strong>Conservatory</strong> &mdash; "I'm leaving"</td><td>Study</td><td>Cellar</td><td>Passes the door</td></tr>
+          <tr><td class="t">11:40</td><td><strong>Killed</strong>, conservatory</td><td><strong>Conservatory</strong>, unseen</td><td>Study</td><td>Cellar, unseen</td><td><strong>Service stair &mdash; sees her leave</strong></td></tr>
+          <tr><td class="t">12:20</td><td>Found</td><td>Drawing room</td><td>Drawing room</td><td>Drawing room</td><td>Kitchen</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ ROOMS ============ -->
+  <section>
+    <div class="sec-head">
+      <p class="eyebrow">03 &middot; Rooms</p>
+      <h2>Five aesthetics, each doing a job</h2>
+      <p class="lede">Each panel below is rendered live, not a swatch mock-up &mdash; it is the lighting and post-processing recipe running in the browser. Judge the feel, not the detail.</p>
+    </div>
+
+    <!-- SOIREE -->
+    <article class="room">
+      <div class="room-head">
+        <h3>The Soir&eacute;e <span class="dim" style="font-family:var(--f-body);font-size:0.8rem">&mdash; the real room</span></h3>
+        <span class="mono">Ground truth &middot; the hub &middot; Sargent, Hitchcock's <em>Rope</em></span>
+      </div>
+      <div class="room-body">
+        <div class="mock" style="background:#14100E">
+          <div class="layer" style="background:radial-gradient(42% 46% at 50% 14%, rgba(255,214,140,0.55), rgba(232,185,104,0.1) 55%, transparent 76%)"></div>
+          <div class="layer" style="background:radial-gradient(18% 20% at 22% 76%, rgba(232,185,104,0.3), transparent 70%), radial-gradient(16% 18% at 80% 68%, rgba(232,185,104,0.22), transparent 70%)"></div>
+          <div class="layer" style="background:linear-gradient(180deg, transparent 58%, rgba(92,31,26,0.4) 100%)"></div>
+          <!-- caustics -->
+          <div class="layer" style="background:
+            radial-gradient(2px 2px at 36% 52%, rgba(255,241,214,0.95), transparent),
+            radial-gradient(2px 2px at 44% 61%, rgba(255,241,214,0.7), transparent),
+            radial-gradient(3px 2px at 58% 50%, rgba(255,241,214,0.85), transparent),
+            radial-gradient(2px 2px at 65% 63%, rgba(255,241,214,0.6), transparent),
+            radial-gradient(2px 2px at 50% 44%, rgba(255,255,255,0.9), transparent)"></div>
+          <div class="layer" style="background:linear-gradient(90deg, rgba(0,0,0,0.55), transparent 22%, transparent 78%, rgba(0,0,0,0.55))"></div>
+          <div class="layer grain" style="opacity:0.22"></div>
+          <span class="mock-tag" style="color:#E8B968">Candlelight only &middot; baked + 1 realtime</span>
+        </div>
+        <div class="spec">
+          <div class="sw">
+            <figure><i style="background:#E8B968"></i><figcaption>E8B968</figcaption></figure>
+            <figure><i style="background:#14100E"></i><figcaption>14100E</figcaption></figure>
+            <figure><i style="background:#F0E6D2"></i><figcaption>F0E6D2</figcaption></figure>
+            <figure><i style="background:#5C1F1A"></i><figcaption>5C1F1A</figcaption></figure>
+            <figure><i style="background:#9A7B4F"></i><figcaption>9A7B4F</figcaption></figure>
+          </div>
+          <div class="spec-row"><span class="mono">Light</span><p>Practicals only. The <strong>chandelier is the key</strong>. Baked lightmaps plus one realtime source for caustics.</p></div>
+          <div class="spec-row"><span class="mono">Material</span><p>Cut crystal, lacquered wood, ivory keys, velvet.</p></div>
+          <div class="spec-row"><span class="mono">Camera</span><p>Steady, waist height, a guest's eye. Shallow depth of field.</p></div>
+          <div class="spec-row"><span class="mono">Post</span><p>Restrained &mdash; soft warm bloom, fine grain, light vignette. <strong>This is the neutral everything else deviates from.</strong></p></div>
+          <div class="spec-row"><span class="mono">Prop tell</span><p><strong>Refraction and caustics.</strong> The only objects in the game that bend light and throw patterns on nearby surfaces.</p></div>
+        </div>
+      </div>
+    </article>
+
+    <!-- MYTH -->
+    <article class="room">
+      <div class="room-head">
+        <h3>The Mythological Room <span class="dim" style="font-family:var(--f-body);font-size:0.8rem">&mdash; Theodora</span></h3>
+        <span class="mono">The killer's account &middot; Hades via red-figure vases &amp; Klimt</span>
+      </div>
+      <div class="room-body">
+        <div class="mock" style="background:#2A2724">
+          <!-- fluted relief -->
+          <div class="layer" style="background:repeating-linear-gradient(90deg, rgba(0,0,0,0.42) 0 3px, rgba(227,220,203,0.07) 3px 9px, rgba(0,0,0,0.3) 9px 13px); opacity:0.5"></div>
+          <div class="layer" style="background:linear-gradient(180deg, #100E0D 0 34%, rgba(107,101,96,0.25) 62%, transparent)"></div>
+          <!-- rim light from below -->
+          <div class="layer" style="background:radial-gradient(70% 52% at 50% 112%, rgba(240,198,97,0.85), rgba(212,163,60,0.3) 45%, transparent 72%)"></div>
+          <!-- footlights -->
+          <div class="layer" style="background:
+            radial-gradient(7% 16% at 18% 100%, rgba(255,226,150,0.9), transparent 70%),
+            radial-gradient(7% 16% at 38% 100%, rgba(255,226,150,0.75), transparent 70%),
+            radial-gradient(7% 16% at 62% 100%, rgba(255,226,150,0.75), transparent 70%),
+            radial-gradient(7% 16% at 82% 100%, rgba(255,226,150,0.9), transparent 70%)"></div>
+          <div class="layer" style="background:radial-gradient(26% 40% at 50% 72%, rgba(139,26,43,0.5), transparent 72%)"></div>
+          <div class="layer" style="background:radial-gradient(90% 90% at 50% 50%, transparent 38%, rgba(0,0,0,0.72))"></div>
+          <div class="layer grain" style="opacity:0.3"></div>
+          <span class="mock-tag" style="color:#F0C661">Rim from below &middot; footlights &middot; no fill</span>
+        </div>
+        <div class="spec">
+          <div class="sw">
+            <figure><i style="background:#6B6560"></i><figcaption>6B6560</figcaption></figure>
+            <figure><i style="background:#D4A33C"></i><figcaption>D4A33C</figcaption></figure>
+            <figure><i style="background:#3E5C4F"></i><figcaption>3E5C4F</figcaption></figure>
+            <figure><i style="background:#8B1A2B"></i><figcaption>8B1A2B</figcaption></figure>
+            <figure><i style="background:#E3DCCB"></i><figcaption>E3DCCB</figcaption></figure>
+          </div>
+          <div class="spec-row"><span class="mono">Light</span><p>Hard warm rim from <strong>below</strong>. Deep shadow, almost no fill. Lit like an opera stage.</p></div>
+          <div class="spec-row"><span class="mono">Material</span><p>Carved relief marble, blackened bronze, hammered gold, heavy drapery.</p></div>
+          <div class="spec-row"><span class="mono">Camera</span><p>Low, looking up. She is framed as monumental. Slow push-ins.</p></div>
+          <div class="spec-row"><span class="mono">Post</span><p>Painterly surface treatment, heavy bloom on gold, warm shadows.</p></div>
+          <div class="spec-row"><span class="mono">The detail</span><p><strong>Her underworld contains a stage.</strong> She isn't remembering, she's performing. Put footlights in Hades.</p></div>
+        </div>
+      </div>
+    </article>
+
+    <!-- SPACE -->
+    <article class="room">
+      <div class="room-head">
+        <h3>The Space Room <span class="dim" style="font-family:var(--f-body);font-size:0.8rem">&mdash; Rauch</span></h3>
+        <span class="mono">The plant &middot; the wrong answer &middot; <em>2001</em>, <em>Hail Mary</em></span>
+      </div>
+      <div class="room-body">
+        <div class="mock" style="background:#05070A">
+          <!-- hard key wedge -->
+          <div class="layer" style="background:linear-gradient(104deg, transparent 0 30%, rgba(237,239,242,0.9) 30% 46%, rgba(141,148,156,0.18) 46% 52%, transparent 52%)"></div>
+          <div class="layer" style="background:linear-gradient(104deg, transparent 0 52%, rgba(0,0,0,0.88) 52% 100%)"></div>
+          <div class="layer" style="background:radial-gradient(40% 60% at 34% 40%, rgba(79,216,232,0.16), transparent 70%)"></div>
+          <!-- anamorphic flare -->
+          <div class="layer" style="background:linear-gradient(90deg, transparent 24%, rgba(79,216,232,0.5) 38%, rgba(237,239,242,0.75) 40%, rgba(79,216,232,0.5) 42%, transparent 58%); height:2px; top:38%; filter:blur(1px)"></div>
+          <!-- amber indicator -->
+          <div class="layer" style="background:radial-gradient(4px 4px at 76% 66%, #FFA62B, transparent), radial-gradient(14px 14px at 76% 66%, rgba(255,166,43,0.32), transparent 70%)"></div>
+          <!-- dust -->
+          <div class="layer" style="background:
+            radial-gradient(1.5px 1.5px at 22% 28%, rgba(255,255,255,0.7), transparent),
+            radial-gradient(1px 1px at 58% 18%, rgba(255,255,255,0.55), transparent),
+            radial-gradient(1.5px 1.5px at 44% 74%, rgba(255,255,255,0.5), transparent),
+            radial-gradient(1px 1px at 68% 44%, rgba(255,255,255,0.6), transparent),
+            radial-gradient(1px 1px at 30% 58%, rgba(255,255,255,0.45), transparent)"></div>
+          <div class="layer grain" style="opacity:0.13"></div>
+          <span class="mock-tag" style="color:#4FD8E8">One hard key &middot; zero bounce &middot; locked off</span>
+        </div>
+        <div class="spec">
+          <div class="sw">
+            <figure><i style="background:#EDEFF2"></i><figcaption>EDEFF2</figcaption></figure>
+            <figure><i style="background:#8D949C"></i><figcaption>8D949C</figcaption></figure>
+            <figure><i style="background:#05070A"></i><figcaption>05070A</figcaption></figure>
+            <figure><i style="background:#FFA62B"></i><figcaption>FFA62B</figcaption></figure>
+            <figure><i style="background:#4FD8E8"></i><figcaption>4FD8E8</figcaption></figure>
+          </div>
+          <div class="spec-row"><span class="mono">Light</span><p>One hard key, enormous shadows, <strong>zero bounce</strong>. Brutal contrast.</p></div>
+          <div class="spec-row"><span class="mono">Material</span><p>Machined metal, matte polymer, printed labels, coated glass.</p></div>
+          <div class="spec-row"><span class="mono">Camera</span><p>Locked off. Tripod-static, perfectly geometric. <strong>He controls the frame absolutely, because he's controlling the account.</strong></p></div>
+          <div class="spec-row"><span class="mono">Post</span><p>Cold grade, anamorphic flare, floating dust, faint chromatic aberration at the edges.</p></div>
+          <div class="spec-row"><span class="mono">The detail</span><p><strong>His room has no people in it.</strong> A tableau of a room everyone has been removed from &mdash; him scrubbing Theodora out, rendered literally.</p></div>
+        </div>
+      </div>
+    </article>
+
+    <!-- NARCOS -->
+    <article class="room">
+      <div class="room-head">
+        <h3>The Narcos Room <span class="dim" style="font-family:var(--f-body);font-size:0.8rem">&mdash; Ocampo</span></h3>
+        <span class="mono">The framed man &middot; 16mm, <em>Sicario</em> heat</span>
+      </div>
+      <div class="room-body">
+        <div class="mock" style="background:#30200F">
+          <div class="layer" style="background:radial-gradient(52% 70% at 18% 10%, rgba(255,241,200,0.95), rgba(200,154,91,0.55) 42%, transparent 72%)"></div>
+          <div class="layer" style="background:linear-gradient(160deg, transparent 30%, rgba(74,94,58,0.3) 62%, rgba(42,29,16,0.8))"></div>
+          <!-- fan blades -->
+          <div class="layer" style="background:conic-gradient(from 18deg at 62% 34%, rgba(0,0,0,0.5) 0 9deg, transparent 9deg 90deg, rgba(0,0,0,0.5) 90deg 99deg, transparent 99deg 180deg, rgba(0,0,0,0.5) 180deg 189deg, transparent 189deg 270deg, rgba(0,0,0,0.5) 270deg 279deg, transparent 279deg)"></div>
+          <div class="layer" style="background:radial-gradient(22% 30% at 78% 76%, rgba(122,31,23,0.55), transparent 72%)"></div>
+          <div class="layer" style="background:radial-gradient(95% 95% at 40% 30%, transparent 40%, rgba(20,12,6,0.8))"></div>
+          <!-- heavy grain + flecks -->
+          <div class="layer grain" style="opacity:0.62"></div>
+          <div class="layer" style="background:
+            radial-gradient(1px 7px at 28% 22%, rgba(255,255,255,0.5), transparent),
+            radial-gradient(1px 4px at 71% 61%, rgba(0,0,0,0.6), transparent),
+            radial-gradient(1px 9px at 48% 82%, rgba(255,255,255,0.35), transparent)"></div>
+          <span class="mock-tag" style="color:#FFE9B8">16mm grain &middot; halation &middot; gate weave</span>
+        </div>
+        <div class="spec">
+          <div class="sw">
+            <figure><i style="background:#C89A5B"></i><figcaption>C89A5B</figcaption></figure>
+            <figure><i style="background:#4A5E3A"></i><figcaption>4A5E3A</figcaption></figure>
+            <figure><i style="background:#B08A4A"></i><figcaption>B08A4A</figcaption></figure>
+            <figure><i style="background:#7A1F17"></i><figcaption>7A1F17</figcaption></figure>
+            <figure><i style="background:#E6DCC3"></i><figcaption>E6DCC3</figcaption></figure>
+          </div>
+          <div class="spec-row"><span class="mono">Light</span><p>Blown-out windows, ceiling-fan shadows sweeping, tungsten at night.</p></div>
+          <div class="spec-row"><span class="mono">Material</span><p>Worn leather, nicotine-yellowed plastic, brass, water-stained plaster, tile.</p></div>
+          <div class="spec-row"><span class="mono">Camera</span><p>Handheld, drifting, with sudden zoom snaps. <strong>The only room that moves.</strong></p></div>
+          <div class="spec-row"><span class="mono">Post</span><p>Heavy 16mm grain, halation on highlights, gate weave, dust and hair flecks, crushed warm blacks.</p></div>
+          <div class="spec-row"><span class="mono">Prop tell</span><p>The best one in the game: <strong>the grain is attached to the object.</strong> It crawls on that prop even in an otherwise pristine room.</p></div>
+        </div>
+      </div>
+    </article>
+
+    <!-- LEDGER -->
+    <article class="room">
+      <div class="room-head">
+        <h3>The Ledger <span class="dim" style="font-family:var(--f-body);font-size:0.8rem">&mdash; Austra</span></h3>
+        <span class="mono">The witness &middot; the translation that closes the graph &middot; <em>Chants of Sennaar</em></span>
+      </div>
+      <div class="room-body">
+        <div class="mock" style="background:#EFE7D5">
+          <!-- ruled lines, utterly flat: no gradient anywhere -->
+          <div class="layer" style="background:repeating-linear-gradient(180deg, transparent 0 21px, rgba(169,72,60,0.3) 21px 22px)"></div>
+          <div class="layer" style="background:linear-gradient(90deg, transparent 0 13%, rgba(169,72,60,0.45) 13% 13.4%, transparent 13.4%)"></div>
+          <svg class="layer" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <g fill="none" stroke="#2E2A26" stroke-width="2.2" stroke-linecap="square">
+              <!-- pictographs: figure, stair, door, eye, clock -->
+              <path d="M62 36 v14 M55 41 h14 M62 50 l-6 10 M62 50 l6 10"/><circle cx="62" cy="31" r="4" stroke-width="2.2"/>
+              <path d="M104 60 h8 v-8 h8 v-8 h8 v-8 h8"/>
+              <path d="M160 36 h18 v26 h-18 z M174 49 h3"/>
+              <path d="M206 50 q9 -11 18 0 q-9 11 -18 0 z"/><circle cx="215" cy="50" r="3" fill="#2E2A26" stroke="none"/>
+              <circle cx="262" cy="48" r="12"/><path d="M262 48 v-7 M262 48 l6 4"/>
+              <path d="M62 104 v14 M55 109 h14 M62 118 l-6 10 M62 118 l6 10"/><circle cx="62" cy="99" r="4"/>
+              <path d="M104 128 h8 v-8 h8 v-8 h8 v-8 h8"/>
+              <path d="M160 104 h18 v26 h-18 z"/>
+              <path d="M206 118 q9 -11 18 0 q-9 11 -18 0 z"/>
+              <circle cx="262" cy="116" r="12"/><path d="M262 116 v-7 M262 116 l7 2"/>
+              <!-- a scratched-out entry: the omission -->
+              <path d="M46 156 h86" stroke-width="3"/>
+              <path d="M50 150 l78 12 M50 162 l78 -12" stroke-width="1.4"/>
+              <path d="M160 160 h18 v-26 h-18 z" stroke-dasharray="4 4"/>
+            </g>
+          </svg>
+          <span class="mock-tag" style="color:#2E2A26">Orthographic &middot; no light, no shadow, no falloff</span>
+        </div>
+        <div class="spec">
+          <div class="sw">
+            <figure><i style="background:#EFE7D5"></i><figcaption>EFE7D5</figcaption></figure>
+            <figure><i style="background:#2E2A26"></i><figcaption>2E2A26</figcaption></figure>
+            <figure><i style="background:#A9483C"></i><figcaption>A9483C</figcaption></figure>
+            <figure><i style="background:#5E5E5E"></i><figcaption>5E5E5E</figcaption></figure>
+          </div>
+          <div class="spec-row"><span class="mono">Light</span><p><strong>None.</strong> No shading, no shadows, no falloff. Ink on paper.</p></div>
+          <div class="spec-row"><span class="mono">Material</span><p>Paper. Only paper.</p></div>
+          <div class="spec-row"><span class="mono">Camera</span><p>Orthographic and locked. You pan across a page; you don't walk through a space.</p></div>
+          <div class="spec-row"><span class="mono">Post</span><p>Paper grain, ink bleeding into fibre, dither only where tone is needed.</p></div>
+          <div class="spec-row"><span class="mono">Prop tell</span><p><strong>Zero thickness, unlit line art, always turned to face you.</strong> A flat ink glyph that refuses to have a side.</p></div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============ PROP TEST ============ -->
+  <section>
+    <div class="sec-head">
+      <p class="eyebrow">04 &middot; The legibility test</p>
+      <h2>One object, five genres</h2>
+      <p class="lede">The leak mechanic lives or dies here. A foreign object in a room means <em>that narrator noticed that person</em> &mdash; so a player must read the genre off a single small prop, at a glance, across the room. Same goblet, five treatments. Squint at it.</p>
+    </div>
+
+    <div class="props">
+      <div class="prop">
+        <div class="stage" style="background:#14100E">
+          <svg width="54" height="60" viewBox="0 0 40 44" aria-label="Soiree goblet">
+            <g filter="url(#softglow)">
+              <path d="M6 6 H34 L31 19 C31 19 26 26 20 26 C14 26 9 19 9 19 Z" fill="rgba(240,230,210,0.14)" stroke="#FFF6E2" stroke-width="1.1"/>
+              <rect x="18.6" y="26" width="2.8" height="12" fill="rgba(240,230,210,0.3)"/>
+              <ellipse cx="20" cy="39.5" rx="8" ry="2.4" fill="none" stroke="#FFF6E2" stroke-width="1.1"/>
+              <path d="M12 9 L15 18" stroke="#FFFFFF" stroke-width="1.6" opacity="0.9"/>
+            </g>
+            <circle cx="15" cy="43" r="1" fill="#FFF1D6"/><circle cx="25" cy="43" r="0.8" fill="#FFF1D6" opacity="0.7"/>
+          </svg>
+        </div>
+        <h4>Soir&eacute;e</h4>
+        <span class="mono">Refracts. Throws caustics. The only one that bends light.</span>
+      </div>
+
+      <div class="prop">
+        <div class="stage" style="background:#2A2724">
+          <svg width="54" height="60" viewBox="0 0 40 44" aria-label="Mythological goblet">
+            <path d="M6 6 H34 L31 19 C31 19 26 26 20 26 C14 26 9 19 9 19 Z" fill="url(#goldgrad)" stroke="#6E4E16" stroke-width="1"/>
+            <path d="M8 10 H32 M9.6 14 H30.4" stroke="#6E4E16" stroke-width="0.9" opacity="0.8"/>
+            <rect x="18.6" y="26" width="2.8" height="12" fill="#A87C24"/>
+            <ellipse cx="20" cy="39.5" rx="8" ry="2.4" fill="url(#goldgrad)" stroke="#6E4E16" stroke-width="0.9"/>
+            <path d="M8.6 18 C12 24 28 24 31.4 18" stroke="#FFDE8F" stroke-width="1.6" fill="none"/>
+          </svg>
+        </div>
+        <h4>Mythological</h4>
+        <span class="mono">Gold relief. The warm rim from below follows it anywhere.</span>
+      </div>
+
+      <div class="prop">
+        <div class="stage" style="background:#05070A">
+          <svg width="54" height="60" viewBox="0 0 40 44" aria-label="Space goblet">
+            <path d="M6 6 H34 L31 19 C31 19 26 26 20 26 C14 26 9 19 9 19 Z" fill="url(#polymer)" stroke="#5B6268" stroke-width="0.9"/>
+            <path d="M6 10.5 H34" stroke="#8D949C" stroke-width="0.7"/>
+            <rect x="18.6" y="26" width="2.8" height="12" fill="#C3C9CF"/>
+            <ellipse cx="20" cy="39.5" rx="8" ry="2.4" fill="#9DA4AB" stroke="#5B6268" stroke-width="0.8"/>
+            <rect x="23" y="12.5" width="5.4" height="2.4" fill="#2A2F35"/>
+            <circle cx="11.6" cy="13.6" r="1.5" fill="#FFA62B"/>
+            <path d="M6.6 7 L9.6 18" stroke="#4FD8E8" stroke-width="1.3"/>
+          </svg>
+        </div>
+        <h4>Space</h4>
+        <span class="mono">Seams, a printed label, one amber LED, a cold glint.</span>
+      </div>
+
+      <div class="prop">
+        <div class="stage" style="background:#30200F">
+          <svg width="54" height="60" viewBox="0 0 40 44" aria-label="Narcos goblet">
+            <g filter="url(#objgrain)">
+              <path d="M6 6 H34 L31 19 C31 19 26 26 20 26 C14 26 9 19 9 19 Z" fill="url(#brass)" stroke="#4A3516" stroke-width="1"/>
+              <rect x="18.6" y="26" width="2.8" height="12" fill="#8A6833"/>
+              <ellipse cx="20" cy="39.5" rx="8" ry="2.4" fill="url(#brass)" stroke="#4A3516" stroke-width="0.9"/>
+            </g>
+            <path d="M10 8 L13 17" stroke="#FFE9B8" stroke-width="1.5" opacity="0.75"/>
+          </svg>
+        </div>
+        <h4>Narcos</h4>
+        <span class="mono">The grain crawls on the object, not the screen.</span>
+      </div>
+
+      <div class="prop">
+        <div class="stage" style="background:#EFE7D5">
+          <svg width="54" height="60" viewBox="0 0 40 44" aria-label="Ledger goblet">
+            <g fill="none" stroke="#2E2A26" stroke-width="2.1" stroke-linecap="square" stroke-linejoin="miter">
+              <path d="M6 6 H34 L31 19 C31 19 26 26 20 26 C14 26 9 19 9 19 Z"/>
+              <path d="M20 26 V38"/>
+              <path d="M12 39.5 H28"/>
+            </g>
+          </svg>
+        </div>
+        <h4>Ledger</h4>
+        <span class="mono">Flat line. No thickness, no shading. Always faces you.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FINDINGS ============ -->
+  <section>
+    <div class="sec-head">
+      <p class="eyebrow">05 &middot; What the board surfaced</p>
+      <h2>One problem worth fixing now</h2>
+    </div>
+
+    <div class="callout">
+      <p class="eyebrow">Palette collision</p>
+      <p>Three of the five palettes are <strong>warm gold</strong>: the soir&eacute;e's candlelight, the mythological room's gold leaf, and the Narcos room's brass and ochre. On the prop row above they're distinguishable only by <em>treatment</em> &mdash; refraction, relief, grain &mdash; not by hue. That's a thin margin for a mechanic the whole deduction rests on, especially on a laptop panel in a bright room.</p>
+      <p>Two fixes, and I'd take the second. <strong>One:</strong> push the mythological room off gold toward its bronze patina and pomegranate, keeping gold as an accent only. <strong>Two:</strong> accept the hue collision and lean entirely on the treatments, because they're already more distinctive than colour &mdash; then make the treatment the thing the tutorial teaches, not the palette. The three warm rooms being <em>related</em> is also true to the fiction: they're all the same house, lying.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <p class="eyebrow">06 &middot; State</p>
+      <h2>Locked and open</h2>
+    </div>
+    <div class="status">
+      <div>
+        <p class="eyebrow">Locked</p>
+        <ul>
+          <li>Four testimonies plus one real room; the soir&eacute;e is the hub and ground truth</li>
+          <li>Everyone lies; the unit of truth is the claim, never the person</li>
+          <li>A claim can never be verified from inside its own room</li>
+          <li>Leaks run <strong>one way only</strong> &mdash; a leak means that narrator noticed that person</li>
+          <li>The killer's tell is a hole in the attention graph, not a bigger lie</li>
+          <li>Exactly <strong>one</strong> planted object, late, by Rauch, framing Ocampo</li>
+          <li>Plant tells: his testimony mentions it; it renders too crisp; ground truth contradicts it</li>
+          <li>Findings submit in threes. Right: ink, seal, gilt. Wrong: the page blots and keeps a faint permanent stain</li>
+          <li>No fail state. Nothing is ever locked &mdash; only untranslated</li>
+        </ul>
+      </div>
+      <div class="open">
+        <p class="eyebrow">Open</p>
+        <ul>
+          <li>Title: <em>A House of Accounts</em> vs <em>The Unobserved Hour</em></li>
+          <li>Austra or Ilze</li>
+          <li>Whether the mythological room keeps gold or moves to bronze</li>
+          <li>How Austra's notation is actually decoded &mdash; the real puzzle design</li>
+          <li>How many physical facts the soir&eacute;e holds (currently 3&ndash;4)</li>
+          <li>Whether the player character is ever named or seen</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</div>

@@ -1,0 +1,872 @@
+<title>The Vance Figures</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  /* Layout: dark gallery wall. One lit stage, controls beneath, argument alongside. */
+  :root {
+    --ink: #0C0B0A; --ink-2: #15120F; --ink-3: #1E1915;
+    --line: #332B24; --line-soft: #241E19;
+    --fg: #E9E3D7; --fg-dim: #A29786; --fg-faint: #6D6457;
+    --gold: #E8B968;
+    --f-display: "Cormorant Garamond", Georgia, serif;
+    --f-body: "Archivo", system-ui, sans-serif;
+    --f-mono: "IBM Plex Mono", ui-monospace, monospace;
+    color-scheme: dark;
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ink); color: var(--fg); font-family: var(--f-body); font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 4.5rem; }
+  h1, h2, h3 { font-family: var(--f-display); font-weight: 600; text-wrap: balance; margin: 0; }
+  h1 { font-size: clamp(2.2rem, 5.6vw, 3.4rem); line-height: 1.04; letter-spacing: -0.012em; }
+  h2 { font-size: clamp(1.45rem, 3vw, 1.95rem); line-height: 1.12; }
+  h3 { font-size: 1.2rem; }
+  p { margin: 0; }
+  .eyebrow { font-family: var(--f-mono); font-size: 0.66rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--fg-faint); }
+  .mono { font-family: var(--f-mono); font-size: 0.72rem; }
+  .lede { font-size: 1.02rem; color: var(--fg-dim); max-width: 64ch; }
+
+  header.top { padding-block: 3rem 1.8rem; }
+  header.top h1 { margin-top: 0.6rem; }
+  header.top h1 em { font-style: italic; color: var(--gold); }
+  header.top .lede { margin-top: 1.1rem; }
+
+  .stage-shell { border: 1px solid var(--line); border-radius: 2px; overflow: hidden; background: #000; }
+  .stage { position: relative; aspect-ratio: 16 / 9; min-height: 320px; }
+  @media (max-width: 640px) { .stage { aspect-ratio: 4 / 5; } }
+  #cv { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  #cv.drag { cursor: grabbing; }
+  .ov { position: absolute; inset: 0; pointer-events: none; transition: opacity 0.6s ease; }
+  .ov.grain { background-image: var(--grain); mix-blend-mode: overlay; }
+  .nameplate { position: absolute; left: 0; bottom: 0; padding: 0.9rem 1.1rem 1rem; pointer-events: none; z-index: 4; }
+  .nameplate .mono { display: block; font-size: 0.6rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--fg-faint); }
+  .nameplate strong { font-family: var(--f-display); font-size: 1.5rem; font-weight: 600; display: block; line-height: 1.1; margin-top: 0.15rem; }
+  .nameplate .sil { font-size: 0.8rem; color: var(--fg-dim); margin-top: 0.2rem; display: block; max-width: 38ch; }
+  .hint { position: absolute; right: 0; top: 0; padding: 0.9rem 1.1rem; z-index: 4; font-family: var(--f-mono); font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-faint); pointer-events: none; }
+  #fail { position: absolute; inset: 0; display: none; place-items: center; text-align: center; padding: 2rem; background: var(--ink-2); z-index: 9; }
+  #fail p { color: var(--fg-dim); max-width: 42ch; }
+
+  .bar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; align-items: center; }
+  .cast { display: flex; flex-wrap: wrap; gap: 0.4rem; flex: 1 1 auto; min-width: 0; }
+  .toggles { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  button { font-family: var(--f-mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; background: var(--ink-2); color: var(--fg-dim); border: 1px solid var(--line); border-radius: 2px; padding: 0.55rem 0.8rem; cursor: pointer; transition: color 0.18s, border-color 0.18s, background 0.18s; }
+  button:hover { color: var(--fg); border-color: var(--fg-faint); }
+  button[aria-pressed="true"] { color: var(--ink); background: var(--gold); border-color: var(--gold); }
+  button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  section { padding-block: 3.6rem 0; }
+  .sec-head { border-top: 1px solid var(--line); padding-top: 1.2rem; margin-bottom: 1.8rem; }
+  .sec-head h2 { margin-top: 0.5rem; }
+  .sec-head p { margin-top: 0.7rem; }
+
+  .cols { display: grid; gap: 1px; background: var(--line-soft); border: 1px solid var(--line); border-radius: 2px; overflow: hidden; }
+  @media (min-width: 760px) { .cols { grid-template-columns: 1fr 1fr; } }
+  .cols.three { grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .cols.three { grid-template-columns: repeat(3, 1fr); } }
+  .cols > div { background: var(--ink-2); padding: 1.4rem; min-width: 0; }
+  .cols h3 { margin-bottom: 0.6rem; }
+  .cols p { font-size: 0.91rem; color: var(--fg-dim); }
+  .cols p + p { margin-top: 0.7rem; }
+  .cols p strong { color: var(--fg); font-weight: 500; }
+  .cols .mono.tag { display: block; color: var(--fg-faint); font-size: 0.58rem; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 0.45rem; }
+
+  .moves { display: grid; gap: 1px; background: var(--line-soft); border: 1px solid var(--line); border-radius: 2px; overflow: hidden; }
+  @media (min-width: 620px) { .moves { grid-template-columns: repeat(5, 1fr); } }
+  .move { background: var(--ink-2); padding: 1.2rem 1rem 1.3rem; min-width: 0; }
+  .move .mono { display: block; color: var(--fg-faint); font-size: 0.58rem; letter-spacing: 0.14em; text-transform: uppercase; }
+  .move h3 { font-size: 1.05rem; margin: 0.3rem 0 0.5rem; }
+  .move p { font-size: 0.85rem; color: var(--fg-dim); }
+  .move .beat { display: block; margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px solid var(--line-soft); font-size: 0.83rem; color: var(--gold); }
+
+  .steps { counter-reset: s; display: flex; flex-direction: column; gap: 1px; background: var(--line-soft); border: 1px solid var(--line); border-radius: 2px; overflow: hidden; }
+  .step { background: var(--ink-2); padding: 1.2rem 1.4rem; display: grid; grid-template-columns: 2rem 1fr; gap: 1rem; align-items: start; min-width: 0; }
+  .step::before { counter-increment: s; content: counter(s); font-family: var(--f-mono); font-size: 0.78rem; color: var(--gold); padding-top: 2px; font-variant-numeric: tabular-nums; }
+  .step h3 { font-size: 1.1rem; margin-bottom: 0.35rem; }
+  .step p { font-size: 0.89rem; color: var(--fg-dim); }
+  .step p strong { color: var(--fg); font-weight: 500; }
+
+  .callout { border: 1px solid #5C3A1F; background: linear-gradient(180deg, rgba(232,185,104,0.07), transparent); border-radius: 2px; padding: 1.3rem 1.4rem; display: flex; flex-direction: column; gap: 0.7rem; }
+  .callout .eyebrow { color: var(--gold); }
+  .callout p { font-size: 0.93rem; color: var(--fg-dim); max-width: 74ch; }
+  .callout p strong { color: var(--fg); font-weight: 500; }
+
+  @media (prefers-reduced-motion: reduce) { .ov { transition: none; } }
+</style>
+
+<div class="wrap">
+
+  <header class="top">
+    <p class="eyebrow">Character study &middot; live geometry &middot; v0.3 &middot; cel-shaded &amp; breathing</p>
+    <h1>The Vance Figures</h1>
+    <p class="lede">Cel-shaded, outlined, and <strong>alive</strong> &mdash; every figure breathes, shifts its weight and watches you, with its own motion personality. Still the same crude blockout geometry underneath. That's the point of the demo.</p>
+  </header>
+
+  <div class="stage-shell">
+    <div class="stage">
+      <canvas id="cv"></canvas>
+      <div class="ov grain" id="ovGrain" style="opacity:0.2"></div>
+      <div class="ov" id="ovVig"></div>
+      <div class="nameplate" id="plate">
+        <span class="mono" id="pRole">Loading</span>
+        <strong id="pName">&nbsp;</strong>
+        <span class="sil" id="pSil"></span>
+      </div>
+      <div class="hint">Drag to orbit</div>
+      <div id="fail"><p>Loading&hellip;</p></div>
+    </div>
+  </div>
+
+  <div class="bar">
+    <div class="cast" id="cast"></div>
+    <div class="toggles">
+      <button id="bMove" aria-pressed="true">Motion</button>
+      <button id="bToon" aria-pressed="true">Cel shade</button>
+      <button id="bPort" aria-pressed="false">Portrait</button>
+      <button id="bLine" aria-pressed="false">Lineup</button>
+    </div>
+  </div>
+
+  <!-- ============ THE TWO ASKS ============ -->
+  <section>
+    <div class="sec-head">
+      <p class="eyebrow">01 &middot; What changed</p>
+      <h2>Indie look, human movement</h2>
+      <p class="lede">Toggle <strong>Cel shade</strong> and <strong>Motion</strong> off and on. Nothing about the geometry changes between those states &mdash; which tells you how little of "looking good" was ever about the mesh.</p>
+    </div>
+
+    <div class="cols three">
+      <div>
+        <span class="mono tag">The look</span>
+        <h3>Three bands, not a gradient</h3>
+        <p>Light is quantised into <strong>flat steps</strong> instead of falling off smoothly, so every surface reads as painted shapes rather than rendered volume. That single change is most of the Hades feel.</p>
+        <p>Add a <strong>hard rim light</strong> separating every figure from its background, and a <strong>black outline</strong> drawn as an inverted hull. Outline plus flat bands plus rim is the entire indie-stylised recipe, and none of it needs a better model.</p>
+      </div>
+      <div>
+        <span class="mono tag">The movement</span>
+        <h3>Nobody here is rigged</h3>
+        <p>There is no skeleton, no skin weights, no animation data and no animator. Every bit of motion you're seeing is <strong>procedural</strong>: a few sine waves and a look-at, layered.</p>
+        <p>Breathing in the chest. A slow weight shift through the hips. The head turning toward the camera, clamped so it never snaps. Blinks on an irregular timer. Together it reads as alive, and it costs about sixty lines.</p>
+      </div>
+      <div>
+        <span class="mono tag">The correction</span>
+        <h3>Hades is 2D</h3>
+        <p>Worth knowing, since it's your reference: Hades' characters are <strong>hand-painted 2D illustrations</strong> animated as 2D rigs, not 3D models. Its look is a painter's, not a renderer's.</p>
+        <p>So chasing "Hades" pulls you <em>away</em> from realism, not toward it. Flat colour, confident line, strong rim, saturated palette. That's cheap to reach in 3D and it ages far better than near-photoreal.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MOTION PERSONALITY ============ -->
+  <section>
+    <div class="sec-head">
+      <p class="eyebrow">02 &middot; Motion personality</p>
+      <h2>Five people who move differently</h2>
+      <p class="lede">The same four procedural layers, tuned per character. This is where personality actually lives &mdash; not in the face.</p>
+    </div>
+
+    <div class="moves">
+      <div class="move">
+        <span class="mono">Heavy</span><h3>Auguste</h3>
+        <p>Slow, deep breaths. Barely sways. A big man who has stopped needing to move toward anything.</p>
+        <span class="beat">Settles, never fidgets.</span>
+      </div>
+      <div class="move">
+        <span class="mono">Controlled</span><h3>Theodora</h3>
+        <p>The stillest figure here. Shallow breath, almost no sway. Only her head moves, and it moves deliberately.</p>
+        <span class="beat">Trained stillness. Stage discipline.</span>
+      </div>
+      <div class="move">
+        <span class="mono">Rigid</span><h3>Rauch</h3>
+        <p>Nearly motionless, with the shallowest breathing of the five. Then a sharp involuntary head-turn, every few seconds.</p>
+        <span class="beat">The tic. Rigid plus a twitch reads as a man holding something in.</span>
+      </div>
+      <div class="move">
+        <span class="mono">Loose</span><h3>Ocampo</h3>
+        <p>The most movement by far. Big sway, fast breath, and a raised hand that keeps gesturing at nobody.</p>
+        <span class="beat">Still talking. Always still talking.</span>
+      </div>
+      <div class="move">
+        <span class="mono">Small</span><h3>Austra</h3>
+        <p>Quick, shallow breaths. Head stays down, hands clasped. She takes up as little room as a person can.</p>
+        <span class="beat">Then she glances up &mdash; and looks away again.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PIPELINE ============ -->
+  <section>
+    <div class="sec-head">
+      <p class="eyebrow">03 &middot; How to get there for real</p>
+      <h2>The pipeline, with nobody hired</h2>
+      <p class="lede">Procedural motion carries a standing figure. Real human movement &mdash; gesture, weight transfer, turning to speak &mdash; needs a rig. Here's the route that doesn't require an animator.</p>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div>
+          <h3>Get a stylised humanoid mesh</h3>
+          <p>Bought from Sketchfab or CGTrader, or built in Blender from a base. <strong>Stylised, not realistic</strong> &mdash; slightly exaggerated proportions, simple forms, no pores. Keep the silhouettes and poses from this viewer as the brief.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          <h3>Auto-rig and animate it on Mixamo</h3>
+          <p><strong>This is the step that answers your question.</strong> Upload the mesh, Mixamo rigs it automatically and hands back hundreds of motion-captured clips &mdash; idles, gestures, turns, conversation loops. It's free, and the motion is captured from actual people, so it's humanlike by construction.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          <h3>Export one .glb per character</h3>
+          <p>Mesh plus skeleton plus three to five clips. An idle, a gesture, a turn, a glance. Load it in R3F with <code>useAnimations</code> and cross-fade between clips.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          <h3>Cel-shade it and outline it</h3>
+          <p>Exactly what's running on this page: banded light, hard rim, inverted-hull outline. A stylised mesh under this shader stops looking like a bought asset and starts looking like <em>your game</em>.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          <h3>Keep the procedural layer on top</h3>
+          <p>Breathing, weight shift, head look-at and blinks run <strong>additively over the mocap</strong>. This is the trick that stops looped animation reading as looped &mdash; and it's the difference between a figure playing a clip and a person standing in a room.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <p class="eyebrow">04 &middot; The design consequence</p>
+      <h2>Moving characters undo the frozen tableaux</h2>
+    </div>
+    <div class="callout">
+      <p class="eyebrow">Worth deciding deliberately</p>
+      <p>I'd built the testimony rooms as <strong>frozen moments</strong> &mdash; partly for the eeriness, mostly because it deleted all animation cost. Characters that breathe and gesture trade that away: five rigged figures with clip sets, cross-fading, and a look-at system.</p>
+      <p>It's affordable via Mixamo, and it's the right call if you want people the player feels something about. But it's a real change, so it should be a choice rather than a drift. <strong>One middle path:</strong> the soirée is alive &mdash; breathing, gesturing, a party in motion &mdash; and the four testimony rooms are frozen. The contrast then does the work: the only room with living people in it is the only room that actually happened.</p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------------------------------------------------------------- cast
+  var CAST = [
+    {
+      id: "auguste", name: "Auguste Vance", role: "The victim · Soirée", headY: 2.62,
+      sil: "Heavy. Slow deep breaths, barely sways. He has stopped moving toward things.",
+      pal: { skin: 0xD8C3A6, hair: 0x2A2320, garment: 0x1A1512, accent: 0x2E2621, linen: 0xF4EEE0, metal: 0xE8B968, dark: 0x0A0806, lip: 0x9A6E5D },
+      ground: 0x120E0B, grain: 0.2, rim: 0xFFD68C,
+      vig: "radial-gradient(85% 85% at 50% 38%, transparent 42%, rgba(0,0,0,0.78))",
+      mo: { breath: 1.35, breathAmt: 0.026, sway: 0.38, swayAmt: 0.016, look: 0.34, blink: 4.3 },
+      lights: function (T, g) {
+        var key = new T.PointLight(0xFFD68C, 1.5, 24, 2.0);
+        key.position.set(0.6, 5.0, 1.8); key.castShadow = true; g.add(key);
+        var warm = new T.PointLight(0xE8B968, 0.5, 14, 2.0); warm.position.set(-3.2, 1.0, 2.4); g.add(warm);
+        g.add(new T.HemisphereLight(0x3A2A1C, 0x0A0806, 0.5));
+      }
+    },
+    {
+      id: "theodora", name: "Theodora Vance", role: "The killer · Mythological", headY: 2.70,
+      sil: "Controlled. The stillest of the five. Only the head moves, and it moves on purpose.",
+      pal: { skin: 0xE6D4BC, hair: 0x1E1715, garment: 0x7A1F30, accent: 0x9A2033, linen: 0xEFE2CB, metal: 0xD4A33C, dark: 0x2A1014, lip: 0x9E2233 },
+      ground: 0x24201C, grain: 0.3, rim: 0xF0C661,
+      vig: "radial-gradient(80% 80% at 50% 62%, transparent 34%, rgba(0,0,0,0.84))",
+      mo: { breath: 1.0, breathAmt: 0.013, sway: 0.2, swayAmt: 0.006, look: 0.5, blink: 5.6 },
+      lights: function (T, g) {
+        var below = new T.SpotLight(0xF0C661, 2.4, 22, 1.15, 0.6, 1.4);
+        below.position.set(0, -1.6, 3.0); below.target.position.set(0, 1.6, 0); g.add(below); g.add(below.target);
+        var f1 = new T.PointLight(0xFFE296, 0.8, 9, 2.0); f1.position.set(-2.0, -0.5, 2.0); g.add(f1);
+        var f2 = new T.PointLight(0xFFE296, 0.8, 9, 2.0); f2.position.set(2.0, -0.5, 2.0); g.add(f2);
+        var pom = new T.PointLight(0x9A2033, 1.0, 12, 2.0); pom.position.set(0, 2.4, -3.0); g.add(pom);
+        g.add(new T.HemisphereLight(0x2A2724, 0x000000, 0.26));
+      }
+    },
+    {
+      id: "rauch", name: "Emil Rauch", role: "The planter · Space", headY: 2.92,
+      sil: "Rigid. The shallowest breath here — then a sharp head-turn he doesn't choose.",
+      pal: { skin: 0xDCD6CC, hair: 0x3A332C, garment: 0x74736E, accent: 0x5C5B56, linen: 0xF6F5F1, metal: 0xC4C9CE, dark: 0x22211E, lip: 0xAE9890 },
+      ground: 0x05070A, grain: 0.11, rim: 0x9FE8F2,
+      vig: "radial-gradient(90% 90% at 34% 34%, transparent 30%, rgba(0,0,0,0.9))",
+      mo: { breath: 1.8, breathAmt: 0.008, sway: 0.1, swayAmt: 0.003, look: 0.14, blink: 2.7, tic: 5.4 },
+      lights: function (T, g) {
+        var key = new T.DirectionalLight(0xFFFFFF, 2.5); key.position.set(-4.2, 5.4, 2.2); key.castShadow = true; g.add(key);
+        var cold = new T.PointLight(0x4FD8E8, 0.34, 16, 2.0); cold.position.set(3.4, 1.4, 2.0); g.add(cold);
+        var amb = new T.PointLight(0xFFA62B, 0.42, 7, 2.0); amb.position.set(1.5, 0.5, 2.2); g.add(amb);
+        g.add(new T.HemisphereLight(0x10161C, 0x000000, 0.18));
+      }
+    },
+    {
+      id: "ocampo", name: "Rafael Ocampo", role: "The framed man · Narcos", headY: 2.58,
+      sil: "Loose. The most movement by far, and a raised hand still gesturing at nobody.",
+      pal: { skin: 0xC19467, hair: 0x241A14, garment: 0xD4B584, accent: 0xB08A4A, linen: 0xE6DCC3, metal: 0xDCA93F, dark: 0x3A2118, lip: 0x95594A },
+      ground: 0x241709, grain: 0.6, rim: 0xFFE9B8,
+      vig: "radial-gradient(95% 95% at 24% 22%, transparent 26%, rgba(18,10,4,0.88))",
+      mo: { breath: 1.7, breathAmt: 0.032, sway: 0.68, swayAmt: 0.032, look: 0.58, blink: 3.1, gesture: 1.0 },
+      lights: function (T, g) {
+        var win = new T.SpotLight(0xFFF1C8, 3.2, 28, 0.85, 0.5, 1.2);
+        win.position.set(-5.0, 4.4, 3.4); win.target.position.set(0, 1.4, 0); win.castShadow = true; g.add(win); g.add(win.target);
+        var tung = new T.PointLight(0xC88A3A, 0.68, 14, 2.0); tung.position.set(3.0, 2.6, -1.6); g.add(tung);
+        var blood = new T.PointLight(0x7A1F17, 0.55, 11, 2.0); blood.position.set(2.2, 0.2, 2.0); g.add(blood);
+        g.add(new T.HemisphereLight(0x3A2A14, 0x120A04, 0.46));
+      }
+    },
+    {
+      id: "austra", name: "Austra Liepa", role: "The witness · Ledger", headY: 1.96,
+      sil: "Small. Quick shallow breaths, head down — then she glances up, and looks away.",
+      flat: true,
+      pal: { skin: 0xEFE7D5, hair: 0x2E2A26, garment: 0x2E2A26, accent: 0xEFE7D5, linen: 0xEFE7D5, metal: 0x2E2A26, dark: 0x2E2A26, lip: 0x2E2A26 },
+      ground: 0xEFE7D5, grain: 0.07, vig: "none", rim: 0x2E2A26,
+      mo: { breath: 2.4, breathAmt: 0.017, sway: 0.46, swayAmt: 0.008, look: 0.16, blink: 2.2, glance: 7.5 },
+      lights: function (T, g) { g.add(new T.AmbientLight(0xFFFFFF, 1)); }
+    }
+  ];
+
+  // ---------------------------------------------------------------- buttons
+  var api = { select: function () {} };
+  var castEl = document.getElementById("cast");
+  var buttons = CAST.map(function (c, i) {
+    var b = document.createElement("button");
+    b.textContent = c.name.split(" ")[0];
+    b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+    b.addEventListener("click", function () { api.select(i); });
+    castEl.appendChild(b);
+    return b;
+  });
+
+  // ---------------------------------------------------------------- loader
+  var SOURCES = [
+    "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js",
+    "https://unpkg.com/three@0.128.0/build/three.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
+  ];
+  var NO_WEBGL = "This view needs WebGL, which your browser or device has turned off. The notes below still describe every figure.";
+  function showFail(msg) {
+    var f = document.getElementById("fail");
+    var p = f.querySelector("p");
+    if (p) p.textContent = msg;
+    f.style.display = "grid";
+    document.getElementById("pRole").textContent = "Unavailable";
+    document.getElementById("pName").textContent = "—";
+    document.getElementById("pSil").textContent = "";
+  }
+  function loadThree(i) {
+    if (i >= SOURCES.length) { showFail("Couldn't load the 3D library from any allowed CDN. The notes below still describe every figure."); return; }
+    var s = document.createElement("script");
+    s.src = SOURCES[i];
+    s.onload = function () { if (window.THREE) { initThree(); } else { loadThree(i + 1); } };
+    s.onerror = function () { loadThree(i + 1); };
+    document.head.appendChild(s);
+  }
+  loadThree(0);
+
+  // ================================================================ 3D
+  function initThree() {
+  var T = window.THREE;
+  var canvas = document.getElementById("cv");
+  var renderer;
+  try { renderer = new T.WebGLRenderer({ canvas: canvas, antialias: true }); }
+  catch (e) { showFail(NO_WEBGL); return; }
+  if (!renderer || !renderer.getContext()) { showFail(NO_WEBGL); return; }
+
+  document.getElementById("fail").style.display = "none";
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  renderer.outputEncoding = T.sRGBEncoding;
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
+
+  var scene = new T.Scene();
+  var camera = new T.PerspectiveCamera(34, 16 / 9, 0.1, 100);
+  var figureGroup = new T.Group();
+  var lightGroup = new T.Group();
+  scene.add(figureGroup); scene.add(lightGroup);
+
+  var groundMesh = new T.Mesh(new T.CircleGeometry(9, 48), new T.MeshStandardMaterial({ color: 0x120E0B, roughness: 0.9 }));
+  groundMesh.rotation.x = -Math.PI / 2;
+  groundMesh.receiveShadow = true;
+  scene.add(groundMesh);
+
+  // ------------------------------------------------------- cel-shade ramp
+  function ramp(steps) {
+    var d = new Uint8Array(steps);
+    for (var i = 0; i < steps; i++) d[i] = Math.round((i / (steps - 1)) * 255);
+    var fmt = T.LuminanceFormat || T.RedFormat;
+    var t = new T.DataTexture(d, steps, 1, fmt);
+    t.minFilter = T.NearestFilter;
+    t.magFilter = T.NearestFilter;
+    t.generateMipmaps = false;
+    t.needsUpdate = true;
+    return t;
+  }
+  var RAMP3 = ramp(3);
+  var OUTLINE = new T.MeshBasicMaterial({ color: 0x0A0806, side: T.BackSide });
+  var OUTLINE_INK = new T.MeshBasicMaterial({ color: 0x2E2A26, side: T.BackSide });
+
+  // ------------------------------------------------------------ primitives
+  var pending = [];   // meshes awaiting outline hulls
+  function mk(geo, mat) {
+    var m = new T.Mesh(geo, mat);
+    m.castShadow = true; m.receiveShadow = true;
+    pending.push(m);
+    return m;
+  }
+  function cyl(rt, rb, h, mat) { return mk(new T.CylinderGeometry(rt, rb, h, 22), mat); }
+  function blob(r, sx, sy, sz, mat) { var m = mk(new T.SphereGeometry(r, 28, 20), mat); m.scale.set(sx, sy, sz); return m; }
+  function box(w, h, d, mat) { return mk(new T.BoxGeometry(w, h, d), mat); }
+  function ring(r, t, mat) { return mk(new T.TorusGeometry(r, t, 10, 30), mat); }
+  function lathe(prof, mat, seg) {
+    return mk(new T.LatheGeometry(prof.map(function (p) { return new T.Vector2(p[0], p[1]); }), seg || 36), mat);
+  }
+  function at(m, x, y, z) { m.position.set(x, y, z || 0); return m; }
+  function rot(m, x, y, z) { m.rotation.set(x || 0, y || 0, z || 0); return m; }
+
+  // draw a black inverted hull behind every mesh — the indie outline
+  function addOutlines(flat) {
+    var mat = flat ? OUTLINE_INK : OUTLINE;
+    pending.forEach(function (m) {
+      if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+      var r = (m.geometry.boundingSphere && m.geometry.boundingSphere.radius) || 1;
+      var o = new T.Mesh(m.geometry, mat);
+      o.scale.setScalar(1 + 0.022 / Math.max(r, 0.04));
+      o.castShadow = false; o.receiveShadow = false;
+      m.add(o);
+    });
+    pending = [];
+  }
+
+  // ------------------------------------------------------------ the head
+  function head(M, o) {
+    var g = new T.Group();
+    var r = o.r, eyes = [];
+    g.add(blob(r, 0.93, o.long || 1.08, 0.98, M.skin));
+    g.add(at(blob(r * 0.74, 1.0, o.jaw || 0.62, 0.86, M.skin), 0, -r * 0.5, r * 0.08));
+    g.add(at(blob(r * 0.52, 1.5, (o.brow || 0.3), 0.7, M.skin), 0, r * 0.26, r * 0.62));
+    [-1, 1].forEach(function (s) { g.add(at(blob(r * 0.3, 1.0, 0.8, 0.7, M.skin), s * r * 0.5, -r * 0.1, r * 0.52)); });
+    var nz = mk(new T.ConeGeometry(r * (o.nose || 0.2), r * 0.62, 14), M.skin);
+    nz.rotation.x = Math.PI / 2.1; g.add(at(nz, 0, r * 0.02, r * 0.86));
+    [-1, 1].forEach(function (s) {
+      var e = at(blob(r * 0.17, 1.0, 0.74, 0.5, M.dark), s * r * 0.35, r * 0.1, r * 0.76);
+      eyes.push(e); g.add(e);
+    });
+    if (o.lips !== false) g.add(at(blob(r * 0.26, 1.0, 0.42, 0.42, M.lip), 0, -r * 0.42, r * 0.76));
+    if (o.hair !== "none") {
+      var h = blob(r * 1.03, 0.98, 0.9, 1.0, M.hair);
+      g.add(at(h, 0, r * 0.2, -r * 0.14));
+      if (o.hair === "thin") h.scale.set(0.9, 0.62, 0.92);
+    }
+    if (o.bun) g.add(at(blob(r * 0.44, 1.0, 0.9, 1.0, M.hair), 0, r * 0.42, -r * 0.92));
+    if (o.sideburns) [-1, 1].forEach(function (s) { g.add(at(blob(r * 0.2, 0.6, 1.3, 0.8, M.hair), s * r * 0.82, -r * 0.1, r * 0.06)); });
+    if (o.moustache) g.add(at(blob(r * 0.33, 1.0, 0.3, 0.42, M.hair), 0, -r * 0.22, r * 0.78));
+    if (o.glasses) {
+      [-1, 1].forEach(function (s) {
+        g.add(at(ring(r * 0.27, r * 0.035, M.metal), s * r * 0.37, r * 0.1, r * 0.78));
+        g.add(at(box(r * 0.06, r * 0.04, r * 0.7, M.metal), s * r * 0.62, r * 0.12, r * 0.45));
+      });
+      g.add(at(box(r * 0.26, r * 0.05, r * 0.05, M.metal), 0, r * 0.13, r * 0.82));
+    }
+    if (o.cap) {
+      g.add(at(blob(r * 0.86, 1.0, 0.44, 1.0, M.linen), 0, r * 0.66, -r * 0.1));
+      g.add(rot(at(ring(r * 0.74, r * 0.06, M.linen), 0, r * 0.52, -r * 0.1), Math.PI / 2));
+    }
+    g.userData.eyes = eyes;
+    return g;
+  }
+
+  // ------------------------------------------------------------ figures
+  function fAuguste(M) {
+    var g = new T.Group();
+    [-0.17, 0.17].forEach(function (x) { g.add(at(cyl(0.14, 0.11, 1.35, M.garment), x, 0.68)); });
+    [-0.17, 0.17].forEach(function (x) { g.add(at(blob(0.13, 1.0, 0.5, 1.7, M.dark), x, 0.05, 0.08)); });
+    g.add(at(lathe([[0.30, 0], [0.49, 0.18], [0.47, 0.54], [0.38, 0.74]], M.garment), 0, 1.26));
+    var chest = at(cyl(0.44, 0.37, 0.92, M.garment), 0, 1.78); g.add(chest);
+    g.add(at(cyl(0.40, 0.42, 0.1, M.dark), 0, 1.36));
+    g.add(at(box(0.3, 0.6, 0.06, M.linen), 0, 1.92, 0.4));
+    [-1, 1].forEach(function (s) {
+      var l = box(0.17, 0.56, 0.05, M.accent); l.rotation.z = s * 0.13; g.add(at(l, s * 0.22, 1.94, 0.395));
+    });
+    g.add(at(blob(0.52, 1.0, 0.42, 0.54, M.garment), 0, 2.18));
+    [-1, 1].forEach(function (s) { g.add(at(blob(0.085, 1.5, 0.7, 0.5, M.dark), s * 0.08, 2.26, 0.34)); });
+    g.add(at(blob(0.05, 1.3, 0.6, 0.4, M.dark), 0, 2.26, 0.35));
+    g.add(at(box(0.09, 0.05, 0.03, M.linen), -0.3, 2.06, 0.4));
+    [-0.46, 0.46].forEach(function (x, i) {
+      var a = at(cyl(0.12, 0.09, 0.94, M.garment), x, 1.76, -0.12);
+      a.rotation.z = i === 0 ? 0.13 : -0.13; a.rotation.x = -0.24; g.add(a);
+      g.add(at(blob(0.085, 1, 1, 1, M.skin), x * 0.72, 1.3, -0.34));
+    });
+    g.add(at(cyl(0.13, 0.14, 0.2, M.skin), 0, 2.4));
+    var hd = head(M, { r: 0.215, long: 1.04, jaw: 0.72, brow: 0.34, nose: 0.23, hair: "thin", moustache: true });
+    hd.position.set(0, 2.62, 0); g.add(hd);
+    g.rotation.x = 0.05;
+    g.userData.rig = { head: hd, chest: chest, arm: null };
+    return g;
+  }
+
+  function fTheodora(M) {
+    var g = new T.Group();
+    g.add(lathe([[0.0, 0], [0.80, 0.03], [0.62, 0.42], [0.40, 0.92], [0.26, 1.34], [0.21, 1.58]], M.garment, 46));
+    g.add(rot(at(ring(0.78, 0.022, M.metal), 0, 0.09), Math.PI / 2));
+    var chest = at(cyl(0.24, 0.21, 0.70, M.garment), 0, 1.86); g.add(chest);
+    g.add(rot(at(ring(0.23, 0.03, M.metal), 0, 1.56), Math.PI / 2));
+    g.add(at(blob(0.42, 0.96, 0.3, 0.44, M.garment), 0, 2.18));
+    [-0.34, 0.34].forEach(function (x, i) {
+      var a = at(cyl(0.085, 0.062, 0.98, M.linen), x, 1.72, 0.04);
+      a.rotation.z = i === 0 ? 0.1 : -0.1; g.add(a);
+    });
+    g.add(at(cyl(0.085, 0.098, 0.34, M.skin), 0, 2.42));
+    g.add(rot(at(ring(0.135, 0.028, M.metal), 0, 2.34), Math.PI / 2));
+    var hd = head(M, { r: 0.18, long: 1.14, jaw: 0.54, brow: 0.34, nose: 0.17, hair: "slick", bun: true });
+    hd.position.set(0, 2.70, 0); hd.rotation.x = -0.2; g.add(hd);
+    [-1, 1].forEach(function (s) { g.add(at(blob(0.026, 1, 1.5, 1, M.metal), s * 0.17, 2.64, 0.02)); });
+    g.userData.rig = { head: hd, chest: chest, arm: null, baseHeadX: -0.2 };
+    return g;
+  }
+
+  function fRauch(M) {
+    var g = new T.Group();
+    [-0.13, 0.13].forEach(function (x) { g.add(at(cyl(0.115, 0.10, 1.46, M.garment), x, 0.79)); });
+    [-0.13, 0.13].forEach(function (x) { g.add(at(blob(0.115, 1.0, 0.5, 1.6, M.dark), x, 0.05, 0.07)); });
+    var chest = at(cyl(0.29, 0.29, 1.02, M.garment), 0, 2.02); g.add(chest);
+    g.add(at(box(0.2, 0.5, 0.06, M.linen), 0, 2.26, 0.27));
+    g.add(at(box(0.065, 0.46, 0.035, M.dark), 0, 2.2, 0.31));
+    [-1, 1].forEach(function (s) {
+      var l = box(0.13, 0.42, 0.04, M.accent); l.rotation.z = s * 0.1; g.add(at(l, s * 0.15, 2.28, 0.265));
+    });
+    [0, 1, 2].forEach(function (i) { g.add(at(blob(0.022, 1, 1, 0.6, M.dark), 0, 1.98 - i * 0.2, 0.295)); });
+    g.add(at(box(0.80, 0.16, 0.34, M.garment), 0, 2.52));
+    [-0.40, 0.40].forEach(function (x) {
+      g.add(at(cyl(0.085, 0.07, 0.98, M.garment), x, 2.01));
+      g.add(at(blob(0.075, 1, 1, 1, M.skin), x, 1.46));
+    });
+    g.add(at(cyl(0.10, 0.105, 0.2, M.skin), 0, 2.68));
+    var hd = head(M, { r: 0.185, long: 1.16, jaw: 0.5, brow: 0.24, nose: 0.17, hair: "slick", glasses: true });
+    hd.position.set(0, 2.92, 0); g.add(hd);
+    g.userData.rig = { head: hd, chest: chest, arm: null };
+    return g;
+  }
+
+  function fOcampo(M) {
+    var g = new T.Group();
+    [-0.30, 0.30].forEach(function (x, i) {
+      var l = at(cyl(0.17, 0.135, 1.32, M.garment), x, 0.68);
+      l.rotation.z = i === 0 ? 0.11 : -0.11; g.add(l);
+    });
+    [-0.36, 0.36].forEach(function (x) { g.add(at(blob(0.13, 1.0, 0.5, 1.7, M.accent), x, 0.05, 0.08)); });
+    var chest = at(cyl(0.42, 0.34, 0.96, M.dark), 0, 1.76); g.add(chest);
+    [-1, 1].forEach(function (s) {
+      var p = box(0.34, 1.0, 0.1, M.garment);
+      p.rotation.z = s * 0.1; p.rotation.y = -s * 0.42;
+      g.add(at(p, s * 0.36, 1.74, 0.18));
+    });
+    g.add(at(lathe([[0.36, 0], [0.54, 0.1], [0.52, 0.46]], M.garment), 0, 1.26));
+    [-1, 1].forEach(function (s) { g.add(at(box(0.2, 0.3, 0.05, M.dark), s * 0.13, 2.18, 0.3)); });
+    g.add(rot(at(ring(0.12, 0.018, M.metal), 0, 2.12, 0.1), Math.PI / 2.2));
+    var sh = at(blob(0.54, 1.02, 0.4, 0.58, M.garment), 0, 2.16);
+    sh.rotation.z = -0.07; sh.rotation.x = 0.1; g.add(sh);
+    // the gesturing arm, as one pivoting group
+    var arm = new T.Group();
+    arm.position.set(-0.46, 2.18, 0.08);
+    var up = at(cyl(0.14, 0.105, 0.62, M.garment), -0.1, -0.26, 0.04); up.rotation.z = 0.3; arm.add(up);
+    var fo = at(cyl(0.105, 0.085, 0.58, M.skin), -0.34, 0.16, 0.3);
+    fo.rotation.z = 0.85; fo.rotation.x = -0.5; arm.add(fo);
+    arm.add(at(blob(0.1, 1, 1, 1, M.skin), -0.46, 0.38, 0.52));
+    g.add(arm);
+    var dn = at(cyl(0.135, 0.1, 0.98, M.garment), 0.58, 1.72, 0.04); dn.rotation.z = -0.12; g.add(dn);
+    g.add(at(blob(0.09, 1, 1, 1, M.skin), 0.64, 1.22, 0.06));
+    g.add(rot(at(ring(0.1, 0.022, M.metal), 0.62, 1.36, 0.05), 0, Math.PI / 2));
+    g.add(at(cyl(0.135, 0.14, 0.16, M.skin), 0, 2.36));
+    var hd = head(M, { r: 0.21, long: 1.02, jaw: 0.76, brow: 0.36, nose: 0.24, hair: "slick", moustache: true, sideburns: true });
+    hd.position.set(0, 2.58, 0.04); g.add(hd);
+    g.userData.rig = { head: hd, chest: chest, arm: arm };
+    return g;
+  }
+
+  function fAustra(M) {
+    var g = new T.Group();
+    [-0.11, 0.11].forEach(function (x) { g.add(at(cyl(0.10, 0.085, 1.00, M.garment), x, 0.50)); });
+    [-0.11, 0.11].forEach(function (x) { g.add(at(blob(0.1, 1.0, 0.5, 1.6, M.garment), x, 0.04, 0.06)); });
+    g.add(lathe([[0.0, 0], [0.44, 0.02], [0.34, 0.46], [0.22, 0.88], [0.19, 1.02]], M.garment, 38));
+    var chest = at(cyl(0.22, 0.19, 0.58, M.garment), 0, 1.28); g.add(chest);
+    var ap = lathe([[0.0, 0], [0.40, 0.02], [0.30, 0.44], [0.20, 0.82]], M.linen, 18);
+    ap.rotation.y = -Math.PI / 2 - 0.55; g.add(at(ap, 0, 0.02, 0.035));
+    g.add(at(box(0.26, 0.42, 0.04, M.linen), 0, 1.34, 0.2));
+    g.add(rot(at(ring(0.2, 0.035, M.linen), 0, 1.52), Math.PI / 2));
+    g.add(at(blob(0.34, 0.92, 0.3, 0.38, M.garment), 0, 1.54));
+    [-0.26, 0.26].forEach(function (x, i) {
+      var a = at(cyl(0.075, 0.06, 0.76, M.garment), x, 1.22, 0.14);
+      a.rotation.z = i === 0 ? -0.34 : 0.34; a.rotation.x = -0.26; g.add(a);
+      g.add(rot(at(ring(0.075, 0.022, M.linen), x * 0.62, 0.96, 0.3), 0.4));
+    });
+    g.add(at(blob(0.07, 1, 1, 1, M.skin), 0, 0.88, 0.34));
+    g.add(at(cyl(0.08, 0.08, 0.14, M.skin), 0, 1.78));
+    var hd = head(M, { r: 0.165, long: 1.06, jaw: 0.56, brow: 0.26, nose: 0.17, hair: "slick", cap: true });
+    hd.position.set(0, 1.96, 0.02); hd.rotation.x = 0.26; g.add(hd);
+    g.userData.rig = { head: hd, chest: chest, arm: null, baseHeadX: 0.26 };
+    return g;
+  }
+
+  var BUILD = { auguste: fAuguste, theodora: fTheodora, rauch: fRauch, ocampo: fOcampo, austra: fAustra };
+
+  // ------------------------------------------------------------ materials
+  var MATKEYS = ["skin", "hair", "garment", "accent", "linen", "metal", "dark", "lip"];
+  function matsFor(c) {
+    var out = {};
+    if (c.flat) {
+      var cache = {};
+      MATKEYS.forEach(function (k) {
+        var hex = c.pal[k];
+        if (!cache[hex]) cache[hex] = new T.MeshBasicMaterial({ color: hex, side: T.DoubleSide });
+        out[k] = cache[hex];
+      });
+      return out;
+    }
+    if (toon) {
+      MATKEYS.forEach(function (k) {
+        out[k] = new T.MeshToonMaterial({ color: c.pal[k], gradientMap: RAMP3 });
+      });
+      // one glinting element among flat surfaces reads as painted metal
+      out.metal = new T.MeshStandardMaterial({ color: c.pal.metal, roughness: 0.2, metalness: 0.95 });
+      return out;
+    }
+    out.skin = new T.MeshStandardMaterial({ color: c.pal.skin, roughness: 0.62, metalness: 0.02 });
+    out.hair = new T.MeshStandardMaterial({ color: c.pal.hair, roughness: 0.38, metalness: 0.06 });
+    out.garment = new T.MeshStandardMaterial({ color: c.pal.garment, roughness: 0.72, metalness: 0.03 });
+    out.accent = new T.MeshStandardMaterial({ color: c.pal.accent, roughness: 0.26, metalness: 0.12 });
+    out.linen = new T.MeshStandardMaterial({ color: c.pal.linen, roughness: 0.78, metalness: 0.0 });
+    out.metal = new T.MeshStandardMaterial({ color: c.pal.metal, roughness: 0.22, metalness: 0.92 });
+    out.dark = new T.MeshStandardMaterial({ color: c.pal.dark, roughness: 0.44, metalness: 0.08 });
+    out.lip = new T.MeshStandardMaterial({ color: c.pal.lip, roughness: 0.5, metalness: 0.0 });
+    return out;
+  }
+
+  // ------------------------------------------------------------ state
+  var current = 0, lineup = false, portrait = false, toon = true, moving = true;
+  var yaw = 0.42, pitch = 0.1, autoSpin = true;
+  var rigs = [];
+
+  function clearGroup(g) { while (g.children.length) { g.children.pop(); } }
+
+  function buildScene() {
+    clearGroup(figureGroup);
+    clearGroup(lightGroup);
+    rigs = [];
+    pending = [];
+    var list = lineup ? CAST : [CAST[current]];
+    list.forEach(function (c, i) {
+      var fig = BUILD[c.id](matsFor(c));
+      if (toon) addOutlines(!!c.flat); else pending = [];
+      if (lineup) fig.position.x = (i - (list.length - 1) / 2) * 1.95;
+      if (c.flat) fig.scale.z = 0.03;   // she has no sides
+      figureGroup.add(fig);
+      var rg = fig.userData.rig || {};
+      rigs.push({
+        cast: c, root: fig, head: rg.head, chest: rg.chest, arm: rg.arm,
+        baseHeadX: rg.baseHeadX || 0,
+        baseY: fig.position.y, baseX: fig.position.x,
+        eyes: (rg.head && rg.head.userData.eyes) || [],
+        seed: i * 2.4 + 0.7
+      });
+    });
+    var host = CAST[lineup ? 0 : current];
+    if (lineup) {
+      var d = new T.DirectionalLight(0xFFF0D8, 2.0);
+      d.position.set(-3, 6, 5); d.castShadow = true; lightGroup.add(d);
+      var r2 = new T.DirectionalLight(0xFFD68C, 1.2); r2.position.set(2, 3, -6); lightGroup.add(r2);
+      lightGroup.add(new T.HemisphereLight(0x2A2420, 0x0A0806, 0.55));
+      groundMesh.material.color.setHex(0x120E0B);
+      scene.background = new T.Color(0x0C0B0A);
+    } else {
+      host.lights(T, lightGroup);
+      if (!host.flat) {
+        var rim = new T.DirectionalLight(host.rim || 0xFFFFFF, 1.5);
+        rim.position.set(1.4, 2.6, -4.5); lightGroup.add(rim);
+      }
+      groundMesh.material.color.setHex(host.ground);
+      scene.background = new T.Color(host.flat ? host.ground : 0x000000);
+    }
+    groundMesh.visible = !(CAST[current].flat && !lineup);
+  }
+
+  function applyOverlays() {
+    var c = CAST[current];
+    var vig = document.getElementById("ovVig");
+    var grain = document.getElementById("ovGrain");
+    if (lineup) { vig.style.background = "none"; grain.style.opacity = "0.08"; }
+    else { vig.style.background = c.vig === "none" ? "none" : c.vig; grain.style.opacity = String(c.grain); }
+    document.getElementById("pRole").textContent = lineup ? "All five · compare" : c.role;
+    document.getElementById("pName").textContent = lineup ? "The lineup" : c.name;
+    document.getElementById("pSil").textContent = lineup
+      ? "Five silhouettes, five ways of standing still. Watch who moves most."
+      : c.sil;
+  }
+
+  function frameCamera() {
+    var r, ty;
+    if (lineup) { r = 11.5; ty = 1.5; }
+    else if (portrait) { r = 1.55; ty = CAST[current].headY; }
+    else { r = 6.2; ty = 1.6; }
+    camera.position.set(
+      Math.sin(yaw) * r * Math.cos(pitch),
+      ty + Math.sin(pitch) * r * 0.5,
+      Math.cos(yaw) * r * Math.cos(pitch)
+    );
+    camera.lookAt(0, ty, 0);
+  }
+
+  function select(i) {
+    current = i;
+    buttons.forEach(function (b, j) { b.setAttribute("aria-pressed", String(j === i && !lineup)); });
+    buildScene(); applyOverlays(); frameCamera();
+  }
+  api.select = select;
+
+  // ------------------------------------------------------------ procedural life
+  function animateRigs(t) {
+    rigs.forEach(function (R) {
+      var mo = R.cast.mo || {};
+      var s = R.seed;
+
+      if (!moving) {
+        if (R.chest) R.chest.scale.set(1, 1, 1);
+        R.root.position.y = R.baseY;
+        R.root.rotation.z = 0;
+        if (R.head) { R.head.rotation.y = 0; R.head.rotation.x = R.baseHeadX; }
+        if (R.arm) R.arm.rotation.z = 0;
+        R.eyes.forEach(function (e) { e.scale.y = 0.74; });
+        return;
+      }
+
+      // breathing — chest expands, whole body lifts a little
+      var br = Math.sin(t * (mo.breath || 1.4) + s);
+      if (R.chest) {
+        R.chest.scale.y = 1 + (mo.breathAmt || 0.02) * br;
+        R.chest.scale.x = 1 + (mo.breathAmt || 0.02) * 0.6 * br;
+        R.chest.scale.z = R.chest.scale.x;
+      }
+      R.root.position.y = R.baseY + (mo.breathAmt || 0.02) * 0.5 * br;
+
+      // weight shift through the hips
+      R.root.rotation.z = (mo.swayAmt || 0.01) * Math.sin(t * (mo.sway || 0.4) + s * 1.7);
+
+      if (R.head) {
+        // look toward the camera, clamped so it never snaps
+        var ang = Math.atan2(camera.position.x - R.root.position.x, camera.position.z);
+        var ly = Math.max(-0.6, Math.min(0.6, ang)) * (mo.look || 0.3);
+        var drift = 0.04 * Math.sin(t * 0.37 + s * 2.1);
+        var hx = R.baseHeadX + 0.03 * Math.sin(t * 0.52 + s);
+
+        // Rauch's tic: a sharp involuntary turn that decays
+        if (mo.tic) {
+          var ph = (t % mo.tic) / mo.tic;
+          if (ph < 0.12) ly += 0.42 * Math.sin(ph / 0.12 * Math.PI) * (((t / mo.tic) | 0) % 2 ? -1 : 1);
+        }
+        // Austra's glance: she looks up, then away again
+        if (mo.glance) {
+          var gp = (t % mo.glance) / mo.glance;
+          if (gp < 0.2) {
+            var e = Math.sin(gp / 0.2 * Math.PI);
+            hx -= 0.3 * e;
+            ly += 0.16 * e;
+          }
+        }
+        R.head.rotation.y = ly + drift;
+        R.head.rotation.x = hx;
+      }
+
+      // Ocampo keeps gesturing at nobody
+      if (R.arm && mo.gesture) {
+        R.arm.rotation.z = 0.2 * Math.sin(t * 1.9 + s) + 0.08 * Math.sin(t * 3.3);
+        R.arm.rotation.x = 0.1 * Math.sin(t * 1.3 + s * 0.5);
+      }
+
+      // blinks, on an irregular timer
+      if (R.eyes.length) {
+        var bp = (t % (mo.blink || 3.5)) / (mo.blink || 3.5);
+        var open = bp < 0.045 ? Math.abs(Math.cos(bp / 0.045 * Math.PI)) : 1;
+        R.eyes.forEach(function (e) { e.scale.y = 0.74 * Math.max(0.06, open); });
+      }
+    });
+  }
+
+  // ------------------------------------------------------------ orbit
+  var dragging = false, lastX = 0, lastY = 0;
+  canvas.addEventListener("pointerdown", function (e) {
+    dragging = true; autoSpin = false; lastX = e.clientX; lastY = e.clientY;
+    canvas.classList.add("drag");
+    if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener("pointermove", function (e) {
+    if (!dragging) return;
+    yaw -= (e.clientX - lastX) * 0.007;
+    pitch = Math.max(-0.5, Math.min(0.85, pitch + (e.clientY - lastY) * 0.005));
+    lastX = e.clientX; lastY = e.clientY;
+    frameCamera();
+  });
+  function endDrag() { dragging = false; canvas.classList.remove("drag"); }
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+
+  // ------------------------------------------------------------ toggles
+  var bLine = document.getElementById("bLine");
+  var bPort = document.getElementById("bPort");
+  var bToon = document.getElementById("bToon");
+  var bMove = document.getElementById("bMove");
+
+  bLine.addEventListener("click", function () {
+    lineup = !lineup;
+    if (lineup) { portrait = false; bPort.setAttribute("aria-pressed", "false"); }
+    bLine.setAttribute("aria-pressed", String(lineup));
+    buttons.forEach(function (b, j) { b.setAttribute("aria-pressed", String(j === current && !lineup)); });
+    buildScene(); applyOverlays(); frameCamera();
+  });
+  bPort.addEventListener("click", function () {
+    portrait = !portrait;
+    if (portrait && lineup) { lineup = false; bLine.setAttribute("aria-pressed", "false"); buildScene(); applyOverlays(); }
+    bPort.setAttribute("aria-pressed", String(portrait));
+    pitch = portrait ? 0.02 : 0.1;
+    frameCamera();
+  });
+  bToon.addEventListener("click", function () {
+    toon = !toon;
+    bToon.setAttribute("aria-pressed", String(toon));
+    buildScene();
+  });
+  bMove.addEventListener("click", function () {
+    moving = !moving;
+    bMove.setAttribute("aria-pressed", String(moving));
+  });
+
+  // ------------------------------------------------------------ loop
+  function resize() {
+    var w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener("resize", resize);
+
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced) { moving = false; bMove.setAttribute("aria-pressed", "false"); }
+  var clock = new T.Clock();
+
+  function tick() {
+    var t = clock.getElapsedTime();
+    if (autoSpin && !reduced) { yaw += 0.0019; frameCamera(); }
+    animateRigs(t);
+    resize();
+    renderer.render(scene, camera);
+    requestAnimationFrame(tick);
+  }
+
+  select(0);
+  resize();
+  frameCamera();
+  tick();
+  }
+})();
+</script>

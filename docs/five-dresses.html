@@ -1,0 +1,879 @@
+<title>One House, Five Dresses</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: the morph matrix is the spine — one canonical object per row, five dresses across.
+   Rooms are drawn above it as elevations. Single committed dark-gallery theme, matching the other boards. */
+:root{
+  --ink:#0A0806; --panel:#14100C; --panel2:#1C1711; --line:#2E2619;
+  --fg:#EDE4D3; --fg-dim:#A2978A; --fg-faint:#6E6557;
+  --gold:#C9A227; --sand:#E8C98A; --ember:#D4572A; --ink2:#C94F3D; --ice:#7FA8C9; --jade:#4E7C62;
+  --serif:"Cormorant Garamond",Georgia,serif;
+  --sans:"Archivo","Helvetica Neue",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--ink);color:var(--fg);font-family:var(--sans);line-height:1.6;margin:0}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:600;text-wrap:balance;margin:0}
+.eyebrow{font-family:var(--mono);font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--fg-faint)}
+p{margin:0}
+a{color:var(--ice)}
+
+.hero{margin-top:calc(-1 * env(safe-area-inset-top,0px));border-bottom:1px solid var(--line);
+  background:radial-gradient(120% 90% at 78% 0%,#2A2113 0%,var(--ink) 64%)}
+.hero .wrap{padding-top:calc(env(safe-area-inset-top,0px) + 4.5rem);padding-bottom:3.2rem;display:flex;flex-direction:column;gap:1.1rem}
+.hero h1{font-size:clamp(2.3rem,6vw,4rem);line-height:1.04;letter-spacing:-.01em}
+.hero h1 em{font-style:italic;color:var(--sand)}
+.lede{max-width:64ch;color:var(--fg-dim);font-size:1.03rem}
+
+section{border-bottom:1px solid var(--line)}
+section .wrap{padding-block:3.2rem;display:flex;flex-direction:column;gap:1.6rem}
+.shead{display:flex;flex-direction:column;gap:.5rem}
+.shead h2{font-size:clamp(1.55rem,3.4vw,2.2rem)}
+
+.notice{border:1px solid var(--line);border-left:3px solid var(--gold);background:var(--panel);
+  padding:1.1rem 1.2rem;display:flex;flex-direction:column;gap:.5rem;border-radius:2px}
+.notice h3{font-size:1.08rem;font-family:var(--sans);font-weight:600}
+.notice p{color:var(--fg-dim);font-size:.93rem;max-width:74ch}
+.notice p b{color:var(--fg)}
+
+.scene{border:1px solid var(--line);background:#0C0A07;border-radius:2px;overflow:hidden}
+.scene svg{display:block;width:100%;height:auto;max-width:100%}
+.scap{display:flex;flex-wrap:wrap;gap:.4rem 1rem;padding:.7rem 1rem;border-top:1px solid var(--line);
+  background:var(--panel);font-family:var(--mono);font-size:.68rem;color:var(--fg-faint);letter-spacing:.04em}
+.scap b{color:var(--fg-dim);font-weight:500}
+
+.tscroll{overflow-x:auto;border:1px solid var(--line);border-radius:2px;background:var(--panel)}
+table{width:100%;border-collapse:collapse;font-size:.85rem;min-width:860px}
+th,td{text-align:left;vertical-align:top;padding:.6rem .7rem;border-bottom:1px solid var(--line)}
+th{font-family:var(--mono);font-size:.62rem;letter-spacing:.13em;text-transform:uppercase;color:var(--fg-faint);font-weight:500;white-space:nowrap;position:sticky;top:0;background:var(--panel2)}
+td:first-child{font-family:var(--serif);font-size:1rem;color:var(--fg);white-space:nowrap}
+td{color:var(--fg-dim)}
+td.hl{color:var(--gold)}
+.ledger{min-width:700px}
+.ledger td:first-child{white-space:nowrap}
+.tag{display:inline-block;font-family:var(--mono);font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;
+  padding:.14rem .38rem;border:1px solid currentColor;border-radius:2px;white-space:nowrap}
+.t-exam{color:var(--ice)} .t-clue{color:var(--gold)} .t-leak{color:var(--ember)} .t-dress{color:var(--fg-faint)} .t-lang{color:var(--jade)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(252px,1fr));gap:1rem}
+.card{border:1px solid var(--line);background:var(--panel);padding:1rem 1.05rem;border-radius:2px;
+  display:flex;flex-direction:column;gap:.5rem;min-width:0}
+.card h4{font-size:1.1rem}
+.card p{font-size:.88rem;color:var(--fg-dim)}
+.card .k{font-family:var(--mono);font-size:.63rem;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-faint)}
+.num{font-family:var(--mono);font-size:.78rem;color:var(--gold)}
+
+/* costume strip */
+.costumes{display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:1rem}
+.cos{border:1px solid var(--line);background:var(--panel);border-radius:2px;display:flex;flex-direction:column;min-width:0}
+.cos .fig{background:#0C0A07;border-bottom:1px solid var(--line);padding:.6rem}
+.cos .fig svg{display:block;width:100%;height:auto}
+.cos .body{padding:.8rem .85rem;display:flex;flex-direction:column;gap:.35rem}
+.cos .body h4{font-size:1rem}
+.cos .body .r{font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-faint)}
+.cos .body p{font-size:.82rem;color:var(--fg-dim)}
+
+/* glyph row */
+.glyphs{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:.7rem}
+.gl{border:1px solid var(--line);background:var(--panel);border-radius:2px;padding:.7rem;display:flex;flex-direction:column;gap:.4rem;align-items:center;text-align:center;min-width:0}
+.gl svg{display:block;width:48px;height:48px}
+.gl span{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--fg-faint)}
+.gl b{font-family:var(--serif);font-size:.98rem;color:var(--fg);font-weight:600}
+
+footer .wrap{padding-block:2.4rem;color:var(--fg-faint);font-size:.82rem;display:flex;flex-direction:column;gap:.4rem}
+@media (prefers-reduced-motion:no-preference){
+  .flicker{animation:fl 4.5s ease-in-out infinite}
+  @keyframes fl{0%,100%{opacity:.88}37%{opacity:1}61%{opacity:.74}}
+  .heat{animation:ht 9s ease-in-out infinite}
+  @keyframes ht{0%,100%{opacity:.5}50%{opacity:.78}}
+}
+</style>
+
+<div class="hero"><div class="wrap">
+  <span class="eyebrow">Rooms 02, 03, 04 · and the morph system</span>
+  <h1>One House, <em>Five Dresses</em></h1>
+  <p class="lede">The soirée is the true room. The other four are accounts of it, and each one re-dresses the
+  same furniture in its own world: the champagne flute becomes a water ration, a whisky tumbler, a painted
+  cup. Ten objects, five wardrobes. A leak is then simply an object wearing the wrong room's clothes — and the
+  player works that out without being told, because by the third room they have seen the vessel four times.</p>
+</div></div>
+
+<section><div class="wrap">
+  <div class="notice">
+    <h3>What the morph buys you</h3>
+    <p><b>Legibility.</b> The hardest unsolved problem in the design was how the player knows an object is
+    foreign. Now they know by recognition, not by rule: it is the same object they have handled four times,
+    and it is dressed wrong.</p>
+    <p><b>Asset count.</b> Ten objects in five dresses is fifty props that share silhouette, scale, placement
+    and interaction code. Sixty unrelated props was the old plan. This is roughly a third of the work and it
+    will look far more authored.</p>
+    <p><b>Theme.</b> The furniture is constant and only the telling changes. That is the game's actual
+    argument, built into the geometry rather than written into dialogue.</p>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="shead">
+    <span class="eyebrow">The spine</span>
+    <h2>The morph matrix</h2>
+    <p class="lede">Read a row across and you have one object's five lives. Read a column down and you have a
+    room's complete dressing list. The soirée column is ground truth; the other four are testimony.</p>
+  </div>
+  <div class="tscroll"><table>
+    <thead><tr>
+      <th>Object</th><th>05 · Soirée <span style="color:var(--gold)">(true)</span></th><th>01 · Hall</th>
+      <th>02 · Desert</th><th>03 · Corridor</th><th>04 · Interrogation</th>
+    </tr></thead>
+    <tbody>
+      <tr><td>The key light</td><td class="hl">Crystal chandelier, 42 drops</td><td>Five sconces and two braziers</td>
+        <td>The sun, through a palm lattice</td><td>A painted disc, flat ochre</td><td>One bulb on a flex</td></tr>
+      <tr><td>The vessel</td><td class="hl">Champagne flute, half full</td><td>Bronze goblet at the plinth</td>
+        <td>Water ration flask, stoppered</td><td>A cup glyph, painted twice</td><td>Whisky tumbler, ring on the table</td></tr>
+      <tr><td>The drape</td><td class="hl">Red velvet, floor length</td><td>Woven hanging behind the niches</td>
+        <td>Veils strung between trunks</td><td>A painted band of red</td><td>Sheet plastic over a doorway</td></tr>
+      <tr><td>The aperture</td><td class="hl">Three tall windows</td><td>Gaps in the colonnade</td>
+        <td>A wind-slit in a mud wall</td><td>A painted doorway, no door</td><td>One window, boarded</td></tr>
+      <tr><td>The table</td><td class="hl">Mahogany pedestal, oval</td><td>The ledger stone</td>
+        <td>A low stone slab, sand-drifted</td><td>A table drawn in plan view</td><td>Wide steel table, bolted</td></tr>
+      <tr><td>The seat for two</td><td class="hl">Velvet settee, three cushions</td><td>A stone step</td>
+        <td>A woven mat for two</td><td>Two figures painted seated</td><td>Bench on the far side</td></tr>
+      <tr><td>The watcher's chair</td><td class="hl">Armchair, turned to the piano</td><td>An empty plinth</td>
+        <td>A stool in the palm shade</td><td>A standing figure, side on</td><td>The chair you are put in</td></tr>
+      <tr><td>The tally</td><td class="hl">Ashtray: four stubs, then one</td><td>Scratches on the ledger stone</td>
+        <td>Four water notches, then one</td><td>Four strokes, then one</td><td>Ashtray: four stubs, then one</td></tr>
+      <tr><td>The ground</td><td class="hl">Herringbone parquet, gloss</td><td>Green-black marble, red runner</td>
+        <td>Sand, wind-rippled</td><td>A single flat ground line</td><td>Bare concrete and a drain</td></tr>
+      <tr><td>The record</td><td class="hl">A guest book in the hall</td><td>Names cut into the ledger stone</td>
+        <td>Inscriptions on the palm trunks</td><td>The murals themselves</td><td>A typed confession, unsigned</td></tr>
+    </tbody>
+  </table></div>
+  <div class="cards">
+    <div class="card"><span class="k">Rule</span><h4>Scale and placement never move</h4>
+      <p>A morph changes material, silhouette detail and shader — never the object's position in the room or
+      its size on screen. The player learns the floor plan once. That is what makes a wrong dress jump out
+      instead of reading as a different room.</p></div>
+    <div class="card"><span class="k">Rule</span><h4>The tally is identical in two rooms</h4>
+      <p>Four of one, then one of another, in every dress. It is the only object that does not change its
+      meaning, so it becomes the player's calibration tool: if the tally reads the same everywhere, the tally
+      is true, and whoever's account omits it is editing.</p></div>
+    <div class="card"><span class="k">Rule</span><h4>One dress per room is missing</h4>
+      <p>Each testimony room drops exactly one of the ten. The gap is as informative as the object: the
+      corridor has no vessel because the maid was never offered a drink, and that is how the player places
+      her below the guests without a word of text.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="shead">
+    <span class="eyebrow">Room 02 · was space, now desert</span>
+    <h2>The Veiled Ground</h2>
+    <p class="lede">Hard overhead sun, sand to the horizon, a grove of date palms with inscriptions cut into
+    the trunks, and a wall in the far distance that the player can never reach. Everyone here has a covered
+    face, including the player. It is the room about guarded speech, so nothing in it shows you a mouth.</p>
+  </div>
+
+  <div class="scene">
+  <svg viewBox="0 0 1200 520" role="img" aria-label="Elevation of the desert room: bleached sky, distant wall, date palms with inscribed trunks, veils strung between them, a low stone slab and a stoppered water flask.">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#C9B58E"/><stop offset=".55" stop-color="#E4D2AE"/><stop offset="1" stop-color="#EFE0BE"/>
+      </linearGradient>
+      <linearGradient id="dune" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#E8C98A"/><stop offset="1" stop-color="#C9933F"/>
+      </linearGradient>
+      <linearGradient id="dune2" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#D9B472"/><stop offset="1" stop-color="#A8752E"/>
+      </linearGradient>
+      <radialGradient id="sun" cx=".5" cy=".5" r=".5">
+        <stop offset="0" stop-color="#FFFBEC" stop-opacity=".95"/><stop offset=".4" stop-color="#FFF0C4" stop-opacity=".45"/>
+        <stop offset="1" stop-color="#FFF0C4" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="veil" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#B9452F" stop-opacity=".9"/><stop offset="1" stop-color="#7A2A1C" stop-opacity=".65"/>
+      </linearGradient>
+      <linearGradient id="trunk" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#4A3418"/><stop offset=".45" stop-color="#7A5A2E"/><stop offset="1" stop-color="#3A2810"/>
+      </linearGradient>
+    </defs>
+
+    <rect width="1200" height="520" fill="url(#sky)"/>
+    <!-- sun -->
+    <circle cx="880" cy="70" r="140" fill="url(#sun)"/>
+    <circle cx="880" cy="70" r="26" fill="#FFFDF2"/>
+    <!-- heat shimmer band -->
+    <rect x="0" y="236" width="1200" height="16" fill="#FFF0C4" opacity=".55" class="heat"/>
+
+    <!-- the distant wall -->
+    <g opacity=".62">
+      <rect x="0" y="206" width="1200" height="36" fill="#9A8460"/>
+      <g fill="#8A7355">
+        <rect x="60" y="192" width="54" height="16"/><rect x="300" y="190" width="54" height="18"/>
+        <rect x="560" y="193" width="54" height="15"/><rect x="820" y="190" width="54" height="18"/>
+        <rect x="1070" y="192" width="54" height="16"/>
+      </g>
+      <g stroke="#7A6648" stroke-width="1" opacity=".7">
+        <path d="M0 220 H1200"/><path d="M0 232 H1200"/>
+      </g>
+      <text x="600" y="186" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#6E5A3C" letter-spacing="1.4">THE WALL · NEVER REACHED</text>
+    </g>
+
+    <!-- dunes -->
+    <path d="M0 242 Q210 214 400 250 Q620 290 840 252 Q1030 220 1200 246 L1200 520 L0 520 Z" fill="url(#dune)"/>
+    <path d="M0 322 Q260 288 520 332 Q800 380 1060 330 Q1140 316 1200 324 L1200 520 L0 520 Z" fill="url(#dune2)" opacity=".85"/>
+    <!-- ripples -->
+    <g stroke="#8A6324" stroke-width="1" opacity=".3" fill="none">
+      <path d="M40 400 Q200 386 360 402"/><path d="M300 440 Q500 424 700 442"/>
+      <path d="M660 408 Q840 394 1020 410"/><path d="M80 478 Q320 460 560 480"/><path d="M700 486 Q940 468 1180 488"/>
+    </g>
+
+    <!-- palms: trunks with inscriptions -->
+    <g>
+      <!-- palm 1 -->
+      <g transform="translate(168,330)">
+        <path d="M-7 0 Q-12 -90 -2 -176 L10 -176 Q16 -90 9 0 Z" fill="url(#trunk)"/>
+        <g stroke="#2A1C0A" stroke-width="1" opacity=".55">
+          <path d="M-8 -22 H9"/><path d="M-9 -48 H10"/><path d="M-10 -74 H11"/><path d="M-10 -100 H12"/><path d="M-11 -126 H12"/>
+        </g>
+        <!-- inscriptions -->
+        <g fill="#241703" opacity=".9">
+          <circle cx="0" cy="-36" r="3.4"/><path d="M-4 -62 h9 v2 h-9 z"/><path d="M-4 -88 l9 6 l-9 6 z"/>
+          <path d="M-4 -118 h9 M0.5 -122 v9" stroke="#241703" stroke-width="2"/>
+        </g>
+        <!-- fronds -->
+        <g stroke="#4E6B3A" stroke-width="3" fill="none" stroke-linecap="round">
+          <path d="M4 -176 Q-44 -200 -78 -182"/><path d="M4 -176 Q-30 -216 -56 -230"/>
+          <path d="M4 -176 Q4 -224 -8 -248"/><path d="M4 -176 Q38 -218 62 -230"/>
+          <path d="M4 -176 Q50 -200 84 -184"/><path d="M4 -176 Q40 -174 70 -160"/>
+          <path d="M4 -176 Q-34 -172 -64 -158"/>
+        </g>
+        <ellipse cx="0" cy="4" rx="40" ry="8" fill="#A8752E" opacity=".45"/>
+      </g>
+
+      <!-- palm 2 (bigger, foreground, the teaching tree) -->
+      <g transform="translate(430,392)">
+        <path d="M-10 0 Q-17 -112 -4 -222 L12 -222 Q22 -112 13 0 Z" fill="url(#trunk)"/>
+        <g stroke="#2A1C0A" stroke-width="1.2" opacity=".6">
+          <path d="M-11 -26 H12"/><path d="M-12 -58 H13"/><path d="M-13 -90 H15"/>
+          <path d="M-14 -122 H16"/><path d="M-15 -154 H17"/><path d="M-15 -186 H18"/>
+        </g>
+        <g fill="#241703">
+          <circle cx="0" cy="-42" r="4.4"/>
+          <path d="M-6 -74 h12 v3 h-12 z"/>
+          <path d="M-6 -106 l12 7 l-12 7 z"/>
+          <g stroke="#241703" stroke-width="2.4" fill="none"><path d="M-6 -140 h13"/><path d="M0.5 -146 v13"/></g>
+          <path d="M-6 -176 q6 -9 12 0 q-6 9 -12 0 z"/>
+        </g>
+        <g stroke="#52713C" stroke-width="4" fill="none" stroke-linecap="round">
+          <path d="M4 -222 Q-56 -252 -98 -230"/><path d="M4 -222 Q-38 -272 -70 -290"/>
+          <path d="M4 -222 Q4 -282 -10 -312"/><path d="M4 -222 Q46 -274 76 -290"/>
+          <path d="M4 -222 Q62 -252 104 -232"/><path d="M4 -222 Q50 -218 88 -200"/>
+          <path d="M4 -222 Q-42 -216 -80 -198"/>
+        </g>
+        <ellipse cx="0" cy="5" rx="52" ry="10" fill="#A8752E" opacity=".45"/>
+        <text x="0" y="40" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#6E5A3C" letter-spacing="1.4">INSCRIBED TRUNK · 5 GLYPHS</text>
+      </g>
+
+      <!-- palm 3 -->
+      <g transform="translate(1004,356)">
+        <path d="M-8 0 Q-14 -96 -3 -190 L11 -190 Q18 -96 10 0 Z" fill="url(#trunk)"/>
+        <g stroke="#2A1C0A" stroke-width="1" opacity=".55">
+          <path d="M-9 -24 H10"/><path d="M-10 -52 H11"/><path d="M-11 -80 H12"/><path d="M-12 -108 H13"/><path d="M-12 -136 H14"/>
+        </g>
+        <g fill="#241703" opacity=".9">
+          <path d="M-5 -40 q5 -8 10 0 q-5 8 -10 0 z"/><circle cx="0" cy="-70" r="3.4"/>
+          <path d="M-5 -100 l10 6 l-10 6 z"/>
+        </g>
+        <g stroke="#48633A" stroke-width="3" fill="none" stroke-linecap="round">
+          <path d="M4 -190 Q-48 -214 -84 -196"/><path d="M4 -190 Q-32 -232 -60 -248"/>
+          <path d="M4 -190 Q4 -240 -8 -266"/><path d="M4 -190 Q42 -234 68 -248"/>
+          <path d="M4 -190 Q56 -214 92 -198"/><path d="M4 -190 Q44 -188 76 -172"/>
+        </g>
+        <ellipse cx="0" cy="4" rx="44" ry="9" fill="#A8752E" opacity=".45"/>
+      </g>
+    </g>
+
+    <!-- veils strung between trunks -->
+    <g>
+      <path d="M176 -0 Z"/>
+      <path d="M174 158 Q300 196 424 170" stroke="#5A3A1C" stroke-width="1.5" fill="none"/>
+      <g fill="url(#veil)">
+        <path d="M214 174 Q226 176 238 172 L244 262 Q226 272 208 260 Z"/>
+        <path d="M278 186 Q290 189 302 184 L308 280 Q290 290 272 278 Z"/>
+        <path d="M342 184 Q354 187 366 182 L372 272 Q354 282 336 270 Z"/>
+      </g>
+      <path d="M440 150 Q720 190 1000 164" stroke="#5A3A1C" stroke-width="1.5" fill="none"/>
+      <g fill="url(#veil)" opacity=".85">
+        <path d="M560 176 Q572 179 584 174 L590 266 Q572 276 554 264 Z"/>
+        <path d="M700 186 Q712 189 724 184 L730 278 Q712 288 694 276 Z"/>
+        <path d="M852 180 Q864 183 876 178 L882 268 Q864 278 846 266 Z"/>
+      </g>
+      <text x="300" y="300" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#7A3A24" letter-spacing="1.4">VEILS · THE DRAPE, MORPHED</text>
+    </g>
+
+    <!-- the low slab (the table) with flask and mat -->
+    <g transform="translate(690,432)">
+      <!-- mat for two -->
+      <g transform="translate(-178,16)">
+        <path d="M-66 0 L66 0 L50 -16 L-50 -16 Z" fill="#B9906A"/>
+        <g stroke="#8A6848" stroke-width="1" opacity=".7">
+          <path d="M-54 -12 L-44 0"/><path d="M-30 -12 L-20 0"/><path d="M-6 -12 L4 0"/>
+          <path d="M18 -12 L28 0"/><path d="M42 -12 L52 0"/>
+        </g>
+        <text x="0" y="22" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#6E5A3C" letter-spacing="1.2">MAT FOR TWO</text>
+      </g>
+      <!-- slab -->
+      <path d="M-104 0 L104 0 L84 -26 L-84 -26 Z" fill="#B5A078"/>
+      <path d="M-84 -26 L84 -26 L84 -34 L-84 -34 Z" fill="#CBB68C"/>
+      <path d="M-104 0 L104 0 L104 10 L-104 10 Z" fill="#8A7355"/>
+      <!-- sand drift over one end -->
+      <path d="M-104 0 Q-70 -14 -40 0 Z" fill="#E8C98A"/>
+      <!-- the flask (the vessel) -->
+      <g transform="translate(30,-34)">
+        <path d="M-9 0 Q-13 -20 -7 -28 L7 -28 Q13 -20 9 0 Z" fill="#6E7E6A"/>
+        <rect x="-5" y="-36" width="10" height="9" fill="#4A3418"/>
+        <ellipse cx="0" cy="-1" rx="9" ry="3" fill="#56624F"/>
+        <circle cx="-3" cy="-16" r="2.4" fill="#A8B59E" opacity=".7"/>
+      </g>
+      <text x="30" y="-52" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#C9A227" letter-spacing="1.2">THE VESSEL · STOPPERED</text>
+      <!-- four notches then one -->
+      <g stroke="#5A4A2C" stroke-width="2">
+        <path d="M-66 -12 v-10"/><path d="M-58 -12 v-10"/><path d="M-50 -12 v-10"/><path d="M-42 -12 v-10"/>
+        <path d="M-28 -12 v-10" stroke="#8A2A1C"/>
+      </g>
+      <text x="-50" y="26" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#6E5A3C" letter-spacing="1.2">TALLY · 4 + 1</text>
+    </g>
+
+    <!-- veiled figure (the watcher), in palm shade -->
+    <g transform="translate(466,418)">
+      <ellipse cx="0" cy="8" rx="34" ry="8" fill="#8A6324" opacity=".4"/>
+      <path d="M-20 4 Q-24 -58 0 -92 Q24 -58 20 4 Z" fill="#7A5E3E"/>
+      <path d="M-13 -78 Q0 -98 13 -78 Q13 -58 0 -54 Q-13 -58 -13 -78 Z" fill="#9A7C56"/>
+      <rect x="-11" y="-78" width="22" height="7" fill="#241703" opacity=".85"/>
+      <path d="M-20 4 Q0 -8 20 4 L20 10 L-20 10 Z" fill="#5A4428"/>
+      <text x="0" y="34" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#6E5A3C" letter-spacing="1.2">COVERED FACE</text>
+    </g>
+
+    <!-- blown sand at the very front -->
+    <g opacity=".3">
+      <path d="M0 500 Q300 484 600 502 Q900 520 1200 498 L1200 520 L0 520 Z" fill="#F2DDAE"/>
+    </g>
+  </svg>
+  <div class="scap">
+    <span><b>palette</b> #EFE0BE · #E8C98A · #A8752E · #B9452F · #241703</span>
+    <span><b>light</b> one hard directional, no fill, shadows near-black; bounce faked with a sand-coloured hemisphere</span>
+    <span><b>post</b> blown highlights, heat shimmer in the horizon band, dust motes, chromatic fringe at frame edges</span>
+  </div>
+  </div>
+
+  <div class="tscroll"><table class="ledger">
+    <thead><tr><th>Object</th><th>Build</th><th>State</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>Inscribed palms</td><td>Three trunks, glyphs as deep-cut geometry so the hard sun carves them, not decals</td>
+        <td><span class="tag t-exam">examine</span> <span class="tag t-lang">language</span></td>
+        <td>The teaching half of the language puzzle. Five glyphs, each cut above a small carved scene that shows its meaning. This is the room's whole reason to exist.</td></tr>
+      <tr><td>The distant wall</td><td>Low-poly silhouette on a locked parallax plane; walk toward it and it does not grow</td>
+        <td><span class="tag t-dress">dressing</span></td>
+        <td>The edge of what this narrator knows. Players will walk at it for five minutes. Let them; the failure teaches the rule.</td></tr>
+      <tr><td>Strung veils</td><td>Cloth sim baked, double-sided, backlit so the sun comes through red</td>
+        <td><span class="tag t-exam">examine</span></td>
+        <td>The drape, morphed. One has a bead cut from its edge — the counterpart to the chandelier's missing drop.</td></tr>
+      <tr><td>Water flask</td><td>Lathe, glazed ceramic, stopper as a separate mesh, full and sealed</td>
+        <td><span class="tag t-exam">examine</span> <span class="tag t-clue">clue</span></td>
+        <td>The vessel. Sealed and full, where the soirée's was open and half gone. Same object, opposite state: this narrator is telling you nothing was consumed, nothing shared.</td></tr>
+      <tr><td>Low slab</td><td>Stone, sand drifted over one end via a vertex-painted mask</td>
+        <td><span class="tag t-exam">examine</span></td>
+        <td>The table. The drift covers exactly the end where the second cup would be.</td></tr>
+      <tr><td>Water notches</td><td>Cut into the slab edge, four then a gap then one in a different hand</td>
+        <td><span class="tag t-exam">examine</span> <span class="tag t-clue">clue</span></td>
+        <td>The tally, unchanged in meaning. The calibration object.</td></tr>
+      <tr><td>Veiled figure</td><td>Robe over the standard body, face wrap, eyes in shadow — no facial rig needed</td>
+        <td><span class="tag t-exam">examine</span></td>
+        <td>The watcher. Present, silent, unidentifiable. Examining it gives you height and gait, nothing else, and gait is enough to rule out exactly one suspect.</td></tr>
+      <tr><td>Missing: the key light</td><td>—</td><td><span class="tag t-clue">absence</span></td>
+        <td>There is no lamp in this room, because the sun is the only light and it is not hers to place. The one room where the narrator controls nothing about what is seen.</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="shead" style="margin-top:.6rem">
+    <span class="eyebrow">Room 02 · the taught glyphs</span>
+    <h3 style="font-size:1.25rem">Five glyphs, cut into bark</h3>
+    <p class="lede">Each glyph appears on a trunk above a carved scene that shows what it means. These five are
+    the entire vocabulary the player needs to read the corridor in room 03. Nothing more is taught and nothing
+    more is required, which is what keeps the language puzzle to a week of work instead of a year.</p>
+  </div>
+  <div class="glyphs">
+    <div class="gl"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="9" fill="none" stroke="#E8C98A" stroke-width="3"/></svg><b>the one above</b><span>glyph 01</span></div>
+    <div class="gl"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="12" y="22" width="24" height="5" fill="#E8C98A"/></svg><b>to carry</b><span>glyph 02</span></div>
+    <div class="gl"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 13 L34 24 L14 35 Z" fill="#E8C98A"/></svg><b>to enter</b><span>glyph 03</span></div>
+    <div class="gl"><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#E8C98A" stroke-width="4" stroke-linecap="round"><path d="M13 24 H35"/><path d="M24 13 V35"/></g></svg><b>to join, to seal</b><span>glyph 04</span></div>
+    <div class="gl"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11 24 Q24 9 37 24 Q24 39 11 24 Z" fill="none" stroke="#E8C98A" stroke-width="3"/></svg><b>to see, to be seen</b><span>glyph 05</span></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="shead">
+    <span class="eyebrow">Room 03 · flat, Chants of Sennaar</span>
+    <h2>The Corridor of What She Saw</h2>
+    <p class="lede">No perspective, no shading, no depth of field. A flat corridor you walk sideways while a
+    painted frieze runs along the wall at eye height, panel after panel, telling how the stranger arrived and
+    was taken for a priest. The figures have no faces and no gendered dress — you cannot tell who is a man or
+    a woman, only who is standing where. The frieze is the maid's record, in the only script she has.</p>
+  </div>
+
+  <div class="scene">
+  <svg viewBox="0 0 1200 460" role="img" aria-label="Flat corridor elevation: five painted mural panels in sequence showing a figure arriving, being robed as a priest, a sealing, a watching, and a gap where a panel is missing.">
+    <defs>
+      <linearGradient id="cwall" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#E8DCC4"/><stop offset="1" stop-color="#D6C7A8"/>
+      </linearGradient>
+    </defs>
+    <rect width="1200" height="460" fill="#E4D8C3"/>
+    <!-- no gradient on the ground: flat fill, deliberately -->
+    <rect x="0" y="0" width="1200" height="40" fill="#CBBA9A"/>
+    <rect x="0" y="40" width="1200" height="300" fill="url(#cwall)"/>
+    <rect x="0" y="340" width="1200" height="120" fill="#BFA982"/>
+    <!-- the single ground line -->
+    <rect x="0" y="338" width="1200" height="4" fill="#2A2622"/>
+
+    <!-- the painted sun disc: the key light, morphed -->
+    <circle cx="86" cy="86" r="22" fill="#D9A531"/>
+    <text x="86" y="128" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#6E6557" letter-spacing="1.2">THE KEY LIGHT</text>
+
+    <!-- the painted red band: the drape, morphed -->
+    <rect x="0" y="54" width="1200" height="10" fill="#C94F3D"/>
+
+    <g font-family="IBM Plex Mono,monospace" font-size="9" fill="#6E6557" letter-spacing="1.2">
+      <!-- PANEL 1 : arrival -->
+      <g transform="translate(176,210)">
+        <rect x="-74" y="-82" width="148" height="164" fill="#EFE6D2" stroke="#2A2622" stroke-width="3"/>
+        <!-- glyph 03 to enter -->
+        <path d="M-56 -62 L-38 -52 L-56 -42 Z" fill="#2A2622"/>
+        <!-- figure arriving, no face -->
+        <g fill="#2A2622">
+          <circle cx="-10" cy="-18" r="10"/>
+          <path d="M-20 -6 h20 l4 48 h-28 z"/>
+          <path d="M-20 -2 l-16 22 l5 4 l15 -18 z"/>
+          <path d="M0 -2 l16 22 l-5 4 l-15 -18 z"/>
+          <path d="M-16 42 l-3 24 h8 l3 -24 z"/><path d="M-4 42 l3 24 h-8 l-3 -24 z"/>
+        </g>
+        <!-- doorway -->
+        <rect x="36" y="-40" width="28" height="104" fill="#3E6B8A"/>
+        <text x="0" y="104" text-anchor="middle">01 · ONE ENTERS</text>
+      </g>
+
+      <!-- PANEL 2 : the robing -->
+      <g transform="translate(400,210)">
+        <rect x="-74" y="-82" width="148" height="164" fill="#EFE6D2" stroke="#2A2622" stroke-width="3"/>
+        <circle cx="-44" cy="-62" r="7" fill="none" stroke="#2A2622" stroke-width="3"/>
+        <g fill="#2A2622">
+          <circle cx="0" cy="-20" r="10"/>
+          <path d="M-16 -8 h32 l8 54 h-48 z" fill="#D9A531"/>
+          <path d="M-16 -8 h32 l8 54 h-48 z" fill="none" stroke="#2A2622" stroke-width="2.5"/>
+          <path d="M0 -8 v54" stroke="#2A2622" stroke-width="2"/>
+          <path d="M-10 46 l-3 20 h8 l3 -20 z"/><path d="M4 46 l3 20 h-8 l-3 -20 z"/>
+        </g>
+        <!-- two attendants, flanking, smaller -->
+        <g fill="#2A2622" opacity=".85">
+          <g transform="translate(-50,8) scale(.72)"><circle cx="0" cy="-14" r="8"/><path d="M-12 -4 h24 l4 44 h-32 z"/></g>
+          <g transform="translate(50,8) scale(.72)"><circle cx="0" cy="-14" r="8"/><path d="M-12 -4 h24 l4 44 h-32 z"/></g>
+        </g>
+        <text x="0" y="104" text-anchor="middle">02 · ROBED AS A PRIEST</text>
+      </g>
+
+      <!-- PANEL 3 : the sealing -->
+      <g transform="translate(624,210)">
+        <rect x="-74" y="-82" width="148" height="164" fill="#EFE6D2" stroke="#2A2622" stroke-width="3"/>
+        <g stroke="#2A2622" stroke-width="4" stroke-linecap="round">
+          <path d="M-56 -62 H-34"/><path d="M-45 -73 V-51"/>
+        </g>
+        <!-- two figures, hands joined over a cup -->
+        <g fill="#2A2622">
+          <g transform="translate(-26,0)"><circle cx="0" cy="-20" r="9"/><path d="M-14 -9 h28 l4 50 h-36 z"/></g>
+          <g transform="translate(26,0)"><circle cx="0" cy="-20" r="9"/><path d="M-14 -9 h28 l4 50 h-36 z"/></g>
+          <path d="M-14 -4 L14 -4 L14 1 L-14 1 Z"/>
+        </g>
+        <!-- the cup glyph, twice -->
+        <g fill="#C94F3D">
+          <path d="M-10 18 h20 l-4 16 h-12 z"/><path d="M-10 46 h20 l-4 14 h-12 z"/>
+        </g>
+        <text x="0" y="104" text-anchor="middle">03 · SEALED, TWICE</text>
+      </g>
+
+      <!-- PANEL 4 : the gap -->
+      <g transform="translate(848,210)">
+        <rect x="-74" y="-82" width="148" height="164" fill="#D9CBB0" stroke="#2A2622" stroke-width="3" stroke-dasharray="9 7"/>
+        <g stroke="#A89470" stroke-width="3">
+          <path d="M-40 -40 L40 40"/><path d="M40 -40 L-40 40"/>
+        </g>
+        <text x="0" y="104" text-anchor="middle" fill="#8C1C2B">04 · PANEL MISSING</text>
+      </g>
+
+      <!-- PANEL 5 : the watching -->
+      <g transform="translate(1072,210)">
+        <rect x="-74" y="-82" width="148" height="164" fill="#EFE6D2" stroke="#2A2622" stroke-width="3"/>
+        <path d="M-58 -62 Q-45 -73 -32 -62 Q-45 -51 -58 -62 Z" fill="none" stroke="#2A2622" stroke-width="3"/>
+        <!-- a figure lying, a figure standing side-on, a watcher at the edge -->
+        <g fill="#2A2622">
+          <path d="M-52 54 h64 v9 h-64 z"/><circle cx="-58" cy="58" r="8"/>
+          <g transform="translate(26,-2)"><circle cx="0" cy="-20" r="9"/><path d="M-12 -9 h24 l4 50 h-32 z"/></g>
+        </g>
+        <!-- the watcher: side-on, at the frame edge, half out -->
+        <g fill="#3E6B8A">
+          <circle cx="60" cy="-22" r="8"/><path d="M50 -11 h20 l3 46 h-26 z"/>
+        </g>
+        <text x="0" y="104" text-anchor="middle">05 · ONE SEES</text>
+      </g>
+    </g>
+
+    <!-- four strokes then one: the tally, painted on the dado -->
+    <g transform="translate(176,382)">
+      <g stroke="#2A2622" stroke-width="4">
+        <path d="M0 0 v24"/><path d="M12 0 v24"/><path d="M24 0 v24"/><path d="M36 0 v24"/>
+        <path d="M56 0 v24" stroke="#C94F3D"/>
+      </g>
+      <text x="28" y="44" font-family="IBM Plex Mono,monospace" font-size="9" fill="#6E6557" letter-spacing="1.2">TALLY · 4 + 1</text>
+    </g>
+
+    <!-- the player's glyph, walking the corridor -->
+    <g transform="translate(980,392)">
+      <g fill="#8C1C2B">
+        <circle cx="0" cy="-34" r="9"/><path d="M-13 -22 h26 l4 36 h-34 z"/>
+      </g>
+      <text x="0" y="34" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#8C1C2B" letter-spacing="1.2">YOU, AS A GLYPH</text>
+    </g>
+  </svg>
+  <div class="scap">
+    <span><b>palette</b> #E4D8C3 · #EFE6D2 · #2A2622 · #C94F3D · #3E6B8A · #D9A531</span>
+    <span><b>light</b> none — unlit materials throughout, no shadow casters, no ambient occlusion</span>
+    <span><b>post</b> nothing at all except a paper-grain overlay; orthographic camera locked to one axis</span>
+  </div>
+  </div>
+
+  <div class="cards">
+    <div class="card"><span class="k">Why it is cheap</span><h4>The flat room is the least work in the game</h4>
+      <p>Orthographic camera, unlit materials, no shadows, no post, no normal maps, figures that are solid
+      shapes without faces. It is the one room a single person can finish in a fortnight, which is why it
+      should be the first one built — the mystery's logic can be proven here before a single shader is written.</p></div>
+    <div class="card"><span class="k">The missing panel</span><h4>Panel 04 is the murder</h4>
+      <p>Four panels either side and a dashed outline in the middle. She saw it and did not record it, or
+      recorded it and the record was taken. Which of those it is becomes the room's standing question, and the
+      answer is in the interrogation room.</p></div>
+    <div class="card"><span class="k">No gender</span><h4>What androgyny actually earns</h4>
+      <p>Faceless identical figures mean the player must identify people by position, height and what they
+      hold — the same evidence the rest of the game runs on. It removes the free answer that a dress or a
+      moustache would hand over, and it saves every character asset in the room.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="shead">
+    <span class="eyebrow">Room 04 · interrogation</span>
+    <h2>The Bulb</h2>
+    <p class="lede">One wide table, one chair on each side, one bulb on a flex. Nothing else is lit. The walls
+    exist but you never see enough of them to know how big the room is, and the ceiling is pure black. This is
+    the only room where the player is not a visitor — the morph puts you in the chair.</p>
+  </div>
+
+  <div class="scene">
+  <svg viewBox="0 0 1200 480" role="img" aria-label="Elevation of the interrogation room: a single bulb on a flex over a wide steel table, a chair each side, a whisky tumbler, an ashtray and a typed confession, everything outside the cone of light in darkness.">
+    <defs>
+      <radialGradient id="cone" cx=".5" cy=".06" r=".78">
+        <stop offset="0" stop-color="#FFD88A" stop-opacity=".8"/>
+        <stop offset=".34" stop-color="#E8A94A" stop-opacity=".3"/>
+        <stop offset="1" stop-color="#E8A94A" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="pool2" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#6B5A3C" stop-opacity=".55"/><stop offset="1" stop-color="#6B5A3C" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#6E6552"/><stop offset=".5" stop-color="#4A4438"/><stop offset="1" stop-color="#2A2620"/>
+      </linearGradient>
+    </defs>
+    <rect width="1200" height="480" fill="#070605"/>
+    <!-- faint nicotine wall, barely there -->
+    <rect x="0" y="0" width="1200" height="340" fill="#161210" opacity=".9"/>
+    <rect x="0" y="340" width="1200" height="140" fill="#0E0C0A"/>
+
+    <!-- light cone -->
+    <path d="M600 72 L350 480 L850 480 Z" fill="url(#cone)"/>
+    <ellipse cx="600" cy="120" rx="250" ry="130" fill="url(#cone)" opacity=".5"/>
+    <!-- smoke haze bands -->
+    <g opacity=".1" fill="#FFD88A">
+      <ellipse cx="600" cy="150" rx="300" ry="20"/><ellipse cx="560" cy="200" rx="260" ry="16"/>
+    </g>
+
+    <!-- flex and bulb -->
+    <g>
+      <path d="M600 0 V62" stroke="#3A332A" stroke-width="3"/>
+      <rect x="592" y="58" width="16" height="12" fill="#2A251F"/>
+      <g class="flicker">
+        <ellipse cx="600" cy="82" rx="12" ry="15" fill="#FFF2C4"/>
+        <ellipse cx="600" cy="82" rx="5" ry="7" fill="#FFFDF2"/>
+        <path d="M597 76 q3 8 6 0" stroke="#E8A94A" stroke-width="1.5" fill="none"/>
+      </g>
+      <text x="600" y="48" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#8A7558" letter-spacing="1.4">THE KEY LIGHT · ONE BULB</text>
+    </g>
+
+    <!-- pool on the floor -->
+    <ellipse cx="600" cy="430" rx="230" ry="46" fill="url(#pool2)"/>
+
+    <!-- the wide table -->
+    <g transform="translate(600,330)">
+      <!-- top -->
+      <path d="M-230 0 L230 0 L172 -30 L-172 -30 Z" fill="url(#steel)"/>
+      <path d="M-172 -30 L172 -30 L172 -38 L-172 -38 Z" fill="#7A7060"/>
+      <path d="M-230 0 L230 0 L230 12 L-230 12 Z" fill="#231F1A"/>
+      <!-- highlight where the bulb lands -->
+      <ellipse cx="0" cy="-16" rx="110" ry="15" fill="#FFE2A8" opacity=".22"/>
+      <!-- legs -->
+      <rect x="-198" y="12" width="12" height="84" fill="#1C1915"/>
+      <rect x="186" y="12" width="12" height="84" fill="#1C1915"/>
+      <!-- bolts -->
+      <g fill="#3A332A"><circle cx="-192" cy="94" r="7"/><circle cx="192" cy="94" r="7"/></g>
+
+      <!-- the tumbler (vessel) -->
+      <g transform="translate(-96,-38)">
+        <path d="M-13 0 L13 0 L11 -26 L-11 -26 Z" fill="#CFD6D4" opacity=".4"/>
+        <path d="M-12 0 L12 0 L11 -11 L-11 -11 Z" fill="#B5751E" opacity=".8"/>
+        <ellipse cx="0" cy="-26" rx="11" ry="3" fill="#E8EEEC" opacity=".4"/>
+        <ellipse cx="0" cy="1" rx="15" ry="4" fill="#8A7558" opacity=".5"/>
+      </g>
+      <text x="-96" y="-54" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#C9A227" letter-spacing="1.2">THE VESSEL · AND ITS RING</text>
+
+      <!-- ashtray, 4 + 1 -->
+      <g transform="translate(96,-34)">
+        <ellipse cx="0" cy="0" rx="26" ry="9" fill="#2A2620"/>
+        <ellipse cx="0" cy="-2" rx="20" ry="6" fill="#100D0B"/>
+        <g fill="#D8CDB4">
+          <rect x="-14" y="-5" width="10" height="3" rx="1.5"/><rect x="-5" y="-7" width="10" height="3" rx="1.5"/>
+          <rect x="3" y="-4" width="10" height="3" rx="1.5"/><rect x="-10" y="-1" width="10" height="3" rx="1.5"/>
+        </g>
+        <rect x="2" y="1" width="10" height="3" rx="1.5" fill="#9A4A3A"/>
+      </g>
+      <text x="96" y="-50" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#8A7558" letter-spacing="1.2">TALLY · 4 + 1</text>
+
+      <!-- typed confession -->
+      <g transform="translate(0,-26)">
+        <path d="M-40 0 L40 0 L34 -22 L-34 -22 Z" fill="#E4DCC4"/>
+        <g stroke="#6E6557" stroke-width="1.2">
+          <path d="M-28 -17 H26"/><path d="M-29 -13 H24"/><path d="M-30 -9 H28"/><path d="M-31 -5 H12"/>
+        </g>
+        <path d="M6 -4 H28" stroke="#8C1C2B" stroke-width="1.5"/>
+      </g>
+      <text x="0" y="-50" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#8C1C2B" letter-spacing="1.2">THE RECORD · UNSIGNED</text>
+    </g>
+
+    <!-- your chair, near side, you are in it -->
+    <g transform="translate(600,452)">
+      <rect x="-44" y="-22" width="88" height="9" fill="#2A251F"/>
+      <rect x="-40" y="-13" width="7" height="24" fill="#1C1915"/>
+      <rect x="33" y="-13" width="7" height="24" fill="#1C1915"/>
+      <text x="0" y="24" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#8A7558" letter-spacing="1.2">YOUR CHAIR</text>
+    </g>
+
+    <!-- far chair, in the dark, empty -->
+    <g transform="translate(600,276)" opacity=".55">
+      <rect x="-34" y="-4" width="68" height="7" fill="#231F1A"/>
+      <rect x="-30" y="-46" width="60" height="42" rx="3" fill="#1C1915"/>
+      <rect x="-28" y="3" width="6" height="22" fill="#171410"/>
+      <rect x="22" y="3" width="6" height="22" fill="#171410"/>
+      <text x="0" y="-56" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#6E6557" letter-spacing="1.2">THE FAR CHAIR · EMPTY</text>
+    </g>
+
+    <!-- boarded window, barely visible at the edge -->
+    <g opacity=".3">
+      <rect x="100" y="120" width="104" height="132" fill="#0C0A08" stroke="#2A251F" stroke-width="3"/>
+      <g fill="#3A332A"><rect x="94" y="150" width="116" height="11" transform="rotate(-6 152 155)"/>
+        <rect x="94" y="196" width="116" height="11" transform="rotate(5 152 201)"/></g>
+      <text x="152" y="272" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#5A5245" letter-spacing="1.2">BOARDED</text>
+    </g>
+    <!-- plastic sheet over doorway, other edge -->
+    <g opacity=".34">
+      <rect x="1000" y="112" width="112" height="222" fill="#8A8A82" opacity=".3"/>
+      <g stroke="#A8A89E" stroke-width="1" opacity=".5">
+        <path d="M1016 112 V334"/><path d="M1044 112 V334"/><path d="M1072 112 V334"/><path d="M1098 112 V334"/>
+      </g>
+      <text x="1056" y="354" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#5A5245" letter-spacing="1.2">SHEET PLASTIC</text>
+    </g>
+    <!-- drain -->
+    <g transform="translate(830,440)" opacity=".5">
+      <circle cx="0" cy="0" r="14" fill="#141210"/>
+      <g stroke="#2A251F" stroke-width="2"><path d="M-10 -4 H10"/><path d="M-10 2 H10"/><path d="M-10 8 H10"/></g>
+    </g>
+  </svg>
+  <div class="scap">
+    <span><b>palette</b> #070605 · #2A2620 · #4A4438 · #B5751E · #FFD88A</span>
+    <span><b>light</b> one point light, 0.9m above the table, no ambient, no bounce — ceiling and walls stay black</span>
+    <span><b>post</b> heavy 16mm grain, gate weave, halation around the bulb, crushed blacks, slight telecine warp</span>
+  </div>
+  </div>
+
+  <div class="tscroll"><table class="ledger">
+    <thead><tr><th>Object</th><th>Build</th><th>State</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>The bulb</td><td>One point light on a swinging flex; the swing is player-nudgeable and the room's shadows move with it</td>
+        <td><span class="tag t-exam">examine</span></td>
+        <td>The key light, morphed. Nudge it and objects at the table's edge come briefly into view — the only way to see three of the props in this room.</td></tr>
+      <tr><td>The wide table</td><td>Steel over a painted frame, bolted down; the top takes a specular highlight exactly where the bulb hangs</td>
+        <td><span class="tag t-exam">examine</span></td>
+        <td>The table, morphed. Its width is the point: whoever sits opposite is out of reach.</td></tr>
+      <tr><td>The far chair</td><td>Same chair asset, rotated, placed in darkness</td><td><span class="tag t-dress">dressing</span></td>
+        <td>Empty for the whole room, every visit. The question of who is supposed to be in it is the room's unspoken content.</td></tr>
+      <tr><td>Whisky tumbler</td><td>Cut-glass lathe, amber liquid mesh, a wet ring left on the steel</td>
+        <td><span class="tag t-exam">examine</span> <span class="tag t-clue">clue</span></td>
+        <td>The vessel. The ring on the table is a second ring beside it, dried. Two glasses stood here; one was removed.</td></tr>
+      <tr><td>Typed confession</td><td>Paper plane with a text atlas, one line in a different ribbon colour</td>
+        <td><span class="tag t-exam">examine</span> <span class="tag t-clue">clue</span></td>
+        <td>The record, morphed, and the forged-letter anchor. Unsigned, and one line was typed on a different machine.</td></tr>
+      <tr><td>Ashtray</td><td>Identical asset to the soirée's, lit differently</td>
+        <td><span class="tag t-exam">examine</span></td>
+        <td>The tally. Literally the same object in both rooms — the clearest proof the player gets that these are two accounts of one evening.</td></tr>
+      <tr><td>Boarded window</td><td>Planks over the aperture, a 4mm gap letting in one cold line</td><td><span class="tag t-exam">examine</span></td>
+        <td>The aperture, morphed. Through the gap, at the right angle, you can see the terrace. Which is a problem for somebody's alibi.</td></tr>
+      <tr><td>Sheet plastic</td><td>Translucent plane, slow idle sway, a hand-shaped smear at chest height</td><td><span class="tag t-exam">examine</span></td>
+        <td>The drape, morphed. The smear is at the height of somebody specific.</td></tr>
+      <tr><td>Missing: the seat for two</td><td>—</td><td><span class="tag t-clue">absence</span></td>
+        <td>There is nowhere in this room for two people to sit together. In the account this room represents, nobody was ever on anyone's side.</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="shead">
+    <span class="eyebrow">The player</span>
+    <h2>Five costumes, one body</h2>
+    <p class="lede">The suspects never change clothes — their silhouette is their name, and the mystery needs
+    Rauch to be instantly Rauch in every room. The player is the only figure a room is allowed to dress, and
+    the reason is diegetic: a testimony can costume the listener but not the people in it. Read left to right
+    and the player goes from guest to suspect.</p>
+  </div>
+  <div class="costumes">
+    <div class="cos">
+      <div class="fig"><svg viewBox="0 0 120 190" aria-hidden="true">
+        <rect width="120" height="190" fill="#150E0B"/>
+        <g><ellipse cx="60" cy="40" rx="15" ry="18" fill="#D8BC9A"/>
+          <path d="M45 32 Q60 18 75 32 Q75 24 60 20 Q45 24 45 32 Z" fill="#2A211A"/>
+          <path d="M44 60 Q60 52 76 60 L80 128 Q60 136 40 128 Z" fill="#14100E"/>
+          <path d="M53 58 L60 86 L67 58 Q60 54 53 58 Z" fill="#E8E2D2"/>
+          <path d="M57 60 L60 74 L63 60 Z" fill="#1C1511"/>
+          <path d="M44 62 L32 112 L38 114 L50 70 Z" fill="#14100E"/>
+          <path d="M76 62 L88 112 L82 114 L70 70 Z" fill="#14100E"/>
+          <path d="M46 130 L44 176 L54 176 L56 132 Z" fill="#100C0A"/>
+          <path d="M64 132 L66 176 L76 176 L74 130 Z" fill="#100C0A"/>
+        </g></svg></div>
+      <div class="body"><span class="r">Room 05 · soirée</span><h4>The Guest</h4>
+        <p>Dinner jacket, black tie, polished shoes. Face fully visible. You are here by invitation and you
+        have nothing to hide yet.</p></div>
+    </div>
+    <div class="cos">
+      <div class="fig"><svg viewBox="0 0 120 190" aria-hidden="true">
+        <rect width="120" height="190" fill="#0B0C09"/>
+        <g><ellipse cx="60" cy="42" rx="14" ry="17" fill="#C9B195"/>
+          <path d="M40 58 Q60 44 80 58 L86 136 Q60 148 34 136 Z" fill="#2A2E26"/>
+          <path d="M40 58 Q60 44 80 58 L78 70 Q60 60 42 70 Z" fill="#7A1824"/>
+          <path d="M34 136 L30 174 L48 176 L50 140 Z" fill="#232720"/>
+          <path d="M70 140 L72 176 L90 174 L86 136 Z" fill="#232720"/>
+          <ellipse cx="60" cy="100" rx="8" ry="8" fill="#C9A227" opacity=".7"/>
+          <path d="M50 160 h20 v6 h-20 z" fill="#8E8A7A"/>
+        </g></svg></div>
+      <div class="body"><span class="r">Room 01 · hall</span><h4>The Mourner</h4>
+        <p>Dark cloak over the same body, red collar lining, sandals, ash on the hands. A gold token at the
+        chest — the fare. You have been admitted, not invited.</p></div>
+    </div>
+    <div class="cos">
+      <div class="fig"><svg viewBox="0 0 120 190" aria-hidden="true">
+        <rect width="120" height="190" fill="#C9933F"/>
+        <g><path d="M36 62 Q60 44 84 62 L92 170 Q60 182 28 170 Z" fill="#B59A72"/>
+          <path d="M44 48 Q60 30 76 48 Q78 68 60 72 Q42 68 44 48 Z" fill="#CBB68C"/>
+          <rect x="44" y="50" width="32" height="10" fill="#241703"/>
+          <path d="M46 44 Q60 32 74 44 L80 56 L72 48 Q60 40 48 48 L40 56 Z" fill="#9A7C56"/>
+          <path d="M84 62 Q104 74 98 110 L90 106 Q94 80 80 72 Z" fill="#A8906A"/>
+          <path d="M36 62 Q24 92 34 120 L42 114 Q34 90 42 72 Z" fill="#A8906A"/>
+          <path d="M28 170 Q60 180 92 170 L92 178 Q60 188 28 178 Z" fill="#8A6A48"/>
+        </g></svg></div>
+      <div class="body"><span class="r">Room 02 · desert</span><h4>The Veiled</h4>
+        <p>Full robe, face wrapped, eyes in shadow. The only room where you cannot see your own face in a
+        reflection — and the room's reflective surfaces are placed so you try.</p></div>
+    </div>
+    <div class="cos">
+      <div class="fig"><svg viewBox="0 0 120 190" aria-hidden="true">
+        <rect width="120" height="190" fill="#E4D8C3"/>
+        <g fill="#8C1C2B">
+          <circle cx="60" cy="44" r="17"/>
+          <path d="M38 66 h44 l7 72 h-58 z"/>
+          <path d="M44 138 l-3 36 h14 l3 -36 z"/><path d="M62 138 l3 36 h14 l-3 -36 z"/>
+        </g>
+        <rect x="0" y="174" width="120" height="4" fill="#2A2622"/>
+        </svg></div>
+      <div class="body"><span class="r">Room 03 · corridor</span><h4>The Glyph</h4>
+        <p>No face, no clothes as such — you become a flat painted figure in the frieze's own language, in the
+        one colour the murals reserve for the outsider. You are now part of her record.</p></div>
+    </div>
+    <div class="cos">
+      <div class="fig"><svg viewBox="0 0 120 190" aria-hidden="true">
+        <rect width="120" height="190" fill="#070605"/>
+        <ellipse cx="60" cy="30" rx="48" ry="26" fill="#FFD88A" opacity=".16"/>
+        <g><ellipse cx="60" cy="44" rx="14" ry="17" fill="#C4A382"/>
+          <path d="M42 62 Q60 52 78 62 L82 130 Q60 140 38 130 Z" fill="#D8D2C2"/>
+          <path d="M55 60 L60 80 L65 60 Q60 56 55 60 Z" fill="#6E2A24"/>
+          <path d="M60 74 L62 96 L57 96 Z" fill="#6E2A24"/>
+          <path d="M42 64 L30 104 L36 108 L48 72 Z" fill="#D8D2C2"/>
+          <path d="M78 64 L90 104 L84 108 L72 72 Z" fill="#D8D2C2"/>
+          <path d="M40 132 L38 176 L50 176 L52 134 Z" fill="#2A251F"/>
+          <path d="M68 134 L70 176 L82 176 L80 132 Z" fill="#2A251F"/>
+          <g fill="#A8906A" opacity=".5"><ellipse cx="52" cy="84" rx="6" ry="9"/><ellipse cx="70" cy="92" rx="5" ry="8"/></g>
+        </g></svg></div>
+      <div class="body"><span class="r">Room 04 · interrogation</span><h4>The Questioned</h4>
+        <p>Jacket gone, shirt damp, tie pulled loose, collar open. Same shoes as the soirée. You are on the
+        near side of the table and the chair opposite is empty.</p></div>
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="card"><span class="k">Build</span><h4>One body, five outfit meshes</h4>
+      <p>The player body never changes — same skeleton, same proportions, same procedural motion. Only the
+      clothing meshes swap, parented to the same joints. That is a day of rigging work for all five, because
+      the corridor costume is a flat card and the desert costume is a single robe with no limbs to fit.</p></div>
+    <div class="card"><span class="k">Transition</span><h4>Change on the threshold, in view</h4>
+      <p>Do not hide it behind a loading screen. The costume should resolve over about half a second as the
+      player steps through, cloth dissolving into cloth. Seeing it happen is what teaches that the room is
+      dressing you, and it is the only VFX in the game worth real effort.</p></div>
+    <div class="card"><span class="k">Payoff</span><h4>The sixth costume</h4>
+      <p>Hold one back. If the player accuses correctly and can cite it, the final scene returns them to the
+      soirée in the dinner jacket — with one detail of each of the other four costumes still on them. Cheap to
+      build, since all five meshes already exist, and it is the last image of the game.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="shead">
+    <span class="eyebrow">Consequences</span>
+    <h2>What this changes in the plan</h2>
+  </div>
+  <div class="cards">
+    <div class="card"><span class="k">01</span><h4>Build the corridor first</h4>
+      <p>It is unlit, orthographic, faceless and post-free: the cheapest room by a wide margin, and it can
+      carry the full deduction loop, the diary, the citation rule and the language puzzle. Prove the game
+      there in a fortnight before a single shader is written for the other four.</p></div>
+    <div class="card"><span class="k">02</span><h4>The space room is gone, and that is a saving</h4>
+      <p>Zero-g movement, volumetrics and a starfield were the second most expensive room on the list. Sand,
+      palms and one hard directional light are among the cheapest. The desert is both a better fit for the
+      theme of guarded speech and materially less work.</p></div>
+    <div class="card"><span class="k">03</span><h4>The language puzzle is now affordable</h4>
+      <p>Split across two rooms as teach-then-use, with a vocabulary of exactly five glyphs, it stops being a
+      game of its own. The desert teaches them in carved pairs; the corridor requires them. Five glyphs is
+      enough for a real decipherment moment and small enough to finish.</p></div>
+    <div class="card"><span class="k">04</span><h4>Ten props, not sixty</h4>
+      <p>The morph means every prop is authored once for silhouette, placement and interaction, then dressed
+      five times. Dressing is material work, which is the fastest kind. This is the single biggest cut to the
+      schedule anyone has proposed so far.</p></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <p>Room dressing board II · rooms 02, 03, 04 and the morph system · companion to the reference board, the character turntable, the evidence matrix and the hall-and-soirée board.</p>
+  <p>No generated imagery is used anywhere in this project. Room 01's paintings are named, attributed public-domain works.</p>
+</div></footer>
