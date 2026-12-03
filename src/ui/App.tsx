@@ -86,7 +86,10 @@ export function App() {
         </div>
       </nav>
 
-      <Room room={room as RoomId} />
+      {/* Keyed on the room: the open-object panel is local to Room, and
+          without this, walking from the Long Room to the Hall leaves it
+          showing an object the Hall does not contain. */}
+      <Room key={room} room={room as RoomId} />
 
       {bookOpen ? <Journal onClose={() => setBookOpen(false)} /> : null}
     </div>

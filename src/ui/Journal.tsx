@@ -99,6 +99,8 @@ function People() {
   const [who, setWho] = useState<SuspectId | 'auguste'>('auguste');
   const visited = useGame((s) => s.visited);
   const heard = useGame((s) => s.heard);
+  const held = useGame((s) => s.held);
+  const diary = useGame((s) => s.diary);
   const hear = useGame((s) => s.hear);
   const note = CASE_NOTES[who];
   const isSuspect = who !== 'auguste';
@@ -107,6 +109,14 @@ function People() {
   // renaming a room cannot silently lock a case note shut.
   const theirRoom = ROOMS.find((r) => ROOM_NARRATOR[r] === who);
   const roomSeen = !isSuspect || (theirRoom !== undefined && visited.includes(theirRoom));
+
+  // A note is written once the case has reached it. The dossiers hold the
+  // whole plot, so shown in full they are a solution sheet.
+  const have = new Set<string>([...held, ...provenIds({ diary })]);
+  const known = (needs: readonly string[] | undefined) =>
+    !needs || needs.every((n) => have.has(n));
+  const written = note.notes.filter((line) => known(line.needs));
+  const unwritten = note.notes.length - written.length;
 
   return (
     <div>
@@ -134,16 +144,25 @@ function People() {
         <p className="mt-3 italic opacity-70">{note.first}</p>
 
         <div className="mt-5 space-y-3">
-          {note.notes.map((paragraph, i) => (
+          {written.map((line, i) => (
             <p key={i} className="text-[0.95rem] leading-relaxed opacity-85">
-              {paragraph}
+              {line.text}
             </p>
           ))}
+          {unwritten > 0 ? (
+            <p className="pt-1 text-xs italic opacity-35">
+              {unwritten === 1
+                ? 'One more note on this person, not yet written.'
+                : `${unwritten} more notes on this person, not yet written.`}
+            </p>
+          ) : null}
         </div>
 
         <Panel className="mt-6">
           <SmallCaps className="text-[0.6rem] uppercase opacity-45">Wants</SmallCaps>
-          <p className="mt-2 leading-relaxed">{note.wants}</p>
+          <p className="mt-2 leading-relaxed">
+            {known(note.wantsNeeds) ? note.wants : note.wantsUntil}
+          </p>
           {roomSeen ? (
             <>
               <Rule className="my-4" />
@@ -266,8 +285,11 @@ function Findings() {
                 disabled={isProven}
                 className="flex w-full items-baseline gap-3 py-3 text-left disabled:cursor-default"
               >
+                {/* The statement is the answer. Before it is proven the
+                    journal shows the question, or a list of outstanding work
+                    hands the player the solution to read. */}
                 <span className={isProven ? 'nib-flourish leading-relaxed' : 'leading-relaxed'}>
-                  {finding.text}
+                  {isProven ? finding.text : finding.question}
                 </span>
                 {required && !isProven ? (
                   <span className="ml-auto shrink-0 text-[0.55rem] smallcaps uppercase opacity-35">
@@ -317,7 +339,9 @@ function Findings() {
           <ul className="mt-3 space-y-2 pl-4">
             {diary.map((entry) => (
               <li key={entry.id} className={`nib-${entry.verdict === 'proven' ? 'flourish' : entry.verdict === 'thin' ? 'grey' : 'blot'} text-sm leading-relaxed`}>
-                {FINDINGS.find((f) => f.id === entry.findingId)?.text}
+                {entry.verdict === 'proven'
+                  ? FINDINGS.find((f) => f.id === entry.findingId)?.text
+                  : FINDINGS.find((f) => f.id === entry.findingId)?.question}
                 <span className="ml-2 italic opacity-50">{entry.margin}</span>
               </li>
             ))}
@@ -380,7 +404,7 @@ function TheCase() {
           <ul className="mt-3 space-y-1.5">
             {missing.map((id) => (
               <li key={id} className="text-sm leading-relaxed opacity-70">
-                {FINDINGS.find((f) => f.id === id)?.text}
+                {FINDINGS.find((f) => f.id === id)?.question}
               </li>
             ))}
           </ul>

@@ -16,8 +16,12 @@
  */
 
 export const config = {
-  // Everything except the gate's own endpoint and the favicon.
-  matcher: ['/((?!__invitation|favicon).*)'],
+  // Everything but the favicon. `/__invitation` must NOT be excluded here:
+  // excluding a path stops the middleware running on it at all, so the POST
+  // that carries the word would never reach the code that checks it, and the
+  // cookie would never be set. Calling middleware() directly in a test cannot
+  // catch that, because the matcher is Vercel's, not the function's.
+  matcher: ['/((?!favicon).*)'],
 };
 
 const COOKIE = 'veyle_invitation';
@@ -85,7 +89,7 @@ function invitation(wrong: boolean): Response {
   <form class="card" method="POST" action="/__invitation">
     <h1>Veyle House</h1>
     <div class="rule"></div>
-    <p>The family requests your presence on the evening of the fourteenth. Admittance by the word on the reverse of this card.</p>
+    <p>The family requests your presence on the evening of the thirteenth. Admittance by the word on the reverse of this card.</p>
     <label for="w">The word</label>
     <input id="w" name="word" autocomplete="off" autocapitalize="off" spellcheck="false" autofocus />
     <button type="submit">Present the card</button>

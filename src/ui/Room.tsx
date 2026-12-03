@@ -150,9 +150,10 @@ export function Room({ room }: { room: RoomId }) {
 
           {leaks.length > 0 ? (
             <div className="mt-8">
-              <SmallCaps className="text-[0.6rem] uppercase opacity-45">
-                Does not belong here
-              </SmallCaps>
+              {/* Neutral on purpose. A heading that says "does not belong
+                  here" has already done the noticing for the player, which is
+                  the one thing this room is for. */}
+              <SmallCaps className="text-[0.6rem] uppercase opacity-45">Also here</SmallCaps>
               <ul className="mt-3 space-y-1">
                 {leaks.map((leak) => (
                   <li key={leak.id}>
@@ -169,8 +170,7 @@ export function Room({ room }: { room: RoomId }) {
                         {leak.slot}.{' '}
                         {leak.narratorMentions ? (
                           <span className="opacity-80">
-                            And the account points you straight at it, which no honest detail ever
-                            does.
+                            The account mentions this one by name, unprompted.
                           </span>
                         ) : (
                           leak.proves

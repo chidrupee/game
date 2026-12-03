@@ -468,7 +468,19 @@ export const CLUES: Readonly<Record<ClueId, Clue>> = {
 
 export interface Finding {
   readonly id: string;
+  /**
+   * What the finding says, once it is proven. This is an *answer*, and the
+   * journal must not show it before the player has earned it: printing
+   * "He died at 11:40" in a list of things to do gives away the hour of death
+   * on the title screen. Until then the journal shows `question`.
+   */
   readonly text: string;
+  /**
+   * The same finding as an open question. Names what has to be settled
+   * without settling it, so a list of outstanding work reads as a list of
+   * work and not as a solution.
+   */
+  readonly question: string;
   /**
    * Sufficient citation sets. Holding every clue in *any one* of these proves
    * the finding. More than one set means more than one route to the same
@@ -485,17 +497,20 @@ export interface Finding {
 export const FINDINGS: readonly Finding[] = [
   {
     id: 'time-of-death',
+    question: 'Establish the hour he died.',
     text: 'He died at 11:40.',
     proofs: [['candle', 'ledger']],
   },
   {
     id: 'ocampo-cleared',
+    question: 'Account for Ocampo during that hour.',
     text: 'Ocampo could not have left the cellar.',
     proofs: [['hatch', 'ledger']],
     about: 'ocampo',
   },
   {
     id: 'rauch-in-study',
+    question: 'Account for Rauch during that hour.',
     text: 'Rauch was in the study at 11:00, not on the terrace.',
     // Only the register ever places Rauch below. Both routes go through it;
     // what differs is what fixes the hour — Austra's times, or the safe itself.
@@ -507,12 +522,14 @@ export const FINDINGS: readonly Finding[] = [
   },
   {
     id: 'rauch-theft',
+    question: 'Establish who opened the safe, and what left it.',
     text: 'Rauch emptied the safe and took the will draft.',
     proofs: [['safe', 'will']],
     about: 'rauch',
   },
   {
     id: 'rauch-alibi-impossible',
+    question: 'Work out what the terrace actually is.',
     text: 'The terrace is the conservatory roof. His alibi puts him above the body.',
     proofs: [
       ['sheets', 'register'],
@@ -522,6 +539,7 @@ export const FINDINGS: readonly Finding[] = [
   },
   {
     id: 'motive',
+    question: 'Find a reason worth killing for.',
     text: 'She was being cut out of the will and the estate sold.',
     proofs: [
       ['will', 'valuation'],
@@ -531,17 +549,20 @@ export const FINDINGS: readonly Finding[] = [
   },
   {
     id: 'trip-was-real',
+    question: 'Establish who the second ticket was for.',
     text: 'The second ticket was Theodora\'s. He meant to take her, and to disinherit her after.',
     proofs: [['tickets']],
   },
   {
     id: 'frame-exposed',
+    question: 'Establish where the agreement was typed.',
     text: 'The agreement implicating Ocampo was typed in this house, after the fact.',
     proofs: [['ribbon']],
     about: 'theodora',
   },
   {
     id: 'theodora-in-conservatory',
+    question: 'Place somebody with him when he died.',
     text: 'Theodora was in the conservatory at 11:40.',
     // The scratch says a scene was erased; the token says whose. Neither alone
     // names her, which is why both are mandatory.
@@ -550,6 +571,7 @@ export const FINDINGS: readonly Finding[] = [
   },
   {
     id: 'true-crime',
+    question: 'Establish where the fortune came from.',
     text: 'The fortune came from three scuttled barges and nine drowned men, and the scheme was hers.',
     proofs: [
       ['company-record', 'frame-date'],
@@ -561,42 +583,49 @@ export const FINDINGS: readonly Finding[] = [
      player makes is not in any finding — it is in the inference. */
   {
     id: 'ocampo-agreement-exists',
+    question: 'Establish what Ocampo stood to be given.',
     text: 'An agreement exists transferring terms to Ocampo.',
     proofs: [['agreement']],
     about: 'ocampo',
   },
   {
     id: 'ocampo-in-study',
+    question: 'Place Ocampo early in the evening.',
     text: 'Ocampo was in the study at 9:40.',
     proofs: [['ledger']],
     about: 'ocampo',
   },
   {
     id: 'ocampo-in-cellar',
+    question: 'Place Ocampo later in the evening.',
     text: 'Ocampo was in the cellar from 10:20.',
     proofs: [['ledger']],
     about: 'ocampo',
   },
   {
     id: 'ocampo-lied',
+    question: 'Test Ocampo’s account against the record.',
     text: 'Ocampo claims the drawing room for four slots he was not in it.',
     proofs: [['ledger']],
     about: 'ocampo',
   },
   {
     id: 'ocampo-stood-to-gain',
+    question: 'Establish what Ocampo stood to gain.',
     text: 'The estate was being valued, and Ocampo had terms on it.',
     proofs: [['valuation', 'agreement']],
     about: 'ocampo',
   },
   {
     id: 'theodora-left-drawing-room',
+    question: 'Test Theodora’s account against the record.',
     text: 'Theodora left the drawing room long before the body was found.',
     proofs: [['flute', 'ledger']],
     about: 'theodora',
   },
   {
     id: 'ocampo-unwitnessed',
+    question: 'Find who was unaccounted for, and when.',
     text: 'Nobody saw Ocampo between 10:20 and 12:20.',
     proofs: [['ledger']],
     about: 'ocampo',

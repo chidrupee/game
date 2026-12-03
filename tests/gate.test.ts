@@ -8,7 +8,7 @@
  */
 
 import { describe, it, expect, afterEach } from 'vitest';
-import middleware from '../middleware';
+import middleware, { config } from '../middleware';
 
 const PASSED = (r: Response): boolean => r.headers.get('x-middleware-next') === '1';
 
@@ -25,6 +25,36 @@ async function admitted(): Promise<string> {
 
 afterEach(() => {
   delete process.env.GAME_PASSWORD;
+});
+
+/**
+ * Vercel decides which requests reach the middleware at all, from
+ * `config.matcher`. Calling middleware() directly cannot see that, so the
+ * first version of this gate shipped with `/__invitation` excluded from its
+ * own matcher: the POST carrying the word never reached the code that checks
+ * it, the cookie was never set, and nobody could get in. These tests run the
+ * matcher first, the way the platform does.
+ */
+function reaches(pathname: string): boolean {
+  return config.matcher.some((pattern) => new RegExp(`^${pattern}$`).test(pathname));
+}
+
+describe('the matcher', () => {
+  it('lets the card’s own endpoint through to the middleware', () => {
+    // If this is ever false the door cannot be opened by anybody, and every
+    // other test in this file still passes.
+    expect(reaches('/__invitation')).toBe(true);
+  });
+
+  it('guards the page, the bundle, the models and the audio', () => {
+    for (const path of ['/', '/index.html', '/assets/index-abc123.js', '/audio/soiree.webm']) {
+      expect(reaches(path), path).toBe(true);
+    }
+  });
+
+  it('does not bother with the favicon', () => {
+    expect(reaches('/favicon.ico')).toBe(false);
+  });
 });
 
 describe('the invitation', () => {

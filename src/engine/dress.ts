@@ -26,6 +26,7 @@ import {
   type Object3D,
   RedFormat,
   SkinnedMesh,
+  Texture,
 } from 'three';
 import type { RoomId } from '@/game/mystery';
 
@@ -91,6 +92,27 @@ function blend(base: Color, tint: number, strength: number): Color {
 }
 
 /**
+ * Dispose a material *and the textures hanging off it*.
+ *
+ * `Material.dispose()` frees the program, not the images. A museum scan
+ * arrives with map, normalMap, roughnessMap, metalnessMap, aoMap and
+ * emissiveMap at 4K apiece — none of which this game ever shows, and all of
+ * which stay resident in VRAM if only the material is disposed. At five rooms
+ * of swapping that is the difference between a game that runs on a laptop and
+ * one that does not.
+ *
+ * Every texture-valued property is walked rather than a fixed list, because
+ * the list differs by material type and a missed one is invisible until the
+ * tab runs out of memory.
+ */
+function disposeWithTextures(material: Material): void {
+  for (const value of Object.values(material as unknown as Record<string, unknown>)) {
+    if (value instanceof Texture) value.dispose();
+  }
+  material.dispose();
+}
+
+/**
  * Strip every material in the subtree and replace it with the room's look.
  *
  * Imported materials are disposed as they are replaced — a museum scan carries
@@ -125,7 +147,7 @@ export function dress(root: Object3D, room: RoomId): void {
 
     // Imported maps and materials are not ours to keep.
     for (const old of previous) {
-      if (old) old.dispose();
+      if (old) disposeWithTextures(old);
     }
 
     if (look.outline > 0 && !(node instanceof SkinnedMesh)) {
@@ -163,6 +185,20 @@ export function undress(root: Object3D): void {
     material.dispose();
   }
   registry.delete(root);
+}
+
+/**
+ * Clone a loaded GLTF scene before dressing it.
+ *
+ * `useGLTF` caches by URL and hands every caller the *same* scene. Dressing
+ * that scene disposes materials other callers still hold, which corrupts the
+ * cache for the rest of the session — the second prop to use a model renders
+ * untextured, or black, and nothing in the console says why. Clone first; the
+ * clone shares geometry, which is the expensive part, and gets its own
+ * materials, which are the part the dresser destroys.
+ */
+export function forDressing<T extends Object3D>(loaded: T): T {
+  return loaded.clone(true) as T;
 }
 
 /**

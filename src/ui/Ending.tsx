@@ -20,7 +20,7 @@ import { Panel, Rule, SmallCaps } from './atoms';
 const TRUTH_OF_IT: readonly string[] = [
   'Theodora Veyle left the drawing room at twenty past ten, went up the service stair, and passed the open study door, where Dr Rauch was standing at the desk with the safe open. Neither of them has ever mentioned seeing the other, which is the only thing in this house the two of them agreed on without discussing.',
   'At eleven o’clock Austra Belrose lit the conservatory candle, drew the bolt on the bonded cellar from the stair side with Nestor Ocampo inside it counting stock, and went up to turn down the beds. Through the floor register of Auguste’s room she heard the dial of the safe turning, four feet below her, and wrote it down as she writes everything down.',
-  'At twenty to twelve Theodora went into the conservatory, where her husband was sitting under the glass with a candle he had carried in himself. He had seven months left and had told her none of it. She had read the will eleven days before and told him none of that. Neither of them said what they knew. It took very little time.',
+  'At twenty to twelve Theodora went into the conservatory, where her husband was sitting under the glass, beside the candle Austra had lit at eleven. He had seven months left and had told her none of it. She had read the will eleven days before and told him none of that. Neither of them said what they knew. It took very little time.',
   'The candle went out rather than burnt down, which is how the hour is known.',
   'She came back along the passage at the foot of the stair and did not see the housekeeper coming down it. Austra saw her, and saw the gold token she must have dropped going in, and went back to the kitchen and wrote the slot down, as she has written every slot for thirty-one years. Then she struck it out.',
   'She did it because four winters ago her hands failed her for a month, and Theodora kept her on and quietly did her work and told nobody. Austra does not know about the barges. She has never seen a company record. She was being loyal to the only person in the house who was ever kind to her, and it is the single thing that destroyed the perfect plan, because a struck-out line is not an absence. It is a record of a decision.',
@@ -107,7 +107,7 @@ export function Ending() {
             <ul className="mt-2 space-y-1">
               {unproven.map((f) => (
                 <li key={f.id} className="text-sm leading-relaxed opacity-60">
-                  {f.text}
+                  {f.question}
                 </li>
               ))}
             </ul>

@@ -13,6 +13,8 @@ import {
   CLAIMS,
   CLUES,
   CLUE_IDS,
+  FINDINGS,
+  HOUR_OF_DEATH,
   LEAKS,
   OBJECTS,
   OMITTED,
@@ -173,7 +175,50 @@ describe('the people', () => {
       expect(note.wants.length).toBeGreaterThan(20);
       expect(note.short.length).toBeGreaterThan(2);
       expect(note.tell.length).toBeGreaterThan(20);
-      for (const paragraph of note.notes) expect(paragraph.length).toBeGreaterThan(80);
+      for (const line of note.notes) expect(line.text.length).toBeGreaterThan(80);
+    }
+  });
+
+  it('tells the player nothing they have not earned', () => {
+    // The dossiers hold the entire plot. Every paragraph that names the
+    // barges, the will, the bolt or the struck-out line must be gated, or the
+    // case book is a solution sheet the player can read on the title screen.
+    // Deliberately narrow: "a half share in a coastal barge" is how he began
+    // and gives nothing away, while "three barges" is the crime.
+    const GIVEAWAYS =
+      /scuttl|drowned|nine men|nine families|three barges|will draft|new will|bolted|struck it out|hands failed/i;
+    for (const who of PEOPLE) {
+      for (const line of CASE_NOTES[who].notes) {
+        if (GIVEAWAYS.test(line.text)) {
+          expect(line.needs?.length, `${who}: ${line.text.slice(0, 60)}`).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+
+  it('opens every dossier with something, so nobody is a blank page', () => {
+    for (const who of PEOPLE) {
+      const free = CASE_NOTES[who].notes.filter((l) => !l.needs);
+      expect(free.length, who).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  it('only ever gates on clues and findings that exist', () => {
+    const known = new Set<string>([...CLUE_IDS, 'glyphs', ...FINDINGS.map((f) => f.id)]);
+    for (const who of PEOPLE) {
+      for (const need of CASE_NOTES[who].notes.flatMap((l) => l.needs ?? [])) {
+        expect(known.has(need), need).toBe(true);
+      }
+      for (const need of CASE_NOTES[who].wantsNeeds) expect(known.has(need), need).toBe(true);
+    }
+  });
+
+  it('asks a question for every finding, and never answers it in the asking', () => {
+    for (const f of FINDINGS) {
+      expect(f.question.length, f.id).toBeGreaterThan(14);
+      // The question must not contain the hour of death or the killer's name.
+      expect(f.question).not.toContain(HOUR_OF_DEATH);
+      expect(f.question.toLowerCase()).not.toContain('theodora was');
     }
   });
 
