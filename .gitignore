@@ -3,3 +3,8 @@ dist
 .vercel
 *.local
 .DS_Store
+
+# The word is set in Vercel, never here.
+.env
+.env.local
+.vercel
