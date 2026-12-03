@@ -10,6 +10,39 @@ are false, and what the true shape of the evening was underneath them.
 
 You are never told when he died.
 
+## Playing it
+
+```
+npm install
+npm run dev
+```
+
+The whole mystery is playable now, as text, with no 3D in it. Five rooms in the
+nav, `J` opens the case book, and the case can be closed. The 3D replaces the
+*presentation* of `src/ui/Room.tsx` and nothing underneath it.
+
+| Layer | File | What it is |
+|---|---|---|
+| Model | `src/game/mystery.ts` | Truth, claims, clues, findings, leaks. Canonical. |
+| Content | `src/game/people.ts`, `src/game/discovery.ts` | Case notes, testimony, the look and take of every clue |
+| Rules | `src/game/citation.ts` | proven / thin / unfounded |
+| State | `src/game/store.ts` | Only what the player did; the rest is selectors |
+| View | `src/ui/*` | App, Room, Journal, Ending |
+| Door | `middleware.ts` | The free password gate. `GAME_PASSWORD` in Vercel only |
+
+`npm test` runs 92 tests. They are not there to check the code runs — they are
+there to check the *mystery* works: that it is solvable, that the chokepoints
+choke, that no clue is unreachable, and that no leak claims a witness the house
+does not physically permit.
+
+### Not yet built
+
+- **Audio.** `src/engine/audio.ts` expects `public/audio/*.webm`, which do not
+  exist yet. Nothing breaks without them; the rooms are simply silent.
+- **The 3D.** `src/engine/dress.ts` is written and unused until meshes land.
+- **Models and paintings.** See `CREDITS.md` for the licence rules and the
+  empty rows waiting to be filled.
+
 ## Design
 
 Five playable rooms, each in a completely different aesthetic. One of them —
