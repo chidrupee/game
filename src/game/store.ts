@@ -1,0 +1,292 @@
+/**
+ * The game state.
+ *
+ * One store, persisted, versioned. Everything the player has done lives here
+ * and nothing else does — no derived sets kept in sync by hand, because the
+ * two bugs that would cost a day are a held-clue list that disagrees with the
+ * proven-findings list, and a save from an older build loading into a newer
+ * one and half-working.
+ *
+ * So: the state holds only what the player *did*. Everything that can be
+ * computed from that is computed, by selectors, on read.
+ *
+ * `version` is bumped whenever the shape changes. `migrate` returns a fresh
+ * game rather than attempting repair — a half-migrated mystery is worse than a
+ * lost one, and a player who has to start over at least plays a game that works.
+ */
+
+import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
+import {
+  CLUES,
+  GLYPHS,
+  ROOMS,
+  SOLUTION,
+  SOLUTION_REQUIRES,
+  availableFindings,
+  type AccusableLocation,
+  type ClueId,
+  type Prerequisite,
+  type RoomId,
+  type SlotId,
+  type SuspectId,
+} from './mystery';
+import { judge, type Judgement, type Verdict } from './citation';
+
+/* ------------------------------------------------------------- the record */
+
+/** One line in the diary, in the order it was written. */
+export interface Entry {
+  readonly id: string;
+  readonly findingId: string;
+  readonly cited: readonly ClueId[];
+  readonly verdict: Verdict;
+  readonly margin: string;
+  readonly at: number;
+}
+
+export interface Accusation {
+  readonly who: SuspectId;
+  readonly where: AccusableLocation;
+  readonly when: SlotId;
+  readonly provenBy: ClueId;
+}
+
+export interface Verdict_ {
+  readonly correct: boolean;
+  /** Which of the four parts of the sentence were right. */
+  readonly parts: Readonly<Record<'who' | 'where' | 'when' | 'provenBy', boolean>>;
+  readonly at: number;
+}
+
+export interface GameState {
+  /** Rooms entered at least once. The Long Room is where the game starts. */
+  readonly visited: readonly RoomId[];
+  readonly room: RoomId;
+  /** Objects examined, as `${room}:${object}`. Looking is remembered per room. */
+  readonly examined: readonly string[];
+  /** Clues taken, and whether the glyphs have been learned. */
+  readonly held: readonly Prerequisite[];
+  /** Leaks the player has marked as foreign. Marking a non-leak costs nothing. */
+  readonly marked: readonly string[];
+  /** Testimony slots the player has heard. */
+  readonly heard: readonly string[];
+  readonly diary: readonly Entry[];
+  readonly accusation: Accusation | null;
+  readonly outcome: Verdict_ | null;
+  /** False until the player has clicked something, so audio can unlock. */
+  readonly started: boolean;
+}
+
+export interface GameActions {
+  enter: (room: RoomId) => void;
+  examine: (room: RoomId, object: string) => void;
+  take: (clue: Prerequisite) => void;
+  mark: (leakId: string) => void;
+  hear: (who: SuspectId, slot: SlotId) => void;
+  cite: (findingId: string, cited: readonly ClueId[]) => Judgement;
+  accuse: (accusation: Accusation) => Verdict_;
+  begin: () => void;
+  abandon: () => void;
+}
+
+const FRESH: GameState = {
+  visited: ['soiree'],
+  room: 'soiree',
+  examined: [],
+  held: [],
+  marked: [],
+  heard: [],
+  diary: [],
+  accusation: null,
+  outcome: null,
+  started: false,
+};
+
+/** Bump on any shape change. Saves from older versions are discarded. */
+export const SAVE_VERSION = 1;
+const SAVE_KEY = 'veyle.case';
+
+/**
+ * Storage that cannot throw.
+ *
+ * `localStorage` is absent under test and can throw on access in a private
+ * window or with site data blocked. An unsaveable game is a real cost; a game
+ * that will not start because it could not save is a bug. So the save falls
+ * back to memory and the session simply does not survive a reload.
+ */
+function safeStorage(): Storage {
+  try {
+    const probe = '__veyle_probe';
+    globalThis.localStorage.setItem(probe, '1');
+    globalThis.localStorage.removeItem(probe);
+    return globalThis.localStorage;
+  } catch {
+    const memory = new Map<string, string>();
+    return {
+      get length() {
+        return memory.size;
+      },
+      clear: () => memory.clear(),
+      getItem: (k) => memory.get(k) ?? null,
+      key: (i) => [...memory.keys()][i] ?? null,
+      removeItem: (k) => void memory.delete(k),
+      setItem: (k, v) => void memory.set(k, v),
+    };
+  }
+}
+
+/* -------------------------------------------------------------- the store */
+
+export const useGame = create<GameState & GameActions>()(
+  persist(
+    (set, get) => ({
+      ...FRESH,
+
+      begin: () => set({ started: true }),
+
+      enter: (room) =>
+        set((s) =>
+          s.room === room && s.visited.includes(room)
+            ? s
+            : { room, visited: s.visited.includes(room) ? s.visited : [...s.visited, room] },
+        ),
+
+      examine: (room, object) =>
+        set((s) => {
+          const key = `${room}:${object}`;
+          return s.examined.includes(key) ? s : { examined: [...s.examined, key] };
+        }),
+
+      take: (clue) =>
+        set((s) => {
+          if (s.held.includes(clue)) return s;
+          // A clue whose prerequisites are not met cannot be taken. The UI
+          // should not offer it, and this is the backstop that makes sure a
+          // stale save or a bad link cannot skip a gate.
+          if (clue !== GLYPHS) {
+            const needed = CLUES[clue].requires;
+            if (!needed.every((n) => s.held.includes(n))) return s;
+          }
+          return { held: [...s.held, clue] };
+        }),
+
+      mark: (leakId) =>
+        set((s) => (s.marked.includes(leakId) ? s : { marked: [...s.marked, leakId] })),
+
+      hear: (who, slot) =>
+        set((s) => {
+          const key = `${who}:${slot}`;
+          return s.heard.includes(key) ? s : { heard: [...s.heard, key] };
+        }),
+
+      cite: (findingId, cited) => {
+        const judgement = judge(findingId, cited, heldClues(get()));
+        set((s) => {
+          // Once a finding is proven the page is closed on it. Nothing later —
+          // a worse citation, a stray click, a second thought — writes under
+          // it again, or a proven conclusion could be followed by a blot that
+          // reads as though it had come undone.
+          if (provenIds(s).has(findingId)) return s;
+          const entry: Entry = {
+            id: `${findingId}-${s.diary.length}`,
+            findingId,
+            cited: [...new Set(cited)],
+            verdict: judgement.verdict,
+            margin: judgement.margin,
+            at: Date.now(),
+          };
+          return { diary: [...s.diary, entry] };
+        });
+        return judgement;
+      },
+
+      accuse: (accusation) => {
+        const parts = {
+          who: accusation.who === SOLUTION.who,
+          where: accusation.where === SOLUTION.where,
+          when: accusation.when === SOLUTION.when,
+          provenBy: accusation.provenBy === SOLUTION.provenBy,
+        } as const;
+        const outcome: Verdict_ = {
+          correct: parts.who && parts.where && parts.when && parts.provenBy,
+          parts,
+          at: Date.now(),
+        };
+        set({ accusation, outcome });
+        return outcome;
+      },
+
+      abandon: () => set({ ...FRESH, started: true }),
+    }),
+    {
+      name: SAVE_KEY,
+      version: SAVE_VERSION,
+      storage: createJSONStorage(() => safeStorage()),
+      // Actions are not state. Persisting them would serialise functions as
+      // null and quietly break the store on reload.
+      partialize: (s): GameState => ({
+        visited: s.visited,
+        room: s.room,
+        examined: s.examined,
+        held: s.held,
+        marked: s.marked,
+        heard: s.heard,
+        diary: s.diary,
+        accusation: s.accusation,
+        outcome: s.outcome,
+        started: s.started,
+      }),
+      // No repair. A save from another shape of the game starts over.
+      migrate: () => FRESH,
+    },
+  ),
+);
+
+/* ------------------------------------------------------------- selectors */
+
+/** The held clues, without the glyphs, which are a skill and not evidence. */
+export function heldClues(s: Pick<GameState, 'held'>): Set<ClueId> {
+  return new Set(s.held.filter((h): h is ClueId => h !== GLYPHS));
+}
+
+export function canRead(s: Pick<GameState, 'held'>): boolean {
+  return s.held.includes(GLYPHS);
+}
+
+/** Findings proven so far, by id. */
+export function provenIds(s: Pick<GameState, 'diary'>): Set<string> {
+  return new Set(s.diary.filter((e) => e.verdict === 'proven').map((e) => e.findingId));
+}
+
+/** Findings the player could prove right now, whether or not they have. */
+export function provable(s: Pick<GameState, 'held'>): Set<string> {
+  return new Set(availableFindings(new Set(s.held)).map((f) => f.id));
+}
+
+/** Whether the case is strong enough to be presented at all. */
+export function canAccuse(s: Pick<GameState, 'diary'>): boolean {
+  const proven = provenIds(s);
+  return SOLUTION_REQUIRES.every((id) => proven.has(id));
+}
+
+/** Which of the required findings are still missing, for the accusation screen. */
+export function missingForAccusation(s: Pick<GameState, 'diary'>): string[] {
+  const proven = provenIds(s);
+  return SOLUTION_REQUIRES.filter((id) => !proven.has(id));
+}
+
+/** Blots on the page. The count is shown; it costs nothing but it is visible. */
+export function blots(s: Pick<GameState, 'diary'>): number {
+  return s.diary.filter((e) => e.verdict === 'unfounded').length;
+}
+
+export function hasExamined(s: Pick<GameState, 'examined'>, room: RoomId, object: string): boolean {
+  return s.examined.includes(`${room}:${object}`);
+}
+
+export function hasHeard(s: Pick<GameState, 'heard'>, who: SuspectId, slot: SlotId): boolean {
+  return s.heard.includes(`${who}:${slot}`);
+}
+
+export const ALL_ROOMS: readonly RoomId[] = ROOMS;
