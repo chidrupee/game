@@ -17,11 +17,10 @@ export default defineConfig({
     target: 'es2022',
     rollupOptions: {
       output: {
-        manualChunks: {
-          three: ['three'],
-          r3f: ['@react-three/fiber', '@react-three/drei'],
-          post: ['postprocessing', '@react-three/postprocessing'],
-        },
+        // Split the 3D stack out when it actually lands. Naming the chunks
+        // before anything imports them produced an empty `three` chunk and a
+        // 140 kB `r3f` chunk that nothing on the page ever fetched.
+        manualChunks: undefined,
       },
     },
   },

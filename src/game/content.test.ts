@@ -28,6 +28,7 @@ import {
   OBJECT_NAMES,
   ROOM_CHROME,
   SIGHTINGS,
+  cluesOn,
   leaksIn,
   nameOf,
   objectsIn,
@@ -105,6 +106,28 @@ describe('the sightings', () => {
     }
   });
 
+  it('surfaces every clue on a shared carrier, not just the first', () => {
+    // Two objects carry two clues each: the steel table has the will and the
+    // agreement, the struck-out line has the scratch and the company record.
+    // A room view that reads only the first makes three clues unreachable and
+    // the case unsolvable, which is what the first build of it did.
+    const reached = new Set<string>();
+    for (const room of ROOMS) {
+      for (const object of objectsIn(room)) {
+        for (const clue of cluesOn(room, object)) reached.add(clue);
+      }
+    }
+    for (const id of CLUE_IDS) expect(reached.has(id), id).toBe(true);
+  });
+
+  it('really does have carriers with more than one clue on them', () => {
+    // If this ever becomes false the test above stops testing anything.
+    const shared = ROOMS.flatMap((room) =>
+      objectsIn(room).map((object) => cluesOn(room, object).length),
+    ).filter((n) => n > 1);
+    expect(shared.length).toBeGreaterThan(0);
+  });
+
   it('teaches the glyphs in the desert and nowhere else', () => {
     expect(GLYPH_LESSON.room).toBe('desert');
     expect(objectsIn('desert')).toContain(GLYPH_LESSON.on);
@@ -148,9 +171,16 @@ describe('the people', () => {
       const note = CASE_NOTES[who];
       expect(note.notes.length, who).toBeGreaterThanOrEqual(4);
       expect(note.wants.length).toBeGreaterThan(20);
+      expect(note.short.length).toBeGreaterThan(2);
       expect(note.tell.length).toBeGreaterThan(20);
       for (const paragraph of note.notes) expect(paragraph.length).toBeGreaterThan(80);
     }
+  });
+
+  it('gives everybody a short name that is actually distinct', () => {
+    // Two Veyles live in this house, so surnames will not do for a tab strip.
+    const shorts = PEOPLE.map((p) => CASE_NOTES[p].short);
+    expect(new Set(shorts).size).toBe(shorts.length);
   });
 
   it('accounts for every suspect in every slot', () => {

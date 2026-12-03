@@ -1,0 +1,82 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    /* The room sets these. Every surface reads from them, so changing room
+       changes the whole page rather than a panel inside it. */
+    --ink: #f3e7cf;
+    --page: #241410;
+    --accent: #c9a227;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    /* The transition is what makes the morph feel like one world redressing
+       itself rather than five separate screens. */
+    transition: background-color 900ms ease, color 900ms ease;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--page);
+  }
+}
+
+@layer components {
+  .rule {
+    height: 1px;
+    background: currentColor;
+    opacity: 0.18;
+  }
+
+  .smallcaps {
+    font-variant: small-caps;
+    letter-spacing: 0.18em;
+  }
+
+  /* The diary's three states. */
+  .nib-flourish {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  .nib-grey {
+    opacity: 0.42;
+  }
+  .nib-blot {
+    position: relative;
+    opacity: 0.75;
+  }
+  .nib-blot::after {
+    content: '';
+    position: absolute;
+    left: -0.6rem;
+    top: 0.1em;
+    width: 0.42rem;
+    height: 0.42rem;
+    border-radius: 60% 40% 55% 45%;
+    background: #7d2b20;
+    box-shadow: 0.35rem 0.5rem 0 -0.12rem #7d2b20aa;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body,
+    * {
+      transition-duration: 1ms !important;
+      animation-duration: 1ms !important;
+    }
+  }
+}

@@ -18,6 +18,8 @@ import { CLAIMS, SLOTS, SUSPECTS, VICTIM, type PersonId, type SlotId, type Suspe
 export interface CaseNote {
   readonly id: PersonId;
   readonly name: string;
+  /** For tabs and chips. Two Veyles in this house, so surnames will not do. */
+  readonly short: string;
   /** Under the name, in small capitals. */
   readonly standing: string;
   readonly age: number;
@@ -37,6 +39,7 @@ export const CASE_NOTES: Readonly<Record<PersonId, CaseNote>> = {
   auguste: {
     id: 'auguste',
     name: 'Auguste Veyle',
+    short: 'Auguste',
     standing: 'The deceased',
     age: 68,
     first: 'Found in the conservatory at twenty past midnight, under his own glass roof.',
@@ -54,6 +57,7 @@ export const CASE_NOTES: Readonly<Record<PersonId, CaseNote>> = {
   theodora: {
     id: 'theodora',
     name: 'Theodora Veyle',
+    short: 'Theodora',
     standing: 'His wife',
     age: 61,
     first: 'Composed, in grey, and the only person who thought to telephone for the police.',
@@ -73,6 +77,7 @@ export const CASE_NOTES: Readonly<Record<PersonId, CaseNote>> = {
   rauch: {
     id: 'rauch',
     name: 'Dr Emil Rauch',
+    short: 'Dr Rauch',
     standing: 'Physician to the house',
     age: 47,
     first: 'Talks a great deal, drinks carefully, and has looked at the door four times.',
@@ -91,6 +96,7 @@ export const CASE_NOTES: Readonly<Record<PersonId, CaseNote>> = {
   ocampo: {
     id: 'ocampo',
     name: 'Mr Nestor Ocampo',
+    short: 'Ocampo',
     standing: 'Partner, in the loosest sense',
     age: 54,
     first: 'Arrived late, arrived uninvited, and brought his own bottle.',
@@ -108,6 +114,7 @@ export const CASE_NOTES: Readonly<Record<PersonId, CaseNote>> = {
   austra: {
     id: 'austra',
     name: 'Austra Belrose',
+    short: 'Mrs Belrose',
     standing: 'Housekeeper',
     age: 58,
     first: 'Was not asked to sit down, and did not.',

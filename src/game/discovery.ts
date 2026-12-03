@@ -12,7 +12,9 @@
  */
 
 import {
+  CLUES,
   CLUE_IDS,
+  type AccusableLocation,
   GLYPHS,
   LEAKS,
   OBJECTS,
@@ -23,6 +25,19 @@ import {
   type ObjectId,
   type RoomId,
 } from './mystery';
+
+/* ------------------------------------------------------- the real house */
+
+/** The rooms of the actual house, as a person would say them aloud. */
+export const PLACE_NAMES: Readonly<Record<AccusableLocation, string>> = {
+  'drawing-room': 'drawing room',
+  study: 'study',
+  conservatory: 'conservatory',
+  terrace: 'terrace',
+  cellar: 'bonded cellar',
+  'service-stair': 'service stair',
+  kitchen: 'kitchen',
+} as const;
 
 /* ----------------------------------------------------------------- rooms */
 
@@ -317,6 +332,19 @@ export const GLYPH_LESSON = {
 } as const;
 
 /* ------------------------------------------------------------- derivation */
+
+/**
+ * Every clue carried by one object in one room.
+ *
+ * Returns a list, not a clue, because two of the sixteen share a carrier: the
+ * will and the agreement are both on the steel table, and the scratched slot
+ * and the company record are both behind the struck-out line. A caller that
+ * takes only the first makes three clues unreachable and the case unsolvable,
+ * which is exactly what the first pass of the room view did.
+ */
+export function cluesOn(room: RoomId, object: ObjectId): ClueId[] {
+  return CLUE_IDS.filter((id) => CLUES[id].room === room && SIGHTINGS[id].on === object);
+}
 
 /** The objects actually standing in a room — eleven of twelve, or all twelve. */
 export function objectsIn(room: RoomId): ObjectId[] {
