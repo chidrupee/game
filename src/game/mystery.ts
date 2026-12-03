@@ -82,8 +82,8 @@ export const TRUTH: Readonly<Record<PersonId, Timeline>> = {
     '12:20': 'drawing-room',
   },
   rauch: {
-    '9:00': 'drawing-room',
-    '9:40': 'terrace', // genuinely was up there, once, early
+    '9:00': 'terrace', // he genuinely was up there, once, early. That is the seed of the lie.
+    '9:40': 'study', // Ocampo arrives; the two of them talk terms
     '10:20': 'study',
     '11:00': 'study', // working the safe
     '11:40': 'study',
@@ -141,7 +141,11 @@ export const CLAIMS: Readonly<Record<SuspectId, Readonly<Record<SlotId, Location
     '9:40': 'study',
     '10:20': 'kitchen',
     '11:00': 'augustes-room',
-    '11:40': null, // scratched out, to protect Theodora
+    // Scratched out to protect Theodora. The winter Austra's hands failed,
+    // Theodora kept her on and quietly did her work for a month without
+    // telling the household. Austra has never mentioned it and never forgotten
+    // it. She does not know about the barges.
+    '11:40': null,
     '12:20': 'kitchen',
   },
 } as const;
@@ -221,7 +225,7 @@ export const LEAKS: readonly Leak[] = [
     object: 'a bronze stylus under the mat',
     from: 'corridor',
     foundIn: 'desert',
-    slot: '11:40',
+    slot: '9:40', // all three of them are in the study; he is the only one who sees her
     narratorMentions: false,
     proves:
       'Ocampo registered the housekeeper. He is the only one who does, which is what makes her ledger admissible.',
@@ -231,7 +235,7 @@ export const LEAKS: readonly Leak[] = [
     object: 'a gold Olympus token, in the empty frame',
     from: 'hall',
     foundIn: 'corridor',
-    slot: '11:40',
+    slot: '11:40', // from the foot of the stair, which opens on the conservatory passage
     narratorMentions: false,
     proves: 'Theodora was in the scene Austra erased. The leak the erasure could not reach.',
   },
@@ -242,7 +246,7 @@ export const LEAKS: readonly Leak[] = [
     foundIn: 'bulb',
     slot: '9:40',
     narratorMentions: false,
-    proves: 'Rauch was with Ocampo in the study.',
+    proves: 'Rauch was with Ocampo in the study when he arrived.',
   },
 ] as const;
 
@@ -256,6 +260,34 @@ export const PLANT: Leak = {
   narratorMentions: true,
   proves: 'Nothing. It was put there, and her own narration points at it.',
 } as const;
+
+/* --------------------------------------------------------- the sightlines */
+
+/**
+ * Who can see or hear whom, across rooms, in this house.
+ *
+ * A leak is a claim that one person was in another's scene — so at that slot
+ * the two of them must either share a room in `TRUTH`, or stand either end of
+ * one of these. Four of them exist, and all four are drawn from the plan
+ * sheets rather than invented: the house has to permit every leak the game
+ * leans on, or the leak is a cheat.
+ */
+export const SIGHTLINES: readonly (readonly [LocationId, LocationId])[] = [
+  // The stair runs past the study door, which stands open all evening.
+  ['service-stair', 'study'],
+  // The glazed lantern. This is the whole of Rauch's problem.
+  ['terrace', 'conservatory'],
+  // The floor register, four feet from the safe.
+  ['augustes-room', 'study'],
+  // The foot of the stair opens on the conservatory passage.
+  ['service-stair', 'conservatory'],
+] as const;
+
+/** Whether these two places are the same place, or either end of a sightline. */
+export function canObserve(a: LocationId, b: LocationId): boolean {
+  if (a === b) return true;
+  return SIGHTLINES.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+}
 
 /* ------------------------------------------------------------- the clues */
 
@@ -277,7 +309,9 @@ export const CLUE_IDS = [
   'will',
   'valuation',
   'tickets',
-  'forged',
+  'agreement',
+  'ribbon',
+  'token',
   'sheets',
   'flute',
   'frame-date',
@@ -292,7 +326,7 @@ export interface Clue {
   /** What must already be held before this clue can be obtained or read. */
   readonly requires: readonly Prerequisite[];
   readonly establishes: string;
-  /** Clues that clear somebody. Two of the fourteen do. */
+  /** Clues that clear somebody. Two of the sixteen do. */
   readonly exonerates?: SuspectId;
 }
 
@@ -334,7 +368,7 @@ export const CLUES: Readonly<Record<ClueId, Clue>> = {
     room: 'soiree',
     requires: ['sheets'],
     establishes:
-      "Auguste's room sits directly over the study, four feet from the safe. The safe was audible from the bed at 11:00.",
+      "Auguste's room sits directly over the study, four feet from the safe. Austra heard the dial through the floor at 11:00, and still heard a man moving down there when she went back down at 11:40.",
   },
   safe: {
     id: 'safe',
@@ -364,15 +398,36 @@ export const CLUES: Readonly<Record<ClueId, Clue>> = {
     name: 'The two tickets',
     room: 'soiree',
     requires: [],
-    establishes: 'Two tickets, in his name and hers. The trip was real.',
+    establishes:
+      'Two tickets to Alexandria, 14th of the month: one in his name, one in Theodora\'s. He really was taking her. He was also going to cut her out of the will when they came back.',
   },
-  forged: {
-    id: 'forged',
-    name: 'The forged agreement',
+  agreement: {
+    id: 'agreement',
+    name: 'The agreement to Ocampo',
     room: 'bulb',
     requires: [],
+    // Deliberately reads as genuine. This is the clue that builds the Ocampo
+    // case, and it is the player's own inference that is wrong, never the clue.
     establishes:
-      'An agreement in Auguste\'s name to Ocampo\'s terms, typed on the study machine, one line on a different ribbon.',
+      "An agreement in Auguste's name transferring terms to Ocampo, signed and dated the night.",
+  },
+  ribbon: {
+    id: 'ribbon',
+    name: 'The study machine’s ribbon',
+    room: 'bulb',
+    requires: ['agreement'],
+    // The hour the Ocampo case took to build is the hour this clue undoes.
+    establishes:
+      'The signature line sits on a fresher ribbon than the body of the page. The agreement was typed here, after the fact.',
+  },
+  token: {
+    id: 'token',
+    name: 'The gold Olympus token',
+    room: 'corridor',
+    requires: [GLYPHS],
+    // The only object in the house that puts Theodora anywhere she denies.
+    establishes:
+      'Theodora never goes anywhere without it. It was lying in the scene Austra wrote down and then struck out.',
   },
   sheets: {
     id: 'sheets',
@@ -387,7 +442,10 @@ export const CLUES: Readonly<Record<ClueId, Clue>> = {
     name: 'The lone champagne flute',
     room: 'soiree',
     requires: [],
-    establishes: 'Half full and going flat. Champagne holds its bubbles about forty minutes.',
+    // NOT the hour of death. That is the candle's job. This dates when its
+    // owner put it down and left the room she claims she never left.
+    establishes:
+      'Theodora\'s glass, abandoned half full on the piano and gone flat. Champagne holds its bubbles about forty minutes.',
   },
   'frame-date': {
     id: 'frame-date',
@@ -438,9 +496,11 @@ export const FINDINGS: readonly Finding[] = [
   {
     id: 'rauch-in-study',
     text: 'Rauch was in the study at 11:00, not on the terrace.',
+    // Only the register ever places Rauch below. Both routes go through it;
+    // what differs is what fixes the hour — Austra's times, or the safe itself.
     proofs: [
       ['register', 'ledger'],
-      ['sheets', 'safe'], // terrace is the roof, and somebody worked the safe
+      ['register', 'safe'],
     ],
     about: 'rauch',
   },
@@ -470,19 +530,21 @@ export const FINDINGS: readonly Finding[] = [
   },
   {
     id: 'trip-was-real',
-    text: 'The second ticket was hers. He was taking her with him.',
+    text: 'The second ticket was Theodora\'s. He meant to take her, and to disinherit her after.',
     proofs: [['tickets']],
   },
   {
     id: 'frame-exposed',
-    text: 'The agreement implicating Ocampo was forged on the study machine.',
-    proofs: [['forged']],
+    text: 'The agreement implicating Ocampo was typed in this house, after the fact.',
+    proofs: [['ribbon']],
     about: 'theodora',
   },
   {
     id: 'theodora-in-conservatory',
     text: 'Theodora was in the conservatory at 11:40.',
-    proofs: [['scratch', 'candle']],
+    // The scratch says a scene was erased; the token says whose. Neither alone
+    // names her, which is why both are mandatory.
+    proofs: [['scratch', 'token']],
     about: 'theodora',
   },
   {
@@ -499,7 +561,7 @@ export const FINDINGS: readonly Finding[] = [
   {
     id: 'ocampo-agreement-exists',
     text: 'An agreement exists transferring terms to Ocampo.',
-    proofs: [['forged']],
+    proofs: [['agreement']],
     about: 'ocampo',
   },
   {
@@ -523,8 +585,14 @@ export const FINDINGS: readonly Finding[] = [
   {
     id: 'ocampo-stood-to-gain',
     text: 'The estate was being valued, and Ocampo had terms on it.',
-    proofs: [['valuation', 'forged']],
+    proofs: [['valuation', 'agreement']],
     about: 'ocampo',
+  },
+  {
+    id: 'theodora-left-drawing-room',
+    text: 'Theodora left the drawing room long before the body was found.',
+    proofs: [['flute', 'ledger']],
+    about: 'theodora',
   },
   {
     id: 'ocampo-unwitnessed',
@@ -543,7 +611,7 @@ export interface Accusation {
   readonly provenBy: ClueId;
 }
 
-/** 4 suspects x 7 locations x 6 slots x 14 clues. */
+/** 4 suspects x 7 locations x 6 slots x 16 clues = 2,688. A blind guess is 0.037%. */
 export const ACCUSATION_COMBINATIONS =
   SUSPECTS.length * ACCUSABLE_LOCATIONS.length * SLOTS.length * CLUE_IDS.length;
 

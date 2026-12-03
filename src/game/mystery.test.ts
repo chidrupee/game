@@ -24,12 +24,14 @@ import {
   PLANT,
   ROOMS,
   ROOM_NARRATOR,
+  SIGHTLINES,
   SLOTS,
   SOLUTION,
   SOLUTION_REQUIRES,
   SUSPECTS,
   TRUTH,
   availableFindings,
+  canObserve,
   isSolvable,
   liesOf,
   omissionsOf,
@@ -101,6 +103,31 @@ describe('the leaks', () => {
     expect(ROOM_NARRATOR[PLANT.from]).toBe('ocampo');
   });
 
+  it('only ever claims a witness the house actually permits', () => {
+    // A leak says the narrator of `foundIn` was in `from`'s scene. At that
+    // slot the two of them must share a room, or stand either end of a
+    // sightline. Without this, a leak is a cheat dressed as a clue.
+    for (const leak of LEAKS) {
+      const witness = ROOM_NARRATOR[leak.foundIn];
+      const subject = ROOM_NARRATOR[leak.from];
+      expect(witness).not.toBeNull();
+      expect(subject).not.toBeNull();
+      const here = TRUTH[witness!][leak.slot];
+      const there = TRUTH[subject!][leak.slot];
+      expect(
+        canObserve(here, there),
+        `${leak.id}: ${witness} in ${here}, ${subject} in ${there} at ${leak.slot}`,
+      ).toBe(true);
+    }
+  });
+
+  it('does not extend that courtesy to the plant, which proves nothing', () => {
+    // Theodora's own account points at it, and no sightline backs it up.
+    const here = TRUTH[ROOM_NARRATOR[PLANT.foundIn]!][PLANT.slot];
+    const there = TRUTH[ROOM_NARRATOR[PLANT.from]!][PLANT.slot];
+    expect(canObserve(here, there)).toBe(false);
+  });
+
   it('is the only route by which Austra’s world leaks anywhere', () => {
     // Only Ocampo registers the housekeeper. That is what makes her ledger admissible.
     const fromCorridor = LEAKS.filter((l) => l.from === 'corridor');
@@ -132,7 +159,7 @@ describe('the clues', () => {
     for (const id of CLUE_IDS) depth(id, new Set());
   });
 
-  it('makes all fourteen obtainable from nothing', () => {
+  it('makes all sixteen obtainable from nothing', () => {
     const have = reachableClues();
     for (const id of CLUE_IDS) {
       expect(have.has(id)).toBe(true);
@@ -181,8 +208,8 @@ describe('solvability', () => {
     expect(SOLUTION.when).toBe(HOUR_OF_DEATH);
   });
 
-  it('is a four-slot sentence of 2,352 combinations', () => {
-    expect(ACCUSATION_COMBINATIONS).toBe(2352);
+  it('is a four-slot sentence of 2,688 combinations', () => {
+    expect(ACCUSATION_COMBINATIONS).toBe(2688);
     expect(1 / ACCUSATION_COMBINATIONS).toBeLessThan(0.0005);
   });
 });
@@ -206,7 +233,7 @@ describe('the chokepoints', () => {
     expect(isSolvable(['hatch'])).toBe(false);
   });
 
-  it('rests on eight irreducible pieces of evidence, in four spines', () => {
+  it('rests on ten irreducible pieces of evidence, in five spines', () => {
     // Computed, not hand-written. If an edit makes the case rest on more
     // evidence than this, or on less, that is a design change and this test is
     // the thing that should say so.
@@ -214,21 +241,52 @@ describe('the chokepoints', () => {
     //   the housekeeper   glyphs -> ledger -> scratch, hatch
     //   the hour          candle
     //   the motive        safe -> will
-    //   the architecture  sheets
+    //   the architecture  sheets -> register
+    //   her own hand      glyphs -> token
     const mandatory = ([GLYPHS, ...CLUE_IDS] as Prerequisite[]).filter((id) => !isSolvable([id]));
     expect(mandatory.sort()).toEqual(
-      [GLYPHS, 'candle', 'hatch', 'ledger', 'safe', 'scratch', 'sheets', 'will'].sort(),
+      [GLYPHS, 'candle', 'hatch', 'ledger', 'register', 'safe', 'scratch', 'sheets', 'token', 'will'].sort(),
     );
+  });
+
+  it('cannot be solved without the token, which is the only thing that names her', () => {
+    // The scratched slot says a scene was erased. On its own it does not say
+    // whose. Before the token was citable this was the hole in the case.
+    expect(isSolvable(['token'])).toBe(false);
   });
 
   it('leaves seven clues optional, so two routes can reach the same conclusion', () => {
     const optional = ([GLYPHS, ...CLUE_IDS] as Prerequisite[]).filter((id) => isSolvable([id]));
     expect(optional).toHaveLength(7);
-    // The floor register is the proof that alternates are real: it was
-    // mandatory until Rauch could also be placed in the study by the plans
-    // plus the emptied safe.
-    expect(optional).toContain('register');
+    // The motive is the proof that alternates are real: the disinheritance
+    // reads either against the valuation or against the two tickets.
+    expect(optional).toContain('valuation');
+    expect(optional).toContain('tickets');
     expect(FINDINGS.some((f) => f.proofs.length > 1)).toBe(true);
+  });
+});
+
+/* ------------------------------------------------------- the architecture */
+
+describe('the house', () => {
+  it('draws every sightline between places that exist', () => {
+    for (const [a, b] of SIGHTLINES) {
+      expect([...ACCUSABLE_LOCATIONS, 'augustes-room', 'theodoras-room', 'austras-room', 'landing', 'off-site']).toContain(a);
+      expect([...ACCUSABLE_LOCATIONS, 'augustes-room', 'theodoras-room', 'austras-room', 'landing', 'off-site']).toContain(b);
+      expect(a).not.toBe(b);
+    }
+  });
+
+  it('puts the terrace over the conservatory, which is the whole of Rauch’s problem', () => {
+    expect(canObserve('terrace', 'conservatory')).toBe(true);
+    expect(TRUTH.auguste[HOUR_OF_DEATH]).toBe('conservatory');
+  });
+
+  it('does not connect the bonded cellar to anywhere', () => {
+    for (const where of ACCUSABLE_LOCATIONS) {
+      if (where === 'cellar') continue;
+      expect(canObserve('cellar', where)).toBe(false);
+    }
   });
 });
 
@@ -284,9 +342,14 @@ describe('the testimony', () => {
     expect(omissionsOf('austra')).toEqual([HOUR_OF_DEATH]);
   });
 
-  it('has Theodora and Rauch each lie about the three slots that matter', () => {
+  it('has Theodora lie about the three slots that matter', () => {
     expect(liesOf('theodora')).toEqual(['10:20', '11:00', '11:40']);
-    expect(liesOf('rauch')).toEqual(['10:20', '11:00', '11:40']);
+  });
+
+  it('has Rauch lie about five, because he keeps putting himself on the terrace', () => {
+    // He really was up there at 9:00 — and then claims the drawing room for it,
+    // because admitting the terrace early is admitting he knows the way up.
+    expect(liesOf('rauch')).toEqual(['9:00', '9:40', '10:20', '11:00', '11:40']);
   });
 
   it('has Theodora and Rauch agree about 10:20, which is false for both', () => {
