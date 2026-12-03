@@ -449,10 +449,11 @@ export const CLUES: Readonly<Record<ClueId, Clue>> = {
   },
   'frame-date': {
     id: 'frame-date',
-    name: "The ballroom painting's frame date",
+    name: 'The ceiling cartouche',
     room: 'soiree',
     requires: [],
-    establishes: 'The painting was paid for in the year of the scuttlings.',
+    establishes:
+      'The Long Room ceiling was painted and paid for in the year of the scuttlings, and dated in gold where the room could see it.',
   },
   'company-record': {
     id: 'company-record',
