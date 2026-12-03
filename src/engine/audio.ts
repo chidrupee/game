@@ -44,6 +44,8 @@ const BEDS: Readonly<Record<RoomId, Bed | null>> = {
 };
 
 const loaded = new Map<RoomId, Howl>();
+/** Beds whose file could not be loaded. Asked for once, then left alone. */
+const missing = new Set<RoomId>();
 let current: RoomId | null = null;
 let unlocked = false;
 
@@ -64,10 +66,18 @@ export function unlockAudio(): void {
 
 function bedFor(room: RoomId): Howl | null {
   const def = BEDS[room];
-  if (!def) return null;
+  if (!def || missing.has(room)) return null;
   const existing = loaded.get(room);
   if (existing) return existing;
   const howl = new Howl({ src: [def.src], loop: true, volume: 0, html5: false });
+  // A bed that is not there yet must not be an error. The rooms are built
+  // before the audio is chosen, so a missing file leaves the room silent and
+  // is never retried — without this, Howler logs on every entry to the room.
+  howl.once('loaderror', () => {
+    missing.add(room);
+    loaded.delete(room);
+    howl.unload();
+  });
   loaded.set(room, howl);
   return howl;
 }
@@ -152,6 +162,7 @@ export function disposeAudio(): void {
   for (const howl of foleyCache.values()) howl.unload();
   loaded.clear();
   foleyCache.clear();
+  missing.clear();
   current = null;
 }
 

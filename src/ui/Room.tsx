@@ -7,7 +7,7 @@
  * *presentation* of this component and not one line of what it does.
  */
 
-import { useMemo, useState } from 'react';
+import { Suspense, lazy, useMemo, useState } from 'react';
 import {
   CLUES,
   GLYPHS,
@@ -28,6 +28,14 @@ import {
 import { CASE_NOTES } from '@/game/people';
 import { canRead, hasExamined, useGame } from '@/game/store';
 import { Panel, Rule, SmallCaps, Thing } from './atoms';
+/**
+ * three.js is 680 kB and exactly one room needs it. Loading it lazily means
+ * the title screen and the four prose rooms never fetch it at all, and the
+ * corridor pays for it once, on entry.
+ */
+const CorridorView = lazy(() =>
+  import('@/three/CorridorView').then((m) => ({ default: m.CorridorView })),
+);
 
 export function Room({ room }: { room: RoomId }) {
   const chrome = ROOM_CHROME[room];
@@ -84,6 +92,31 @@ export function Room({ room }: { room: RoomId }) {
           </p>
         )}
       </header>
+
+      {/* The first room to exist in three dimensions. The others are still
+          prose, and the game does not care which is which: both call the same
+          openObject, so a room can be built without touching the mystery. */}
+      {room === 'corridor' ? (
+        <div className="mt-8">
+          <Suspense
+            fallback={
+              <div className="grid h-[60vh] min-h-[380px] w-full place-items-center border border-current/15 text-xs smallcaps uppercase opacity-40">
+                The corridor is being drawn
+              </div>
+            }
+          >
+          <CorridorView
+            onPick={(p) => {
+              if (p.pick === 'leak') {
+                if (p.leakId) mark(p.leakId);
+              } else if (p.pick !== 'figure') {
+                openObject(p.pick);
+              }
+            }}
+          />
+          </Suspense>
+        </div>
+      ) : null}
 
       <Rule className="my-8" />
 

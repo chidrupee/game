@@ -17,9 +17,11 @@ export default defineConfig({
     target: 'es2022',
     rollupOptions: {
       output: {
-        // Split the 3D stack out when it actually lands. Naming the chunks
-        // before anything imports them produced an empty `three` chunk and a
-        // 140 kB `r3f` chunk that nothing on the page ever fetched.
+        // No manual chunking. The corridor is loaded with a dynamic import,
+        // and Rollup's own split keeps three.js inside that async chunk.
+        // Naming `three` in manualChunks instead promoted it to a chunk the
+        // entry HTML preloads, which downloaded 680 kB on the title screen —
+        // the exact cost the lazy import exists to avoid.
         manualChunks: undefined,
       },
     },
