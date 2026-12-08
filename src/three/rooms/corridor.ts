@@ -16,45 +16,12 @@
  * so no re-render can undo the dressing.
  */
 
-import {
-  BoxGeometry,
-  CylinderGeometry,
-  Group,
-  Mesh,
-  MeshBasicMaterial,
-  Object3D,
-  PlaneGeometry,
-  SphereGeometry,
-  type BufferGeometry,
-} from 'three';
-import type { ObjectId } from '@/game/mystery';
-
-/** Anything the player can click carries this. The scene reads it on hit. */
-export interface Pickable {
-  readonly pick: ObjectId | 'leak' | 'figure';
-  readonly label: string;
-  readonly leakId?: string;
-}
+import { BoxGeometry, Group, PlaneGeometry } from 'three';
+import { disposeBuild, figure, mesh, rand, type Pickable, type RoomBuild } from '../kit';
 
 const LENGTH = 34;
 const WIDTH = 4.4;
 const HEIGHT = 3.4;
-
-/**
- * A throwaway material. The dresser disposes every one of these on contact —
- * but it blends the room's tint *toward* the base colour rather than replacing
- * it, so the 15% that survives is what keeps a wall from reading as the same
- * surface as a floor. Build in tonal values, not colours.
- */
-function scratch(value: number): MeshBasicMaterial {
-  return new MeshBasicMaterial({ color: value });
-}
-
-function mesh(geometry: BufferGeometry, name: string, value = 0xffffff): Mesh {
-  const m = new Mesh(geometry, scratch(value));
-  m.name = name;
-  return m;
-}
 
 /** The corridor's tonal scale, lightest to darkest. */
 const TONE = {
@@ -66,49 +33,12 @@ const TONE = {
   figure: 0x8d8574,
 } as const;
 
-/**
- * A figure: a body, a head with no face, two arms, and whatever it is
- * carrying. Six primitives, because the corridor is painted and a painted
- * person is a silhouette.
- */
-function figure(carrying: 'tray' | 'linen' | 'nothing'): Group {
-  const g = new Group();
-
-  const body = mesh(new CylinderGeometry(0.17, 0.3, 1.15, 10), 'body', TONE.figure);
-  body.position.y = 0.58;
-  g.add(body);
-
-  const head = mesh(new SphereGeometry(0.17, 12, 10), 'head', TONE.figure);
-  head.position.y = 1.32;
-  g.add(head);
-
-  for (const side of [-1, 1]) {
-    const arm = mesh(new CylinderGeometry(0.055, 0.055, 0.62, 7), 'arm', TONE.figure);
-    arm.position.set(side * 0.235, 0.92, carrying === 'nothing' ? 0 : 0.17);
-    arm.rotation.x = carrying === 'nothing' ? 0 : -Math.PI / 2.6;
-    g.add(arm);
-  }
-
-  if (carrying === 'tray') {
-    const tray = mesh(new BoxGeometry(0.52, 0.035, 0.34), 'tray', TONE.panel);
-    tray.position.set(0, 0.86, 0.38);
-    g.add(tray);
-  }
-  if (carrying === 'linen') {
-    const linen = mesh(new BoxGeometry(0.38, 0.26, 0.3), 'linen', TONE.ceiling);
-    linen.position.set(0, 0.95, 0.34);
-    g.add(linen);
-  }
-
-  return g;
-}
-
 /** A line of marks under a panel. Austra's notation, as geometry. */
 function glyphLine(count: number, seed: number): Group {
   const g = new Group();
   for (let i = 0; i < count; i += 1) {
     // Deterministic, so the walls do not reshuffle on every mount.
-    const r = Math.abs(Math.sin((seed + 1) * (i + 1) * 12.9898)) % 1;
+    const r = rand(seed, i);
     const tall = r > 0.62;
     const mark = mesh(new BoxGeometry(0.035, tall ? 0.13 : 0.07, 0.012), 'glyph', TONE.figure);
     mark.position.set(i * 0.075, tall ? 0 : -0.02, 0);
@@ -155,17 +85,11 @@ function panel(entry: Pickable, index: number, side: -1 | 1): Group {
   return g;
 }
 
-export interface CorridorBuild {
-  readonly root: Object3D;
-  /** Walk the length of it. The camera rides this. */
-  readonly length: number;
-}
-
 /**
  * Build the corridor. `entries` are laid along the walls in order, alternating
  * sides, so the room's contents come from the game rather than from here.
  */
-export function buildCorridor(entries: readonly Pickable[]): CorridorBuild {
+export function buildCorridor(entries: readonly Pickable[]): RoomBuild {
   const root = new Group();
   root.name = 'corridor';
 
@@ -233,12 +157,16 @@ export function buildCorridor(entries: readonly Pickable[]): CorridorBuild {
   walking.rotation.y = Math.PI + 0.9;
   root.add(walking);
 
-  return { root, length: LENGTH };
+  return {
+    root,
+    range: [-LENGTH / 2 + 3, LENGTH / 2 - 3],
+    eye: 1.62,
+    start: -LENGTH / 2 + 3,
+    lookY: 1.5,
+    fov: 58,
+    sky: 0xe6e0d2,
+  };
 }
 
-/** Free everything the build allocated. Materials belong to the dresser. */
-export function disposeCorridor(root: Object3D): void {
-  root.traverse((node) => {
-    if (node instanceof Mesh) node.geometry.dispose();
-  });
-}
+/** Kept for the tests, which free what they build. */
+export const disposeCorridor = disposeBuild;

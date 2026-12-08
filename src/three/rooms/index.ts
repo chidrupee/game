@@ -1,0 +1,27 @@
+/**
+ * The registry.
+ *
+ * A room becomes three-dimensional by appearing here. Everything else — the
+ * clue list, the leaks, the journal, the case — neither knows nor cares which
+ * rooms are built, so they can land one at a time without a migration.
+ */
+
+import type { RoomId } from '@/game/mystery';
+import type { RoomBuilder } from '../kit';
+import { buildCorridor } from './corridor';
+import { buildBulb } from './bulb';
+
+export const BUILDERS: Partial<Record<RoomId, RoomBuilder>> = {
+  corridor: buildCorridor,
+  bulb: buildBulb,
+};
+
+/** How to move, in this room's own terms. */
+export const HINTS: Partial<Record<RoomId, string>> = {
+  corridor: 'Scroll or arrow keys to walk · click a panel',
+  bulb: 'Scroll or arrow keys to lean in · click what is on the table',
+};
+
+export function builderFor(room: RoomId): RoomBuilder | null {
+  return BUILDERS[room] ?? null;
+}

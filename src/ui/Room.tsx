@@ -16,6 +16,7 @@ import {
   type ObjectId,
   type RoomId,
 } from '@/game/mystery';
+import { isBuilt } from '@/three/built';
 import {
   GLYPH_LESSON,
   OBJECT_NAMES,
@@ -33,9 +34,7 @@ import { Panel, Rule, SmallCaps, Thing } from './atoms';
  * the title screen and the four prose rooms never fetch it at all, and the
  * corridor pays for it once, on entry.
  */
-const CorridorView = lazy(() =>
-  import('@/three/CorridorView').then((m) => ({ default: m.CorridorView })),
-);
+const RoomView = lazy(() => import('@/three/RoomView').then((m) => ({ default: m.RoomView })));
 
 export function Room({ room }: { room: RoomId }) {
   const chrome = ROOM_CHROME[room];
@@ -96,7 +95,7 @@ export function Room({ room }: { room: RoomId }) {
       {/* The first room to exist in three dimensions. The others are still
           prose, and the game does not care which is which: both call the same
           openObject, so a room can be built without touching the mystery. */}
-      {room === 'corridor' ? (
+      {isBuilt(room) ? (
         <div className="mt-8">
           <Suspense
             fallback={
@@ -105,7 +104,8 @@ export function Room({ room }: { room: RoomId }) {
               </div>
             }
           >
-          <CorridorView
+          <RoomView
+            room={room}
             onPick={(p) => {
               if (p.pick === 'leak') {
                 if (p.leakId) mark(p.leakId);

@@ -13,7 +13,8 @@ import { Mesh, type Material } from 'three';
 import { OBJECT_NAMES, objectsIn } from '@/game/discovery';
 import { OMITTED, type ObjectId } from '@/game/mystery';
 import { dress, dressAsLeak, isDressed, undress } from '@/engine/dress';
-import { buildCorridor, disposeCorridor, type Pickable } from './corridor';
+import { buildCorridor, disposeCorridor } from './corridor';
+import type { Pickable } from '../kit';
 
 const entries = (): Pickable[] =>
   objectsIn('corridor').map((id: ObjectId) => ({ pick: id, label: OBJECT_NAMES[id].corridor }));
