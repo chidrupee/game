@@ -12,7 +12,7 @@
 
 import type { RoomId } from '@/game/mystery';
 
-export const BUILT_ROOMS: readonly RoomId[] = ['corridor', 'bulb', 'desert', 'hall'];
+export const BUILT_ROOMS: readonly RoomId[] = ['corridor', 'bulb', 'desert', 'hall', 'soiree'];
 
 export function isBuilt(room: RoomId): boolean {
   return BUILT_ROOMS.includes(room);

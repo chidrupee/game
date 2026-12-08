@@ -186,8 +186,15 @@ export function buildHall(entries: readonly Pickable[]): RoomBuild {
     const side = i % 2 === 0 ? -1 : 1;
     s.position.set(side * (WIDTH / 2 - 1.5), 0, -14.5 + i * 3.6);
     root.add(s);
-
   }
+
+  // And one more, seated, apart from the rest, facing back down the hall at
+  // the other nine. Nobody in the game remarks on it.
+  const watcher = statue(21, true);
+  watcher.position.set(-WIDTH / 2 + 2.6, 0, -2.4);
+  watcher.rotation.y = -0.6;
+  be(watcher, 'watchers-chair');
+  root.add(watcher);
 
   // The fountain: a basin with no outlet you can see.
   const fountain = new Group();
