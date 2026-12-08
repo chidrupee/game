@@ -80,6 +80,18 @@ export const ROOM_LOOKS: Readonly<Record<RoomId, RoomLook>> = {
 
 const OUTLINE_TAG = '__dressOutline';
 
+/**
+ * Set `userData[NO_OUTLINE] = true` on a mesh the dresser must not give an
+ * inverted hull.
+ *
+ * Outlines work by drawing a slightly larger copy of the mesh with back faces
+ * only. That is exactly wrong for anything the camera is *inside*: a sky dome
+ * gets a hull marginally bigger than itself, drawn back-face-only in the
+ * outline colour, which is a black sphere wrapped around the player. The
+ * desert rendered as a solid black rectangle until this existed.
+ */
+export const NO_OUTLINE = '__dressNoOutline';
+
 interface Dressed {
   readonly created: Material[];
   readonly outlines: Mesh[];
@@ -150,7 +162,7 @@ export function dress(root: Object3D, room: RoomId): void {
       if (old) disposeWithTextures(old);
     }
 
-    if (look.outline > 0 && !(node instanceof SkinnedMesh)) {
+    if (look.outline > 0 && !node.userData[NO_OUTLINE] && !(node instanceof SkinnedMesh)) {
       if (!node.geometry.boundingSphere) node.geometry.computeBoundingSphere();
       const radius = node.geometry.boundingSphere?.radius ?? 1;
       const hull = new Mesh(

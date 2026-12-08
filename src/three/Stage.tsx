@@ -15,7 +15,7 @@ import { Color, Fog, Group, MathUtils, type Object3D } from 'three';
 import { OBJECT_NAMES, leaksIn, objectsIn } from '@/game/discovery';
 import type { ObjectId, RoomId } from '@/game/mystery';
 import { dress, dressAsLeak, undress } from '@/engine/dress';
-import { disposeBuild, type Pickable, type RoomBuild, type RoomBuilder } from './kit';
+import { disposeBuild, leakProp, type Pickable, type RoomBuild, type RoomBuilder } from './kit';
 
 function Dolly({ build, target }: { build: RoomBuild; target: number }) {
   const { camera } = useThree();
@@ -88,11 +88,13 @@ function Scene({
   useLayoutEffect(() => {
     const group = leakHost.current;
     if (!group) return;
+    const build = built;
     const made: Object3D[] = [];
     for (const [i, leak] of leaksIn(room).entries()) {
-      const piece = builder([{ pick: 'leak', label: leak.object, leakId: leak.id }]).root;
-      piece.scale.setScalar(0.07);
-      piece.position.set(i % 2 === 0 ? -1.4 : 1.4, 0.55, -5 + i * 7);
+      const piece = leakProp({ pick: 'leak', label: leak.object, leakId: leak.id });
+      // Far enough ahead to be seen whole. At arm's length a leak fills the
+      // frame and reads as a bug rather than as something out of place.
+      piece.position.set(i % 2 === 0 ? -1.25 : 1.25, 0, build.start + 4.6 + i * 3.2);
       dressAsLeak(piece, leak.from, room);
       group.add(piece);
       made.push(piece);
@@ -104,7 +106,7 @@ function Scene({
         piece.removeFromParent();
       }
     };
-  }, [room, builder]);
+  }, [room, builder, built]);
 
   const handle = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
@@ -122,10 +124,13 @@ function Scene({
 
   return (
     <>
-      {/* The flat rooms take no light by design; these are for the leaks,
-          which are not flat and would otherwise render black. */}
-      <ambientLight intensity={1.3} />
-      <directionalLight position={[3, 6, 2]} intensity={0.8} />
+      {/* Toon materials quantise brightness, so anything much over 1.0 of
+          combined light pins every band to white and the room turns into a
+          silhouette on paper. The desert washed out completely at 1.3. The
+          flat rooms ignore this entirely; it is here for the shaded ones and
+          for the leaks, which would otherwise render black. */}
+      <ambientLight intensity={0.58} />
+      <directionalLight position={[4, 7, -3]} intensity={0.5} />
       <Air build={built} />
       <group onClick={handle}>
         <primitive object={built.root} />

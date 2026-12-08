@@ -151,6 +151,40 @@ export function flute(tone = 0xffffff): Group {
   return g;
 }
 
+/**
+ * A leaked object.
+ *
+ * Small, odd, and the same shape in every room — because what makes a leak
+ * legible is not its silhouette but its *material*: it is dressed in another
+ * account's look by `dressAsLeak`, so it stands in this room wearing the
+ * shading of somewhere else.
+ *
+ * It exists because the stage first built leaks by calling the room's own
+ * builder at 0.07 scale. That is survivable for a thirty-metre corridor and
+ * absurd for a desert four hundred metres across: the desert's leak was a
+ * twenty-nine-metre slab of another room parked beside the camera, which is
+ * what was greying out the whole view.
+ */
+export function leakProp(entry: Pickable): Group {
+  const g = new Group();
+
+  const plinth = mesh(new BoxGeometry(0.34, 0.06, 0.34), 'leak-plinth', 0xcfc7b4);
+  plinth.position.y = 0.03;
+  g.add(plinth);
+
+  const body = mesh(new CylinderGeometry(0.11, 0.15, 0.26, 7), 'leak-body', 0xe4dccb);
+  body.position.y = 0.19;
+  g.add(body);
+
+  const cap = mesh(new SphereGeometry(0.09, 10, 8), 'leak-cap', 0xffffff);
+  cap.position.y = 0.36;
+  g.add(cap);
+
+  pickable(g, entry);
+  for (const child of g.children) pickable(child, entry);
+  return g;
+}
+
 /** Free every geometry a builder allocated. Materials belong to the dresser. */
 export function disposeBuild(root: Object3D): void {
   root.traverse((node) => {
