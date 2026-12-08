@@ -11,11 +11,13 @@ import type { RoomBuilder } from '../kit';
 import { buildCorridor } from './corridor';
 import { buildBulb } from './bulb';
 import { buildDesert } from './desert';
+import { buildHall } from './hall';
 
 export const BUILDERS: Partial<Record<RoomId, RoomBuilder>> = {
   corridor: buildCorridor,
   bulb: buildBulb,
   desert: buildDesert,
+  hall: buildHall,
 };
 
 /** How to move, in this room's own terms. */
@@ -23,6 +25,7 @@ export const HINTS: Partial<Record<RoomId, string>> = {
   corridor: 'Scroll or arrow keys to walk · click a panel',
   bulb: 'Scroll or arrow keys to lean in · click what is on the table',
   desert: 'Scroll or arrow keys to walk out · click a trunk to read it',
+  hall: 'Scroll or arrow keys to walk the hall · click the fountain, a statue, the floor',
 };
 
 export function builderFor(room: RoomId): RoomBuilder | null {

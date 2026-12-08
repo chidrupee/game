@@ -43,11 +43,21 @@ flat painting adds no new copyright, so the reproductions are free too.
 No artwork in this game is machine-generated. That is a standing constraint,
 not a preference.
 
+The files themselves are not in this repository. `public/paintings/README.md`
+lists what to download and where each one hangs; until they are there, the
+frames in the hall hang with a plate naming the work that belongs in them,
+which is the correct state of an empty frame.
+
 ## Models
+
+Every model in the game so far is built in code, in `src/three/rooms/`, and
+owned by nobody. That includes the statues in the hall: the museum scans that
+would have suited them are CC BY-NC-SA, and the ShareAlike arm travels into
+whatever the dresser does to them, which `src/engine/dress.ts` does a lot of.
 
 | Asset | Source | Licence | Creator | Credited |
 |---|---|---|---|---|
-| _(none yet)_ | | | | |
+| All room geometry | built in `src/three/rooms/` | n/a | — | n/a |
 
 ## Audio
 

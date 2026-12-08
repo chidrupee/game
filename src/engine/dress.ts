@@ -92,6 +92,17 @@ const OUTLINE_TAG = '__dressOutline';
  */
 export const NO_OUTLINE = '__dressNoOutline';
 
+/**
+ * Set `userData[NO_DRESS] = true` on a mesh the dresser must leave alone.
+ *
+ * For the seven paintings in the hall, and nothing else so far. They are
+ * photographs of real works in the public domain, and the dresser's whole job
+ * is to strip a material and re-tint it in the room's palette — which on a
+ * painting means altering the artwork. A Titian does not get recoloured to
+ * match the marble.
+ */
+export const NO_DRESS = '__dressSkip';
+
 interface Dressed {
   readonly created: Material[];
   readonly outlines: Mesh[];
@@ -141,6 +152,7 @@ export function dress(root: Object3D, room: RoomId): void {
 
   root.traverse((node) => {
     if (!(node instanceof Mesh) || node.userData[OUTLINE_TAG]) return;
+    if (node.userData[NO_DRESS]) return;
 
     const previous = Array.isArray(node.material) ? node.material : [node.material];
     const source = previous[0];

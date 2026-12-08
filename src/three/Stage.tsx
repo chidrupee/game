@@ -164,10 +164,12 @@ export function Stage({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowUp' || e.key === 'w') step(2.4);
-      if (e.key === 'ArrowDown' || e.key === 's') step(-2.4);
+      if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown' && e.key !== 'w' && e.key !== 's') return;
+      // Walking the room must not also scroll the page out from under it.
+      e.preventDefault();
+      step(e.key === 'ArrowUp' || e.key === 'w' ? 2.4 : -2.4);
     };
-    window.addEventListener('keydown', onKey);
+    window.addEventListener('keydown', onKey, { passive: false });
     return () => window.removeEventListener('keydown', onKey);
   });
 
