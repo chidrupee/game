@@ -11,30 +11,182 @@
 
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
+import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing';
 import { Color, Fog, Group, MathUtils, type Object3D } from 'three';
-import { OBJECT_NAMES, leaksIn, objectsIn } from '@/game/discovery';
-import type { ObjectId, RoomId } from '@/game/mystery';
+import type { Leak } from '@/game/discovery';
+import type { RoomId } from '@/game/mystery';
 import { dress, dressAsLeak, undress } from '@/engine/dress';
-import { disposeBuild, leakProp, type Pickable, type RoomBuild, type RoomBuilder } from './kit';
+import {
+  disposeBuild,
+  leakProp,
+  type Lights,
+  type Pickable,
+  type RoomBuild,
+  type RoomBuilder,
+} from './kit';
 
-function Dolly({ build, target }: { build: RoomBuild; target: number }) {
+/**
+ * What the player is doing with the keyboard and the mouse.
+ *
+ * Held in a ref and mutated, never in state: a key going down must not cause
+ * React to re-render the room, and the look angles change every frame.
+ */
+interface Controls {
+  keys: Set<string>;
+  /** Where the mouse has dragged the view to. The walker damps toward these. */
+  yaw: number;
+  pitch: number;
+  /** Set once a pointer has moved far enough to be a look rather than a click. */
+  dragged: boolean;
+  /**
+   * Metres the wheel has asked for since the last frame, along where you face.
+   *
+   * Accumulated rather than applied directly, because a trackpad fires wheel
+   * events faster than frames and the last one would win. This is a laptop
+   * game before it is anything else, so two fingers has to walk.
+   */
+  nudge: number;
+}
+
+const WALK = 3.1; // metres per second
+const TURN = 2.2; // radians of damping per second
+
+/**
+ * The camera, walked.
+ *
+ * Movement is camera-relative and on two axes: forward and back along where
+ * you are facing, and strafing across it. The room says how far it will let
+ * you go in each — `range` along z and `span` across x — and a room that
+ * names no span keeps the old behaviour of a rail down the middle.
+ */
+function Walker({
+  build,
+  controls,
+  onCross,
+}: {
+  build: RoomBuild;
+  controls: React.MutableRefObject<Controls>;
+  /** Called once when the player walks within reach of a door. */
+  onCross?: (room: string) => void;
+}) {
   const { camera } = useThree();
-  const at = useRef(build.start);
+  const at = useRef({ x: 0, z: build.start });
+  const look = useRef({ yaw: 0, pitch: 0 });
+  // Latched, so arriving at a door fires once and not sixty times a second.
+  const crossed = useRef(false);
 
-  // The room decides the lens, not the Canvas default.
+  // A new room is a new floor to stand on. Without this the camera keeps the
+  // last room's corner and can start inside a wall.
   useLayoutEffect(() => {
+    at.current = { x: 0, z: build.start };
+    look.current = { yaw: 0, pitch: 0 };
+    controls.current.yaw = 0;
+    controls.current.pitch = 0;
     if ('fov' in camera) {
       camera.fov = build.fov;
       camera.updateProjectionMatrix();
     }
-  }, [camera, build]);
+  }, [camera, build, controls]);
 
   useFrame((_, delta) => {
-    at.current = MathUtils.damp(at.current, target, 2.4, delta);
-    camera.position.set(0, build.eye, at.current);
-    camera.lookAt(0, build.lookY, at.current + 4);
+    const c = controls.current;
+    const held = c.keys;
+
+    look.current.yaw = MathUtils.damp(look.current.yaw, c.yaw, TURN, delta);
+    look.current.pitch = MathUtils.damp(look.current.pitch, c.pitch, TURN, delta);
+    const { yaw, pitch } = look.current;
+
+    let forward = (held.has('forward') ? 1 : 0) - (held.has('back') ? 1 : 0);
+    let strafe = (held.has('right') ? 1 : 0) - (held.has('left') ? 1 : 0);
+    if (forward !== 0 || strafe !== 0) {
+      // Normalised, so walking a diagonal is not faster than walking a wall.
+      const length = Math.hypot(forward, strafe);
+      forward /= length;
+      strafe /= length;
+      const sin = Math.sin(yaw);
+      const cos = Math.cos(yaw);
+      const by = WALK * delta;
+      at.current.x += (forward * sin + strafe * cos) * by;
+      at.current.z += (forward * cos - strafe * sin) * by;
+    }
+
+    if (c.nudge !== 0) {
+      at.current.x += Math.sin(yaw) * c.nudge;
+      at.current.z += Math.cos(yaw) * c.nudge;
+      c.nudge = 0;
+    }
+
+    const [near, far] = build.range;
+    const [left, right] = build.span ?? [0, 0];
+    at.current.z = MathUtils.clamp(at.current.z, near, far);
+    at.current.x = MathUtils.clamp(at.current.x, left, right);
+
+    const { x, z } = at.current;
+    camera.position.set(x, build.eye, z);
+    camera.lookAt(x + Math.sin(yaw) * 4, build.lookY + pitch * 4, z + Math.cos(yaw) * 4);
+
+    if (!onCross || crossed.current) return;
+    for (const door of build.thresholds ?? []) {
+      if (Math.hypot(door.x - x, door.z - z) > door.within) continue;
+      crossed.current = true;
+      onCross(door.to);
+      return;
+    }
   });
 
+  return null;
+}
+
+/**
+ * The light the five rooms shipped with.
+ *
+ * Kept as the fallback rather than deleted: it is what makes a leak legible
+ * in a room that has gone dramatic, and it is what an untouched room expects.
+ */
+const FLAT: Lights = {
+  ambient: 0.58,
+  key: { colour: 0xffffff, intensity: 0.5, at: [4, 7, -3] },
+};
+
+/** The room's light, declared by the room and rendered here. */
+function Lamps({ lights }: { lights: Lights }) {
+  return (
+    <>
+      <ambientLight intensity={lights.ambient} color={lights.ambientColour ?? 0xffffff} />
+      {lights.hemisphere ? (
+        <hemisphereLight
+          args={[lights.hemisphere.sky, lights.hemisphere.ground, lights.hemisphere.intensity]}
+        />
+      ) : null}
+      <directionalLight
+        position={lights.key.at as unknown as [number, number, number]}
+        intensity={lights.key.intensity}
+        color={lights.key.colour}
+      />
+      {lights.rim ? (
+        <directionalLight
+          position={lights.rim.at as unknown as [number, number, number]}
+          intensity={lights.rim.intensity}
+          color={lights.rim.colour}
+        />
+      ) : null}
+    </>
+  );
+}
+
+/** The room's own motion, if it has any. */
+function Motion({ build }: { build: RoomBuild }) {
+  // Reused, not rebuilt: this runs sixty times a second and a fresh array
+  // each frame is sixty throwaway allocations a second for nothing.
+  const eye = useRef<number[]>([0, 0, 0]);
+  useFrame((state, delta) => {
+    if (!build.tick) return;
+    const { x, y, z } = state.camera.position;
+    eye.current[0] = x;
+    eye.current[1] = y;
+    eye.current[2] = z;
+    build.tick(state.clock.elapsedTime, delta, eye.current);
+  });
   return null;
 }
 
@@ -51,26 +203,40 @@ function Air({ build }: { build: RoomBuild }) {
   return null;
 }
 
+/** Climb from whatever was hit to the thing that calls itself pickable. */
+function climb(from: Object3D): [Object3D, Pickable] | null {
+  let node: Object3D | null = from;
+  while (node) {
+    const data = node.userData as Partial<Pickable>;
+    if (data.pick) return [node, data as Pickable];
+    node = node.parent;
+  }
+  return null;
+}
+
 function Scene({
   room,
   builder,
+  entries,
+  leaks,
   onPick,
-  target,
+  onHover,
+  onCross,
+  controls,
   onReady,
 }: {
+  /** Whose look this space wears. The hub wears the true room's. */
   room: RoomId;
   builder: RoomBuilder;
+  entries: readonly Pickable[];
+  leaks: readonly Leak[];
   onPick: (p: Pickable) => void;
-  target: number;
+  onHover: (label: string | null) => void;
+  onCross?: (room: string) => void;
+  controls: React.MutableRefObject<Controls>;
   onReady: (b: RoomBuild) => void;
 }) {
-  const built = useMemo(() => {
-    const entries: Pickable[] = objectsIn(room).map((id: ObjectId) => ({
-      pick: id,
-      label: OBJECT_NAMES[id][room],
-    }));
-    return builder(entries);
-  }, [room, builder]);
+  const built = useMemo(() => builder(entries), [builder, entries]);
 
   useEffect(() => onReady(built), [built, onReady]);
 
@@ -90,7 +256,7 @@ function Scene({
     if (!group) return;
     const build = built;
     const made: Object3D[] = [];
-    for (const [i, leak] of leaksIn(room).entries()) {
+    for (const [i, leak] of leaks.entries()) {
       const piece = leakProp({ pick: 'leak', label: leak.object, leakId: leak.id });
       // Far enough ahead to be seen whole. At arm's length a leak fills the
       // frame and reads as a bug rather than as something out of place.
@@ -106,85 +272,229 @@ function Scene({
         piece.removeFromParent();
       }
     };
-  }, [room, builder, built]);
+  }, [room, leaks, built]);
 
   const handle = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
-    // Climb until something says it is pickable.
-    let node: Object3D | null = e.object;
-    while (node) {
-      const data = node.userData as Partial<Pickable>;
-      if (data.pick) {
-        onPick(data as Pickable);
-        return;
-      }
-      node = node.parent;
-    }
+    // A drag is a look, not a click. Without this, turning to face something
+    // also opens whatever happened to be under the pointer when you let go.
+    if (controls.current.dragged) return;
+    const found = climb(e.object);
+    if (found) onPick(found[1]);
   };
+
+  /**
+   * What the pointer is over, lifted a centimetre and a half.
+   *
+   * The rooms were unreadable to a newcomer before this: nothing answered the
+   * pointer, so the only way to find out what was clickable was to click the
+   * whole room. The lift is small enough that it reads as the object noticing
+   * you rather than as an animation.
+   */
+  const lifted = useRef<{ node: Object3D; y: number } | null>(null);
+
+  const drop = () => {
+    const was = lifted.current;
+    if (was) was.node.position.y = was.y;
+    lifted.current = null;
+  };
+
+  const enter = (e: ThreeEvent<PointerEvent>) => {
+    e.stopPropagation();
+    const found = climb(e.object);
+    if (!found) return;
+    const [node, data] = found;
+    if (lifted.current?.node === node) return;
+    drop();
+    lifted.current = { node, y: node.position.y };
+    node.position.y += 0.015;
+    onHover(data.label);
+    document.body.style.cursor = 'pointer';
+  };
+
+  const leave = () => {
+    drop();
+    onHover(null);
+    document.body.style.cursor = '';
+  };
+
+  // Hovering is a pointer position, not a React concern; and the cursor must
+  // not be left as a pointer by a room that unmounts under the mouse.
+  useEffect(() => () => {
+    document.body.style.cursor = '';
+  }, []);
 
   return (
     <>
-      {/* Toon materials quantise brightness, so anything much over 1.0 of
-          combined light pins every band to white and the room turns into a
-          silhouette on paper. The desert washed out completely at 1.3. The
-          flat rooms ignore this entirely; it is here for the shaded ones and
-          for the leaks, which would otherwise render black. */}
-      <ambientLight intensity={0.58} />
-      <directionalLight position={[4, 7, -3]} intensity={0.5} />
+      <Lamps lights={built.lights ?? FLAT} />
+      {built.glow ? (
+        <EffectComposer>
+          {/* Only the brightest pixels: candle flames, the bare bulb, the cut
+              glass, the water. A threshold low enough to catch a lit wall
+              turns the whole room into fog. */}
+          <Bloom
+            mipmapBlur
+            intensity={built.glow.strength}
+            luminanceThreshold={0.86}
+            luminanceSmoothing={0.3}
+          />
+          <Vignette eskil={false} offset={0.28} darkness={built.glow.vignette} />
+        </EffectComposer>
+      ) : null}
       <Air build={built} />
-      <group onClick={handle}>
+      <Motion build={built} />
+      <group onClick={handle} onPointerOver={enter} onPointerOut={leave}>
         <primitive object={built.root} />
       </group>
       <group ref={leakHost} />
-      <Dolly build={built} target={target} />
+      <Walker build={built} controls={controls} onCross={onCross} />
     </>
   );
 }
 
+/** Which of the four walking keys a key event means, if any. */
+const KEYMAP: Readonly<Record<string, string>> = {
+  ArrowUp: 'forward',
+  ArrowDown: 'back',
+  ArrowLeft: 'left',
+  ArrowRight: 'right',
+  w: 'forward',
+  s: 'back',
+  a: 'left',
+  d: 'right',
+};
+
 export function Stage({
   room,
   builder,
+  entries,
+  leaks = [],
   onPick,
+  onCross,
   hint,
+  children,
 }: {
   room: RoomId;
   builder: RoomBuilder;
+  /** Everything clickable in this space. */
+  entries: readonly Pickable[];
+  /** Objects wearing another room's dress. The hub has none. */
+  leaks?: readonly Leak[];
   onPick: (p: Pickable) => void;
+  /** Walking into a threshold, for the one space that has any. */
+  onCross?: (room: RoomId) => void;
   hint?: string;
+  /** The HUD. Floated over the room rather than laid out beneath it. */
+  children?: React.ReactNode;
 }) {
-  const [build, setBuild] = useState<RoomBuild | null>(null);
-  const [target, setTarget] = useState(0);
+  const [, setBuild] = useState<RoomBuild | null>(null);
+  const [hover, setHover] = useState<string | null>(null);
+  const controls = useRef<Controls>({
+    keys: new Set(),
+    yaw: 0,
+    pitch: 0,
+    dragged: false,
+    nudge: 0,
+  });
 
   useEffect(() => {
-    if (build) setTarget(build.start);
-  }, [build]);
-
-  const [near, far] = build?.range ?? [-12, 12];
-  const step = (by: number) => setTarget((t) => MathUtils.clamp(t + by, near, far));
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown' && e.key !== 'w' && e.key !== 's') return;
+    const c = controls.current;
+    const onDown = (e: KeyboardEvent) => {
+      const which = KEYMAP[e.key];
+      if (!which) return;
       // Walking the room must not also scroll the page out from under it.
       e.preventDefault();
-      step(e.key === 'ArrowUp' || e.key === 'w' ? 2.4 : -2.4);
+      c.keys.add(which);
     };
-    window.addEventListener('keydown', onKey, { passive: false });
-    return () => window.removeEventListener('keydown', onKey);
-  });
+    const onUp = (e: KeyboardEvent) => {
+      const which = KEYMAP[e.key];
+      if (which) c.keys.delete(which);
+    };
+    // A key held down when the tab loses focus would otherwise walk forever.
+    const onBlur = () => c.keys.clear();
+    window.addEventListener('keydown', onDown, { passive: false });
+    window.addEventListener('keyup', onUp);
+    window.addEventListener('blur', onBlur);
+    return () => {
+      window.removeEventListener('keydown', onDown);
+      window.removeEventListener('keyup', onUp);
+      window.removeEventListener('blur', onBlur);
+      c.keys.clear();
+    };
+  }, []);
+
+  // Drag to look. Tracked in a ref so a turn costs no renders.
+  const pressed = useRef<{ x: number; y: number } | null>(null);
+  const start = useRef({ yaw: 0, pitch: 0 });
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    pressed.current = { x: e.clientX, y: e.clientY };
+    start.current = { yaw: controls.current.yaw, pitch: controls.current.pitch };
+    controls.current.dragged = false;
+  };
+
+  const onPointerMove = (e: React.PointerEvent) => {
+    const from = pressed.current;
+    if (!from) return;
+    const dx = e.clientX - from.x;
+    const dy = e.clientY - from.y;
+    // Four pixels of slack, or an ordinary click on a small object reads as a
+    // drag and the object never opens.
+    if (!controls.current.dragged && Math.hypot(dx, dy) < 4) return;
+    controls.current.dragged = true;
+    controls.current.yaw = start.current.yaw - dx * 0.004;
+    controls.current.pitch = MathUtils.clamp(start.current.pitch - dy * 0.0022, -0.5, 0.5);
+  };
+
+  const release = () => {
+    pressed.current = null;
+    // Cleared on the next frame: the click that ends a drag has not fired yet.
+    requestAnimationFrame(() => {
+      controls.current.dragged = false;
+    });
+  };
 
   return (
     <div
-      className="relative h-[58vh] min-h-[360px] w-full cursor-pointer select-none border border-current/15"
-      onWheel={(e) => step(Math.sign(e.deltaY) * 1.2)}
+      className="fixed inset-0 cursor-grab select-none overflow-hidden active:cursor-grabbing"
+      onWheel={(e) => {
+        controls.current.nudge -= Math.sign(e.deltaY) * 0.5;
+      }}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={release}
+      onPointerLeave={release}
     >
       <Canvas camera={{ fov: 58, near: 0.1, far: 400 }} gl={{ antialias: true }} dpr={[1, 2]}>
         <Suspense fallback={null}>
-          <Scene room={room} builder={builder} onPick={onPick} target={target} onReady={setBuild} />
+          <Scene
+            room={room}
+            builder={builder}
+            entries={entries}
+            leaks={leaks}
+            onPick={onPick}
+            onHover={setHover}
+            onCross={onCross as ((room: string) => void) | undefined}
+            controls={controls}
+            onReady={setBuild}
+          />
         </Suspense>
       </Canvas>
-      <p className="pointer-events-none absolute bottom-2 left-3 text-[0.6rem] smallcaps uppercase opacity-40">
-        {hint ?? 'Scroll or arrow keys to move · click to look'}
+      {/* The HUD sits in the same stacking context as the canvas and lets the
+          pointer through except where a control actually is, so floating a
+          panel over the room never costs you the room underneath. */}
+      <div className="pointer-events-none absolute inset-0">{children}</div>
+
+      {/* What the pointer is on, named. Centre-bottom, where the eye already
+          is when it is hunting for something to click. */}
+      {hover ? (
+        <p className="over pointer-events-none absolute bottom-12 left-1/2 -translate-x-1/2 whitespace-nowrap px-3.5 py-1.5 text-[0.72rem] smallcaps uppercase tracking-wide text-[var(--accent)]">
+          {hover}
+        </p>
+      ) : null}
+
+      <p className="over-text pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 text-center text-[0.6rem] smallcaps uppercase opacity-50">
+        {hint ?? 'WASD or arrows to walk \u00b7 drag to look \u00b7 click to examine'}
       </p>
     </div>
   );

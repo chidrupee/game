@@ -41,7 +41,7 @@ export function Ending() {
 
   return (
     <div className="mx-auto max-w-2xl px-6 py-14">
-      <SmallCaps className="text-[0.65rem] uppercase opacity-45">
+      <SmallCaps className="text-[0.65rem] uppercase opacity-65">
         {right ? 'The case holds' : 'The case does not hold'}
       </SmallCaps>
       <h1 className="mt-2 text-4xl font-light tracking-wide">
@@ -88,7 +88,7 @@ export function Ending() {
       </p>
 
       <Panel className="mt-10">
-        <SmallCaps className="text-[0.6rem] uppercase opacity-45">Your case</SmallCaps>
+        <SmallCaps className="text-[0.6rem] uppercase opacity-65">Your case</SmallCaps>
         <p className="mt-3 leading-relaxed">
           You accused {named.name} of killing Auguste Veyle in the{' '}
           {PLACE_NAMES[accusation.where]} at {accusation.when}, on{' '}
@@ -101,7 +101,7 @@ export function Ending() {
         {unproven.length > 0 ? (
           <>
             <Rule className="my-4" />
-            <SmallCaps className="text-[0.6rem] uppercase opacity-45">
+            <SmallCaps className="text-[0.6rem] uppercase opacity-65">
               What you never wrote down
             </SmallCaps>
             <ul className="mt-2 space-y-1">
@@ -123,7 +123,7 @@ export function Ending() {
       <button
         type="button"
         onClick={abandon}
-        className="mt-10 text-xs smallcaps uppercase opacity-40 underline-offset-4 hover:opacity-80 hover:underline"
+        className="mt-10 text-xs smallcaps uppercase opacity-60 underline-offset-4 hover:opacity-80 hover:underline"
       >
         Begin again, knowing
       </button>

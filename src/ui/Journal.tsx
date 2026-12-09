@@ -1,10 +1,12 @@
 /**
- * The journal. Four tabs, and the third one is the game.
+ * The journal. Three tabs, and the second one is the game.
  *
- *   People      the case notes, and each suspect's account hour by hour
  *   Evidence    what is held, and what each piece establishes
  *   Findings    pick a conclusion, hand it evidence, watch the page answer
  *   The Case    the four-part sentence, locked until the case stands up
+ *
+ * Who everybody is lives in the Playbook, not here. This is the room where
+ * you argue; that is the room where you read.
  *
  * The findings tab is deliberately a workbench and not a quiz: nothing is
  * graded until the player presses the pen, the clue list shows everything held
@@ -17,8 +19,6 @@ import {
   ACCUSABLE_LOCATIONS,
   CLUES,
   FINDINGS,
-  ROOMS,
-  ROOM_NARRATOR,
   SLOTS,
   SOLUTION_REQUIRES,
   SUSPECTS,
@@ -28,7 +28,7 @@ import {
   type SuspectId,
 } from '@/game/mystery';
 import { PLACE_NAMES, ROOM_CHROME } from '@/game/discovery';
-import { CASE_NOTES, TESTIMONY } from '@/game/people';
+import { CASE_NOTES } from '@/game/people';
 import {
   blots,
   canAccuse,
@@ -39,18 +39,17 @@ import {
 } from '@/game/store';
 import { Button, Panel, Rule, SmallCaps } from './atoms';
 
-type Tab = 'people' | 'evidence' | 'findings' | 'case';
+type Tab = 'evidence' | 'findings' | 'case';
 
 
 const TABS: readonly { id: Tab; label: string }[] = [
-  { id: 'people', label: 'People' },
   { id: 'evidence', label: 'Evidence' },
   { id: 'findings', label: 'Findings' },
   { id: 'case', label: 'The Case' },
 ];
 
 export function Journal({ onClose }: { onClose: () => void }) {
-  const [tab, setTab] = useState<Tab>('people');
+  const [tab, setTab] = useState<Tab>('evidence');
   const diary = useGame((s) => s.diary);
 
   return (
@@ -77,128 +76,16 @@ export function Journal({ onClose }: { onClose: () => void }) {
               {t.label}
             </button>
           ))}
-          <span className="ml-auto self-center text-[0.65rem] smallcaps uppercase opacity-40">
+          <span className="ml-auto self-center text-[0.65rem] smallcaps uppercase opacity-60">
             {provenIds({ diary }).size} proven &middot; {blots({ diary })} blots
           </span>
         </nav>
 
         <Rule className="my-6" />
 
-        {tab === 'people' ? <People /> : null}
         {tab === 'evidence' ? <Evidence /> : null}
         {tab === 'findings' ? <Findings /> : null}
         {tab === 'case' ? <TheCase /> : null}
-      </div>
-    </div>
-  );
-}
-
-/* ---------------------------------------------------------------- people */
-
-function People() {
-  const [who, setWho] = useState<SuspectId | 'auguste'>('auguste');
-  const visited = useGame((s) => s.visited);
-  const heard = useGame((s) => s.heard);
-  const held = useGame((s) => s.held);
-  const diary = useGame((s) => s.diary);
-  const hear = useGame((s) => s.hear);
-  const note = CASE_NOTES[who];
-  const isSuspect = who !== 'auguste';
-  // The tell is only readable once the player has stood in that person's own
-  // account. Derived from ROOM_NARRATOR rather than matched on prose, so
-  // renaming a room cannot silently lock a case note shut.
-  const theirRoom = ROOMS.find((r) => ROOM_NARRATOR[r] === who);
-  const roomSeen = !isSuspect || (theirRoom !== undefined && visited.includes(theirRoom));
-
-  // A note is written once the case has reached it. The dossiers hold the
-  // whole plot, so shown in full they are a solution sheet.
-  const have = new Set<string>([...held, ...provenIds({ diary })]);
-  const known = (needs: readonly string[] | undefined) =>
-    !needs || needs.every((n) => have.has(n));
-  const written = note.notes.filter((line) => known(line.needs));
-  const unwritten = note.notes.length - written.length;
-
-  return (
-    <div>
-      <div className="flex flex-wrap gap-1">
-        {(['auguste', ...SUSPECTS] as const).map((id) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => setWho(id)}
-            className={[
-              'px-3 py-1.5 text-[0.65rem] smallcaps uppercase transition-colors',
-              who === id ? 'border border-[var(--accent)]' : 'border border-current/15 opacity-60',
-            ].join(' ')}
-          >
-            {CASE_NOTES[id].short}
-          </button>
-        ))}
-      </div>
-
-      <div className="mt-6">
-        <h3 className="text-xl font-light">{note.name}</h3>
-        <SmallCaps className="text-[0.6rem] uppercase opacity-45">
-          {note.standing} &middot; {note.age}
-        </SmallCaps>
-        <p className="mt-3 italic opacity-70">{note.first}</p>
-
-        <div className="mt-5 space-y-3">
-          {written.map((line, i) => (
-            <p key={i} className="text-[0.95rem] leading-relaxed opacity-85">
-              {line.text}
-            </p>
-          ))}
-          {unwritten > 0 ? (
-            <p className="pt-1 text-xs italic opacity-35">
-              {unwritten === 1
-                ? 'One more note on this person, not yet written.'
-                : `${unwritten} more notes on this person, not yet written.`}
-            </p>
-          ) : null}
-        </div>
-
-        <Panel className="mt-6">
-          <SmallCaps className="text-[0.6rem] uppercase opacity-45">Wants</SmallCaps>
-          <p className="mt-2 leading-relaxed">
-            {known(note.wantsNeeds) ? note.wants : note.wantsUntil}
-          </p>
-          {roomSeen ? (
-            <>
-              <Rule className="my-4" />
-              <SmallCaps className="text-[0.6rem] uppercase opacity-45">The crack in it</SmallCaps>
-              <p className="mt-2 leading-relaxed">{note.tell}</p>
-            </>
-          ) : null}
-        </Panel>
-
-        {isSuspect ? (
-          <div className="mt-8">
-            <SmallCaps className="text-[0.6rem] uppercase opacity-45">The evening</SmallCaps>
-            <ul className="mt-3 space-y-px">
-              {SLOTS.map((slot) => {
-                const key = `${who}:${slot}`;
-                const listened = heard.includes(key);
-                return (
-                  <li key={slot}>
-                    <button
-                      type="button"
-                      onClick={() => hear(who, slot)}
-                      className="flex w-full gap-4 py-2 text-left hover:bg-current/[0.04]"
-                    >
-                      <span className="w-14 shrink-0 font-mono text-xs opacity-50">{slot}</span>
-                      <span className={listened ? 'leading-relaxed' : 'leading-relaxed opacity-35'}>
-                        {listened
-                          ? TESTIMONY[who][slot as SlotId]
-                          : 'Ask where they were.'}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ) : null}
       </div>
     </div>
   );
@@ -220,7 +107,7 @@ function Evidence() {
         <li key={id}>
           <div className="flex items-baseline gap-3">
             <h3 className="text-[1.05rem]">{CLUES[id].name}</h3>
-            <SmallCaps className="text-[0.55rem] uppercase opacity-35">
+            <SmallCaps className="text-[0.55rem] uppercase opacity-55">
               {ROOM_CHROME[CLUES[id].room].title}
             </SmallCaps>
           </div>
@@ -292,7 +179,7 @@ function Findings() {
                   {isProven ? finding.text : finding.question}
                 </span>
                 {required && !isProven ? (
-                  <span className="ml-auto shrink-0 text-[0.55rem] smallcaps uppercase opacity-35">
+                  <span className="ml-auto shrink-0 text-[0.55rem] smallcaps uppercase opacity-55">
                     needed
                   </span>
                 ) : null}
@@ -300,7 +187,7 @@ function Findings() {
 
               {isOpen ? (
                 <div className="pb-5">
-                  <SmallCaps className="text-[0.6rem] uppercase opacity-45">It rests on</SmallCaps>
+                  <SmallCaps className="text-[0.6rem] uppercase opacity-65">It rests on</SmallCaps>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {clues.map((id) => (
                       <button
@@ -335,7 +222,7 @@ function Findings() {
 
       {diary.length > 0 ? (
         <div className="mt-10">
-          <SmallCaps className="text-[0.6rem] uppercase opacity-45">The page so far</SmallCaps>
+          <SmallCaps className="text-[0.6rem] uppercase opacity-65">The page so far</SmallCaps>
           <ul className="mt-3 space-y-2 pl-4">
             {diary.map((entry) => (
               <li key={entry.id} className={`nib-${entry.verdict === 'proven' ? 'flourish' : entry.verdict === 'thin' ? 'grey' : 'blot'} text-sm leading-relaxed`}>
@@ -372,7 +259,7 @@ function TheCase() {
   if (outcome) {
     return (
       <Panel>
-        <SmallCaps className="text-[0.6rem] uppercase opacity-45">The verdict</SmallCaps>
+        <SmallCaps className="text-[0.6rem] uppercase opacity-65">The verdict</SmallCaps>
         <p className="mt-3 text-lg leading-relaxed">
           {outcome.correct
             ? 'It holds. All four parts, and the evidence under each of them.'
@@ -381,7 +268,7 @@ function TheCase() {
         {!outcome.correct ? (
           <ul className="mt-4 space-y-1 text-sm">
             {(['who', 'where', 'when', 'provenBy'] as const).map((part) => (
-              <li key={part} className={outcome.parts[part] ? '' : 'opacity-45'}>
+              <li key={part} className={outcome.parts[part] ? '' : 'opacity-65'}>
                 <span className="smallcaps uppercase text-[0.6rem] opacity-50">{part}</span>{' '}
                 {outcome.parts[part] ? 'right' : 'wrong'}
               </li>
@@ -400,7 +287,7 @@ function TheCase() {
           case stands up on its own.
         </p>
         <Panel className="mt-5">
-          <SmallCaps className="text-[0.6rem] uppercase opacity-45">Still wanted</SmallCaps>
+          <SmallCaps className="text-[0.6rem] uppercase opacity-65">Still wanted</SmallCaps>
           <ul className="mt-3 space-y-1.5">
             {missing.map((id) => (
               <li key={id} className="text-sm leading-relaxed opacity-70">
@@ -442,7 +329,7 @@ function TheCase() {
         >
           Present the case
         </Button>
-        <p className="mt-3 text-xs opacity-40">
+        <p className="mt-3 text-xs opacity-60">
           One sentence, four parts, and no second attempt.
         </p>
       </div>
@@ -471,7 +358,7 @@ function Choice<T extends string>({
 }) {
   return (
     <div>
-      <SmallCaps className="text-[0.6rem] uppercase opacity-45">{label}</SmallCaps>
+      <SmallCaps className="text-[0.6rem] uppercase opacity-65">{label}</SmallCaps>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {options.map(([id, text]) => (
           <button

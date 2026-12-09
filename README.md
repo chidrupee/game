@@ -17,9 +17,20 @@ npm install
 npm run dev
 ```
 
-The whole mystery is playable now, as text, with no 3D in it. Five rooms in the
-nav, `J` opens the case book, and the case can be closed. The 3D replaces the
-*presentation* of `src/ui/Room.tsx` and nothing underneath it.
+All six spaces are built. You begin in the entrance hall, which has five doors
+in it; walk into one and you are in that account of the evening.
+
+| | |
+|---|---|
+| Walk | `W` `A` `S` `D` or the arrow keys, or scroll |
+| Look | drag |
+| Examine | click — anything that lifts under the pointer can be clicked |
+| Case book | `J` |
+| Playbook | `P` |
+| Back to the hall | `Esc`, or the button |
+
+There is no room switcher, and that is deliberate: a row of tabs made the game
+read as a website with a 3D widget in it.
 
 | Layer | File | What it is |
 |---|---|---|
@@ -27,7 +38,13 @@ nav, `J` opens the case book, and the case can be closed. The 3D replaces the
 | Content | `src/game/people.ts`, `src/game/discovery.ts` | Case notes, testimony, the look and take of every clue |
 | Rules | `src/game/citation.ts` | proven / thin / unfounded |
 | State | `src/game/store.ts` | Only what the player did; the rest is selectors |
-| View | `src/ui/*` | App, Room, Journal, Ending |
+| Stage | `src/three/Stage.tsx` | One Canvas, the walker, the dressing, picking, the lights |
+| Spaces | `src/three/rooms/*` | A builder each, plus `common.ts` for the hall |
+| View | `src/ui/*` | App, Room, Journal, Playbook, Ending |
+
+A room is a pure function from its clickable entries to a `RoomBuild`: geometry,
+where the camera may walk, its own lighting, and an optional `tick` for whatever
+moves in it. That is why they can be tested headless, and they are.
 | Door | `middleware.ts` | The free password gate. `GAME_PASSWORD` in Vercel only |
 
 `npm test` runs 92 tests. They are not there to check the code runs — they are

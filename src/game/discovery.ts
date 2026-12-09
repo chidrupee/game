@@ -358,8 +358,11 @@ export function nameOf(object: ObjectId, room: RoomId): string | null {
   return object === gap ? null : OBJECT_NAMES[object][room];
 }
 
+/** One object wearing another room's dress, in the room it was found in. */
+export type Leak = (typeof LEAKS)[number] | typeof PLANT;
+
 /** Every leak standing in a room, including the plant. */
-export function leaksIn(room: RoomId) {
+export function leaksIn(room: RoomId): Leak[] {
   return [...LEAKS, PLANT].filter((l) => l.foundIn === room);
 }
 

@@ -165,6 +165,19 @@ export function buildCorridor(entries: readonly Pickable[]): RoomBuild {
     lookY: 1.5,
     fov: 58,
     sky: 0xe6e0d2,
+    // Just enough to step out of the middle of a four-metre corridor without
+    // walking through Austra's painted panels.
+    span: [-1.2, 1.2],
+    /**
+     * Flat, unlit, shadowless, and deliberately so. This room is a drawing of
+     * a corridor and not a corridor; the moment it gets a key light it starts
+     * claiming to be a place, which is the one thing it must not do.
+     *
+     * It is also the only room with no `tick`. When the other four breathe,
+     * sway and flicker, the stillness here stops reading as a missing feature
+     * and starts reading as the point.
+     */
+    lights: { ambient: 0.95, key: { colour: 0xffffff, intensity: 0.1, at: [0, 6, 0] } },
   };
 }
 

@@ -22,13 +22,19 @@ export const BUILDERS: Partial<Record<RoomId, RoomBuilder>> = {
   soiree: buildLongRoom,
 };
 
-/** How to move, in this room's own terms. */
+/**
+ * How to move, in this room's own terms.
+ *
+ * Each one names what this particular room lets you do, because the five do
+ * not all afford the same thing: you can cross the Long Room and you can only
+ * shift in your chair under the bulb.
+ */
 export const HINTS: Partial<Record<RoomId, string>> = {
-  corridor: 'Scroll or arrow keys to walk · click a panel',
-  bulb: 'Scroll or arrow keys to lean in · click what is on the table',
-  desert: 'Scroll or arrow keys to walk out · click a trunk to read it',
-  hall: 'Scroll or arrow keys to walk the hall · click the fountain, a statue, the floor',
-  soiree: 'Scroll or arrow keys to cross the room · click anything',
+  corridor: 'WASD or arrows to walk the corridor \u00b7 drag to look \u00b7 click a panel',
+  bulb: 'WASD or arrows to lean in \u00b7 drag to look \u00b7 click what is on the table',
+  desert: 'WASD or arrows to walk out \u00b7 drag to look \u00b7 click a trunk to read it',
+  hall: 'WASD or arrows to walk the hall \u00b7 drag to look \u00b7 click a statue, the fountain, the floor',
+  soiree: 'WASD or arrows to cross the room \u00b7 drag to look \u00b7 click anything',
 };
 
 export function builderFor(room: RoomId): RoomBuilder | null {

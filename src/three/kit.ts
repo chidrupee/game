@@ -14,21 +14,27 @@
 
 import {
   BoxGeometry,
+  BufferAttribute,
+  BufferGeometry,
   CylinderGeometry,
   Group,
   Mesh,
   MeshBasicMaterial,
   Object3D,
+  Points,
+  PointsMaterial,
   SphereGeometry,
-  type BufferGeometry,
 } from 'three';
+import { NO_DRESS } from '@/engine/dress';
 import type { ObjectId } from '@/game/mystery';
 
 /** Anything the player can click carries this. The stage reads it on hit. */
 export interface Pickable {
-  readonly pick: ObjectId | 'leak' | 'figure';
+  readonly pick: ObjectId | 'leak' | 'figure' | 'door';
   readonly label: string;
   readonly leakId?: string;
+  /** Doors only: the room on the other side of it. */
+  readonly doorTo?: string;
 }
 
 /** What a room builder hands back. */
@@ -43,6 +49,14 @@ export interface RoomBuild {
    * forward the moment it opens — or lets the player walk through the table.
    */
   readonly range: readonly [number, number];
+  /**
+   * How far across the room the camera may go, as [leftmost, rightmost] in x.
+   *
+   * The rooms were first built on a rail down the middle, so this is optional:
+   * a room that does not say stays on the centre line and only moves in and
+   * out, which is exactly how the corridor wants to be walked anyway.
+   */
+  readonly span?: readonly [number, number];
   /** Eye height. */
   readonly eye: number;
   /** Where the camera starts, along z. */
@@ -58,6 +72,72 @@ export interface RoomBuild {
   /** Background, and fog if the room has distance in it. */
   readonly sky: number;
   readonly fog?: { readonly colour: number; readonly near: number; readonly far: number };
+  /**
+   * The room's own light.
+   *
+   * Declared rather than built, so a builder stays a pure function that can be
+   * run headless in a test, and so the stage can render the lights as nodes.
+   * A room that says nothing gets the flat pair the first five shipped with.
+   *
+   * Toon materials quantise brightness into bands, so these are small numbers:
+   * much past 1.0 of combined intensity and every band pins to white.
+   */
+  readonly lights?: Lights;
+  /**
+   * Places that are a way out of this space rather than a thing in it.
+   *
+   * Only the common room has any. A room with thresholds is one you leave by
+   * walking, which is the difference between a house and a menu.
+   */
+  readonly thresholds?: readonly Threshold[];
+  /**
+   * Whether the room is photographed or drawn.
+   *
+   * A room that asks for `glow` gets selective bloom on its brightest pixels
+   * and a vignette. The corridor asks for neither: it is a drawing, and a
+   * drawing with a lens flare in it is a drawing that has lost its nerve.
+   */
+  readonly glow?: { readonly strength: number; readonly vignette: number };
+  /**
+   * One frame of the room's own motion.
+   *
+   * Called with the elapsed clock, the frame delta, and where the player's eye
+   * is — which the hall needs, because one statue in it turns to follow you.
+   * A room closes over whatever it wants to move when it builds it.
+   *
+   * Anything moved here must be motion only. A room that moves a clue
+   * somewhere else has broken the rule that a player who walks out and back
+   * in finds the same room, and nothing in it can be evidence after that.
+   *
+   * `eye` is reused between frames. Read it, do not keep it.
+   */
+  readonly tick?: (elapsed: number, delta: number, eye: readonly number[]) => void;
+}
+
+export interface Threshold {
+  readonly x: number;
+  readonly z: number;
+  /** How near you have to be, in metres. */
+  readonly within: number;
+  /** Where it goes. A room id, kept loose so the kit need not import them. */
+  readonly to: string;
+}
+
+export interface Lights {
+  readonly ambient: number;
+  readonly ambientColour?: number;
+  /** The one light that makes the shapes read. */
+  readonly key: Lamp;
+  /** A second, usually cold and from behind, to lift edges off the dark. */
+  readonly rim?: Lamp;
+  /** Sky-versus-bounce, for rooms that want colour in the shadows. */
+  readonly hemisphere?: { readonly sky: number; readonly ground: number; readonly intensity: number };
+}
+
+export interface Lamp {
+  readonly colour: number;
+  readonly intensity: number;
+  readonly at: readonly [number, number, number];
 }
 
 export type RoomBuilder = (entries: readonly Pickable[]) => RoomBuild;
@@ -189,5 +269,66 @@ export function leakProp(entry: Pickable): Group {
 export function disposeBuild(root: Object3D): void {
   root.traverse((node) => {
     if (node instanceof Mesh) node.geometry.dispose();
+    // Points carry their own material, because the dresser is told to leave
+    // them alone — so nothing else is going to free it.
+    if (node instanceof Points) {
+      node.geometry.dispose();
+      const material = node.material;
+      if (Array.isArray(material)) for (const m of material) m.dispose();
+      else material.dispose();
+    }
   });
+}
+
+/**
+ * Dust in the air, or sand in the wind.
+ *
+ * A `Points` cloud with its own material, marked `NO_DRESS` so the dresser
+ * does not replace a point material with a toon material and turn the cloud
+ * into nothing. `drift` is metres per second along each axis; the cloud wraps
+ * inside its own box, so it never runs out and never needs reseeding.
+ */
+export function motes(options: {
+  count: number;
+  box: readonly [number, number, number];
+  size: number;
+  colour: number;
+  opacity?: number;
+  seed?: number;
+}): { points: Points; drift: (delta: number, by: readonly [number, number, number]) => void } {
+  const { count, box, size, colour, opacity = 0.5, seed = 7 } = options;
+  const positions = new Float32Array(count * 3);
+  for (let i = 0; i < count; i += 1) {
+    for (let axis = 0; axis < 3; axis += 1) {
+      positions[i * 3 + axis] = (rand(seed + axis * 31, i) - 0.5) * box[axis]!;
+    }
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(positions, 3));
+  const points = new Points(
+    geometry,
+    new PointsMaterial({ color: colour, size, transparent: true, opacity, depthWrite: false }),
+  );
+  points.name = 'motes';
+  points.userData[NO_DRESS] = true;
+
+  const drift = (delta: number, by: readonly [number, number, number]) => {
+    const attribute = geometry.getAttribute('position') as BufferAttribute;
+    const array = attribute.array as Float32Array;
+    for (let i = 0; i < count; i += 1) {
+      for (let axis = 0; axis < 3; axis += 1) {
+        const at = i * 3 + axis;
+        const half = box[axis]! / 2;
+        let value = array[at]! + by[axis]! * delta;
+        // Wrap rather than respawn: a mote that vanishes and reappears
+        // somewhere else is a flicker, and the eye catches flickers.
+        if (value > half) value -= box[axis]!;
+        if (value < -half) value += box[axis]!;
+        array[at] = value;
+      }
+    }
+    attribute.needsUpdate = true;
+  };
+
+  return { points, drift };
 }

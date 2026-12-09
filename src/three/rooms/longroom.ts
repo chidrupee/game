@@ -21,12 +21,13 @@ import {
   BoxGeometry,
   CylinderGeometry,
   Group,
+  Mesh,
   Object3D,
   PlaneGeometry,
   SphereGeometry,
 } from 'three';
 import { NO_OUTLINE } from '@/engine/dress';
-import { flute, mesh, pickable, rand, type Pickable, type RoomBuild } from '../kit';
+import { flute, mesh, motes, pickable, rand, type Pickable, type RoomBuild } from '../kit';
 
 const TONE = {
   gild: 0xd8b25e,
@@ -44,9 +45,15 @@ const WIDTH = 11;
 const LENGTH = 26;
 const HEIGHT = 5.2;
 
-/** The chandelier: a ring of candles and a great deal of cut glass. */
-function chandelier(): Group {
+/**
+ * The chandelier: a ring of candles and a great deal of cut glass.
+ *
+ * Returns the flames alongside it, because flickering them in step would
+ * read as the whole fitting pulsing. They have to be out of phase.
+ */
+function chandelier(): { group: Group; flames: Mesh[] } {
   const g = new Group();
+  const flames: Mesh[] = [];
 
   const stem = mesh(new CylinderGeometry(0.03, 0.03, 1.1, 6), 'stem', TONE.gild);
   stem.position.y = 0.55;
@@ -66,6 +73,7 @@ function chandelier(): Group {
 
       const flame = mesh(new SphereGeometry(0.03, 6, 5), 'flame', 0xffeeb0);
       flame.scale.set(1, 1.7, 1);
+      flames.push(flame);
       flame.position.set(Math.cos(a) * radius, -tier * 0.26 + 0.23, Math.sin(a) * radius);
       flame.userData[NO_OUTLINE] = true;
       g.add(flame);
@@ -78,7 +86,7 @@ function chandelier(): Group {
     }
   }
 
-  return g;
+  return { group: g, flames };
 }
 
 /** A grand piano, lid closed, because one glass is standing on it. */
@@ -241,7 +249,7 @@ export function buildLongRoom(entries: readonly Pickable[]): RoomBuild {
   root.add(lone);
 
   // The crystal chandelier, lit, with nobody under it.
-  const light = chandelier();
+  const { group: light, flames } = chandelier();
   light.position.set(0, HEIGHT - 1.0, 1.0);
   be(light, 'key-light');
   root.add(light);
@@ -310,6 +318,19 @@ export function buildLongRoom(entries: readonly Pickable[]): RoomBuild {
   be(model, 'house-model');
   root.add(model);
 
+  // Dust in the warm air under the chandelier, drifting up and across. The
+  // room was left in a hurry twenty minutes ago; this is what that looks like.
+  const dust = motes({
+    count: 160,
+    box: [10, 5, 20],
+    size: 0.022,
+    colour: 0xffe3b0,
+    opacity: 0.55,
+    seed: 61,
+  });
+  dust.points.position.set(0, 2.5, -4);
+  root.add(dust.points);
+
   return {
     root,
     range: [-11, 0.4],
@@ -319,5 +340,33 @@ export function buildLongRoom(entries: readonly Pickable[]): RoomBuild {
     fov: 60,
     sky: 0x1a120e,
     fog: { colour: 0x241410, near: 18, far: 44 },
+    // Eleven metres across, and you may cross it. This is the one room that
+    // is simply a room, so it is the one you can walk about properly.
+    span: [-3.6, 3.6],
+    /**
+     * Amber from the chandelier in the middle of the room, and cold October
+     * moonlight coming diagonally through the four tall windows. Where the two
+     * meet on the parquet is the only part of this house that looks warm.
+     */
+    glow: { strength: 0.6, vignette: 0.45 },
+    lights: {
+      ambient: 0.34,
+      ambientColour: 0x2a1b12,
+      key: { colour: 0xffc473, intensity: 0.68, at: [0, 5.4, -3] },
+      rim: { colour: 0x7f9fd6, intensity: 0.34, at: [-9, 3.2, -2] },
+      hemisphere: { sky: 0x3a2a1c, ground: 0x120c08, intensity: 0.2 },
+    },
+    /**
+     * Twenty-four candles, each on its own phase, and the dust they light.
+     * Nothing else moves: nineteen glasses standing exactly where they were
+     * put is the whole evidence of the room.
+     */
+    tick: (t, delta) => {
+      for (const [i, flame] of flames.entries()) {
+        const beat = t * (6 + (i % 5)) + i * 1.7;
+        flame.scale.set(1 + Math.sin(beat) * 0.1, 1.7 + Math.sin(beat * 1.3) * 0.26, 1);
+      }
+      dust.drift(delta, [0.1, 0.05, 0.03]);
+    },
   };
 }

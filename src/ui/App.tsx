@@ -1,55 +1,86 @@
 /**
  * The shell.
  *
- * Holds three things: which room you are in, whether the book is open, and the
- * CSS variables that make the whole page change when you move. The room's own
- * palette lives on `:root`, so changing room redresses every surface at once
- * rather than swapping a panel — which is the morph, in text, before the morph
- * exists in three dimensions.
+ * Holds where you are — the common room, or one of the five accounts — whether
+ * the book or the playbook is open, and the CSS variables that make the whole
+ * page change when you move. The room's own palette lives on `:root`, so
+ * changing room redresses every surface at once rather than swapping a panel,
+ * which is the morph in text before the morph exists in three dimensions.
+ *
+ * There is no room switcher. There was, as a row of tabs along the top, and it
+ * made the game read as a website with a 3D widget in it. The five rooms are
+ * now reached the way rooms are reached: by walking to a door.
  */
 
-import { useEffect, useState } from 'react';
-import { ROOMS, type RoomId } from '@/game/mystery';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import type { RoomId } from '@/game/mystery';
 import { ROOM_CHROME } from '@/game/discovery';
 import { playAmbience, unlockAudio } from '@/engine/audio';
 import { blots, provenIds, useGame } from '@/game/store';
 import { Room } from './Room';
 import { Journal } from './Journal';
+import { Playbook } from './Playbook';
 import { Ending } from './Ending';
 import { Button, SmallCaps } from './atoms';
 
+const HubView = lazy(() => import('@/three/HubView').then((m) => ({ default: m.HubView })));
+
+/** The hall's own palette: the real house, not anybody's account of it. */
+const HALL = { ink: '#e8e2d4', page: '#15110d', accent: '#c8a964' } as const;
+
 export function App() {
   const room = useGame((s) => s.room);
+  const inHub = useGame((s) => s.inHub);
   const started = useGame((s) => s.started);
   const diary = useGame((s) => s.diary);
   const outcome = useGame((s) => s.outcome);
   const enter = useGame((s) => s.enter);
+  const leave = useGame((s) => s.leave);
   const begin = useGame((s) => s.begin);
-  const [bookOpen, setBookOpen] = useState(false);
+  const [open, setOpen] = useState<'book' | 'playbook' | null>(null);
+  // Read inside the key handler, which is bound once and must not see a stale
+  // `open` from the render it was created in.
+  const openRef = useRef(open);
+  openRef.current = open;
 
-  // The room owns the palette. One effect, one source of truth.
+  // Where you are owns the palette. One effect, one source of truth.
   useEffect(() => {
-    const chrome = ROOM_CHROME[room];
+    const chrome = inHub ? HALL : ROOM_CHROME[room];
     const root = document.documentElement;
     root.style.setProperty('--ink', chrome.ink);
     root.style.setProperty('--page', chrome.page);
     root.style.setProperty('--accent', chrome.accent);
-  }, [room]);
+  }, [room, inHub]);
 
   // Audio is driven from here and owned by the module, never by a component.
   useEffect(() => {
-    if (started) playAmbience(room);
-  }, [room, started]);
+    if (started && !inHub) playAmbience(room);
+  }, [room, started, inHub]);
 
-  // The book opens and closes on J, and Escape always closes it.
+  /**
+   * J is the book, P is the playbook, Escape closes whichever is open and
+   * otherwise steps back out to the hall.
+   *
+   * Guarded on the modifier keys: without that, ⌘J and ⌘P stop being the
+   * browser's own shortcuts and start being the journal.
+   */
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'j' || e.key === 'J') setBookOpen((o) => !o);
-      if (e.key === 'Escape') setBookOpen(false);
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const key = e.key.toLowerCase();
+      if (key === 'j') setOpen((o) => (o === 'book' ? null : 'book'));
+      if (key === 'p') setOpen((o) => (o === 'playbook' ? null : 'playbook'));
+      if (e.key === 'Escape') {
+        // Close what is open; if nothing is, step back out to the hall. Not
+        // folded into the state updater: an updater must stay pure, or React
+        // calling it twice in development walks you out of the room twice.
+        if (openRef.current !== null) setOpen(null);
+        else leave();
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [leave]);
 
   if (!started) return <Title onBegin={() => { unlockAudio(); begin(); }} />;
 
@@ -57,41 +88,73 @@ export function App() {
   // what happened. There is no going back into the rooms to tidy the record.
   if (outcome) return <Ending />;
 
+  const controls = (
+    <div className="absolute right-5 top-4 flex items-center gap-3">
+      <SmallCaps className="over-text hidden text-[0.6rem] uppercase opacity-65 sm:inline">
+        {provenIds({ diary }).size} proven
+        {blots({ diary }) > 0 ? ` · ${blots({ diary })} blots` : ''}
+      </SmallCaps>
+      {/* The HUD layer is transparent to the pointer, so each control has to
+          take it back for itself. */}
+      <div className="pointer-events-auto flex gap-2">
+        {!inHub ? (
+          <Button className="over" onClick={leave}>
+            Hall
+          </Button>
+        ) : null}
+        <Button className="over" onClick={() => setOpen('playbook')}>
+          Playbook
+        </Button>
+        <Button className="over" onClick={() => setOpen('book')}>
+          Case book
+        </Button>
+      </div>
+    </div>
+  );
+
   return (
-    <div className="min-h-full">
-      <nav className="sticky top-0 z-30 border-b border-current/10 bg-[var(--page)]">
-        <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-1 gap-y-2 px-6 py-3">
-          {ROOMS.map((id) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => enter(id)}
-              className={[
-                'px-2.5 py-1.5 text-[0.6rem] smallcaps uppercase transition-colors',
-                room === id
-                  ? 'text-[var(--accent)] border-b border-[var(--accent)]'
-                  : 'opacity-45 hover:opacity-100',
-              ].join(' ')}
-            >
-              {ROOM_CHROME[id].title}
-            </button>
-          ))}
-          <div className="ml-auto flex items-center gap-4 pl-6">
-            <SmallCaps className="hidden text-[0.6rem] uppercase opacity-35 sm:inline">
-              {provenIds({ diary }).size} proven
-              {blots({ diary }) > 0 ? ` · ${blots({ diary })} blots` : ''}
-            </SmallCaps>
-            <Button onClick={() => setBookOpen(true)}>Case book</Button>
-          </div>
-        </div>
-      </nav>
+    <div className="h-full">
+      <Suspense fallback={<Drawing />}>
+        {inHub ? (
+          <HubView onEnter={enter}>
+            <Hall />
+            {controls}
+          </HubView>
+        ) : (
+          /* Keyed on the room: the open caption is local to Room, and without
+             this, walking from the Long Room to the Hall leaves it showing an
+             object the Hall does not contain. */
+          <Room key={room} room={room as RoomId} hud={controls} />
+        )}
+      </Suspense>
 
-      {/* Keyed on the room: the open-object panel is local to Room, and
-          without this, walking from the Long Room to the Hall leaves it
-          showing an object the Hall does not contain. */}
-      <Room key={room} room={room as RoomId} />
+      {open === 'book' ? <Journal onClose={() => setOpen(null)} /> : null}
+      {open === 'playbook' ? <Playbook onClose={() => setOpen(null)} /> : null}
+    </div>
+  );
+}
 
-      {bookOpen ? <Journal onClose={() => setBookOpen(false)} /> : null}
+/** The hall's own corner of the HUD. */
+function Hall() {
+  const visited = useGame((s) => s.visited);
+  return (
+    <header className="over-text absolute left-5 top-4 max-w-xs">
+      <SmallCaps className="text-[0.62rem] uppercase opacity-70">Veyle House</SmallCaps>
+      <h1 className="text-xl font-light tracking-wide">The Entrance Hall</h1>
+      <p className="mt-1 text-[0.72rem] leading-snug opacity-75">
+        Five doors, and five accounts of the same evening behind them. Walk to one.
+      </p>
+      <p className="mt-2 text-[0.6rem] smallcaps uppercase opacity-60">
+        {visited.length} of 5 entered
+      </p>
+    </header>
+  );
+}
+
+function Drawing() {
+  return (
+    <div className="fixed inset-0 grid place-items-center">
+      <p className="text-xs smallcaps uppercase opacity-40">Veyle House is being drawn</p>
     </div>
   );
 }
@@ -109,9 +172,9 @@ function Title({ onBegin }: { onBegin: () => void }) {
           way through.
         </p>
         <p className="mt-4 text-sm leading-relaxed opacity-50">
-          You may go anywhere, in any order, as often as you like. Nothing is timed and nothing is
-          missable. The only thing the house asks is that you be able to say what your conclusions
-          rest on.
+          You begin in the entrance hall. Five doors, any order, as often as you like. Nothing is
+          timed and nothing is missable. The only thing the house asks is that you be able to say
+          what your conclusions rest on.
         </p>
         <div className="mt-9">
           <Button tone="loud" onClick={onBegin}>

@@ -63,6 +63,15 @@ export interface GameState {
   /** Rooms entered at least once. The Long Room is where the game starts. */
   readonly visited: readonly RoomId[];
   readonly room: RoomId;
+  /**
+   * True while the player is standing in the common room rather than in any
+   * account of the evening.
+   *
+   * `room` still holds the last room entered while this is true, because the
+   * palette, the audio and the costume all key off it and the hall should feel
+   * like the house you just stepped out of rather than a reset.
+   */
+  readonly inHub: boolean;
   /** Objects examined, as `${room}:${object}`. Looking is remembered per room. */
   readonly examined: readonly string[];
   /** Clues taken, and whether the glyphs have been learned. */
@@ -80,6 +89,8 @@ export interface GameState {
 
 export interface GameActions {
   enter: (room: RoomId) => void;
+  /** Back out to the common room. */
+  leave: () => void;
   examine: (room: RoomId, object: string) => void;
   take: (clue: Prerequisite) => void;
   mark: (leakId: string) => void;
@@ -93,6 +104,7 @@ export interface GameActions {
 const FRESH: GameState = {
   visited: ['soiree'],
   room: 'soiree',
+  inHub: true,
   examined: [],
   held: [],
   marked: [],
@@ -104,7 +116,7 @@ const FRESH: GameState = {
 };
 
 /** Bump on any shape change. Saves from older versions are discarded. */
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 const SAVE_KEY = 'veyle.case';
 
 /**
@@ -146,11 +158,13 @@ export const useGame = create<GameState & GameActions>()(
       begin: () => set({ started: true }),
 
       enter: (room) =>
-        set((s) =>
-          s.room === room && s.visited.includes(room)
-            ? s
-            : { room, visited: s.visited.includes(room) ? s.visited : [...s.visited, room] },
-        ),
+        set((s) => ({
+          room,
+          inHub: false,
+          visited: s.visited.includes(room) ? s.visited : [...s.visited, room],
+        })),
+
+      leave: () => set({ inHub: true }),
 
       examine: (room, object) =>
         set((s) => {
@@ -228,6 +242,7 @@ export const useGame = create<GameState & GameActions>()(
       partialize: (s): GameState => ({
         visited: s.visited,
         room: s.room,
+        inHub: s.inHub,
         examined: s.examined,
         held: s.held,
         marked: s.marked,

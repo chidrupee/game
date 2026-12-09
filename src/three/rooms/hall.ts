@@ -195,6 +195,9 @@ export function buildHall(entries: readonly Pickable[]): RoomBuild {
   watcher.rotation.y = -0.6;
   be(watcher, 'watchers-chair');
   root.add(watcher);
+  // The body inside it, so one thing in this hall can turn. `statue()` adds
+  // the plinth, its moulding, and then the body: last in, so last out.
+  const watching = watcher.children[watcher.children.length - 1]!;
 
   // The fountain: a basin with no outlet you can see.
   const fountain = new Group();
@@ -210,6 +213,18 @@ export function buildHall(entries: readonly Pickable[]): RoomBuild {
   const bowl = mesh(new CylinderGeometry(0.62, 0.2, 0.26, 16), 'bowl', TONE.stone);
   bowl.position.y = 2.2;
   fountain.add(bowl);
+  // Rings spreading from where the bowl spills into the basin. Three of them,
+  // out of phase, each one fading as it widens.
+  const rings: Mesh[] = [];
+  for (let i = 0; i < 3; i += 1) {
+    const ring = mesh(new RingGeometry(0.2, 0.26, 24), 'ripple', 0x9fcfc4);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.765;
+    ring.userData[NO_OUTLINE] = true;
+    rings.push(ring);
+    fountain.add(ring);
+  }
+
   fountain.position.set(0, 0, 6.2);
   be(fountain, 'vessel');
   root.add(fountain);
@@ -331,5 +346,54 @@ export function buildHall(entries: readonly Pickable[]): RoomBuild {
     fov: 62,
     sky: TONE.floor,
     fog: { colour: TONE.floor, near: 16, far: 52 },
+    // Thirteen metres across, and the statues stand a metre and a half in
+    // from each wall. This keeps you off their plinths.
+    span: [-4.2, 4.2],
+    /**
+     * Green-black shadow, blazing gold from the brazier, and a cold teal rising
+     * out of the water. The nine are lit warm from one side and cold from the
+     * other, which is what gives a bowed stone head an expression.
+     */
+    glow: { strength: 0.7, vignette: 0.6 },
+    lights: {
+      ambient: 0.3,
+      ambientColour: 0x16231f,
+      key: { colour: 0xffcf7e, intensity: 0.66, at: [0, 7, 8] },
+      rim: { colour: 0x4fd4c6, intensity: 0.3, at: [0, 0.6, 6.2] },
+      hemisphere: { sky: 0x0d1a17, ground: 0x2f6a60, intensity: 0.3 },
+    },
+    /**
+     * The flame moves, the water moves, and the tenth statue turns its head to
+     * follow you down the hall. The other nine never move at all — which is
+     * the only reason noticing the tenth is worth anything.
+     */
+    tick: (t, _delta, eye) => {
+      flame.scale.set(
+        1 + Math.sin(t * 7.3) * 0.06,
+        1.5 + Math.sin(t * 9.1 + 1.7) * 0.16,
+        1 + Math.sin(t * 6.1 + 3.2) * 0.06,
+      );
+      flame.position.y = 0.3 + Math.sin(t * 8.2) * 0.012;
+
+      for (const [i, ring] of rings.entries()) {
+        // Each ring runs its own second-and-a-bit, offset, so they never
+        // arrive together.
+        const phase = (t * 0.55 + i / rings.length) % 1;
+        ring.scale.setScalar(0.4 + phase * 6.6);
+        const material = ring.material;
+        if (!Array.isArray(material) && 'opacity' in material) {
+          material.transparent = true;
+          material.opacity = (1 - phase) * 0.35;
+        }
+      }
+
+      // Slowly, and never quite arriving. Damping toward the player rather
+      // than snapping to them is the difference between a stone figure
+      // noticing you and a turret tracking you.
+      const dx = eye[0]! - (watcher.position.x + root.position.x);
+      const dz = eye[2]! - (watcher.position.z + root.position.z);
+      const want = Math.atan2(dx, dz) - watcher.rotation.y;
+      watching.rotation.y += (want - watching.rotation.y) * Math.min(1, 0.4 * _delta);
+    },
   };
 }

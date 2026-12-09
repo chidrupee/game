@@ -27,7 +27,7 @@ import {
   SphereGeometry,
 } from 'three';
 import { NO_OUTLINE } from '@/engine/dress';
-import { figure, mesh, pickable, rand, type Pickable, type RoomBuild } from '../kit';
+import { figure, mesh, motes, pickable, rand, type Pickable, type RoomBuild } from '../kit';
 
 const TONE = {
   sky: 0xf0dcb0,
@@ -246,6 +246,19 @@ export function buildDesert(entries: readonly Pickable[]): RoomBuild {
   be(map, 'house-model');
   root.add(map);
 
+  // Sand carried across the room by a wind that never drops. Low and wide: it
+  // is the air between you and the wall, which is what the room is about.
+  const dust = motes({
+    count: 220,
+    box: [70, 7, 70],
+    size: 0.055,
+    colour: 0xe8d6ae,
+    opacity: 0.4,
+    seed: 23,
+  });
+  dust.points.position.set(0, 3, 14);
+  root.add(dust.points);
+
   return {
     root,
     // Ten metres of walking out, at the end of which the wall is no closer.
@@ -260,5 +273,38 @@ export function buildDesert(entries: readonly Pickable[]): RoomBuild {
     sky: TONE.sky,
     // The far sand goes into the sky rather than ending at an edge.
     fog: { colour: TONE.far, near: 26, far: 150 },
+    // The one room where walking sideways is the point: there is nothing to
+    // walk into for a hundred miles.
+    span: [-9, 9],
+    /**
+     * Hard ivory sun from almost overhead, and a warm bounce off the sand
+     * rather than a cold fill — the shadows in a desert are the colour of the
+     * ground, not of the sky.
+     */
+    glow: { strength: 0.32, vignette: 0.35 },
+    lights: {
+      ambient: 0.42,
+      ambientColour: 0xffeccd,
+      key: { colour: 0xfff4d8, intensity: 0.72, at: [6, 18, -4] },
+      rim: { colour: 0xc98b5a, intensity: 0.18, at: [-8, 2, 14] },
+      hemisphere: { sky: 0xdfe6f2, ground: 0xc79a61, intensity: 0.22 },
+    },
+    /**
+     * Wind. The palms bend from the base and the veils move on the people,
+     * while the wall at ninety-six metres does not move at all — which is
+     * what sells it as being impossibly far away rather than merely large.
+     */
+    tick: (t, delta) => {
+      for (const [i, palmTree] of trunks.children.entries()) {
+        palmTree.rotation.z = Math.sin(t * 0.55 + i * 0.7) * 0.018;
+      }
+      inscribed.rotation.z = Math.sin(t * 0.55 + 2.1) * 0.014;
+      counted.rotation.z = Math.sin(t * 0.55 + 4.4) * 0.014;
+      for (const [i, who] of people.children.entries()) {
+        who.rotation.z = Math.sin(t * 0.9 + i * 1.3) * 0.012;
+        who.position.y = Math.sin(t * 0.7 + i * 2.1) * 0.012;
+      }
+      dust.drift(delta, [1.6, 0.12, 0.35]);
+    },
   };
 }

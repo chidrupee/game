@@ -77,6 +77,9 @@ export function buildBulb(entries: readonly Pickable[]): RoomBuild {
   floor.rotation.x = -Math.PI / 2;
   root.add(floor);
 
+  // Grouped, so the whole pool can breathe with the bulb that casts it.
+  const pool = new Group();
+  pool.name = 'pool';
   for (let i = 0; i < 5; i += 1) {
     const inner = i * 0.85;
     const disc = mesh(
@@ -86,8 +89,9 @@ export function buildBulb(entries: readonly Pickable[]): RoomBuild {
     );
     disc.rotation.x = -Math.PI / 2;
     disc.position.y = 0.002 + i * 0.0005;
-    root.add(disc);
+    pool.add(disc);
   }
+  root.add(pool);
 
   // The twelve, as the furniture of the room rather than as props on it. This
   // is the point of the morph: the same object is the piano lid in one account
@@ -116,20 +120,32 @@ export function buildBulb(entries: readonly Pickable[]): RoomBuild {
   be(sheet, 'drape');
   root.add(sheet);
 
-  // The bulb, its flex, and the shade over it.
+  /**
+   * The bulb, its flex, and the shade over it, hung from a pivot at the
+   * ceiling rather than placed in the room.
+   *
+   * The pivot is what makes the swing a swing: rotating the three meshes in
+   * place would wobble them around their own centres, which reads as a glitch.
+   * Rotating the point they hang from is a pendulum.
+   */
+  const swing = new Group();
+  swing.name = 'swing';
+  swing.position.set(0, 3.35, 0.2);
+  root.add(swing);
+
   const flex = mesh(new CylinderGeometry(0.006, 0.006, 1.5, 5), 'flex', TONE.steel);
-  flex.position.set(0, 2.6, 0.2);
-  root.add(flex);
+  flex.position.set(0, -0.75, 0);
+  swing.add(flex);
 
   const shade = mesh(new CylinderGeometry(0.26, 0.1, 0.2, 14, 1, true), 'shade', TONE.steel);
-  shade.position.set(0, 1.78, 0.2);
+  shade.position.set(0, -1.57, 0);
   be(shade, 'ceiling');
-  root.add(shade);
+  swing.add(shade);
 
   const lamp = mesh(new CylinderGeometry(0.055, 0.04, 0.11, 10), 'bulb', TONE.bulb);
-  lamp.position.set(0, 1.66, 0.2);
+  lamp.position.set(0, -1.69, 0);
   be(lamp, 'key-light');
-  root.add(lamp);
+  swing.add(lamp);
 
   // The drain. Rauch's room keeps one, which is why the hall's iron drain
   // reads as his when it turns up in her account.
@@ -209,5 +225,29 @@ export function buildBulb(entries: readonly Pickable[]): RoomBuild {
     sky: TONE.dark,
     // The room ends where the light does.
     fog: { colour: TONE.dark, near: 4.2, far: 12 },
+    // Barely any. You may shift in the chair; you may not leave it.
+    span: [-0.5, 0.5],
+    /**
+     * Near-black, one hard warm source overhead, and nothing to lift the
+     * shadows. The bulb is the only reason anything here is visible, which is
+     * the whole proposition of the room.
+     */
+    glow: { strength: 0.9, vignette: 0.75 },
+    lights: {
+      ambient: 0.2,
+      ambientColour: 0x1b1a18,
+      key: { colour: 0xffe9bd, intensity: 0.92, at: [0, 6, 0.4] },
+    },
+    /**
+     * The swing. A pendulum of two centimetres and a slow one, plus a dip in
+     * the filament every so often — enough that the dark past the table is
+     * never quite settled, nowhere near enough to read as an effect.
+     */
+    tick: (t) => {
+      swing.rotation.z = Math.sin(t * 1.05) * 0.035;
+      swing.rotation.x = Math.sin(t * 0.73 + 1.2) * 0.018;
+      const dip = Math.sin(t * 0.21) > 0.985 ? 0.86 : 1;
+      pool.scale.setScalar(dip * (1 + Math.sin(t * 1.05 + Math.PI / 2) * 0.012));
+    },
   };
 }
