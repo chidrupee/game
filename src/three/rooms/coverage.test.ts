@@ -55,7 +55,18 @@ describe.each(ROOMS_BUILT)('%s', (room) => {
     expect(build.fov).toBeGreaterThan(20);
     expect(build.fov).toBeLessThan(110);
     const [near, far] = build.range;
-    expect(far).toBeGreaterThan(near);
+    const [left, right] = build.span ?? [0, 0];
+
+    // A room has to give the camera somewhere to go. A space gives it depth;
+    // an elevation gives it width and holds the depth still, because there is
+    // no moving toward or away from a drawing.
+    if (build.flat) {
+      expect(far).toBe(near);
+      expect(right).toBeGreaterThan(left);
+    } else {
+      expect(far).toBeGreaterThan(near);
+    }
+
     // The start must lie inside the range the stage clamps to, or the room
     // lurches the instant it opens as the camera slides to the nearest bound.
     expect(build.start).toBeGreaterThanOrEqual(near);

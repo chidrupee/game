@@ -1,27 +1,51 @@
 /**
- * The Corridor of Figures, built rather than loaded.
+ * The Corridor of Figures, built rather than loaded, and drawn rather than
+ * entered.
  *
  * Every mesh here is procedural. No .glb, no scan, no download — which is not
  * a compromise: this room is a *drawing*, and a drawing of a corridor is a
- * handful of planes, some boxes and a figure made of six primitives. Loading a
- * photoreal corridor and then flattening it would cost megabytes to arrive at
- * a worse version of this.
+ * handful of planes, some boxes and a figure made of six primitives.
  *
  * It is also the honest first test of `dress.ts`. The dresser strips every
  * material it finds and re-dresses the subtree in the room's look, and the
  * only way to know that works is to hand it a tree it did not make. So this
  * builds everything with throwaway materials and never sets a final one.
  *
- * Returned as a plain Object3D for `<primitive />`. Nothing in here is React,
- * so no re-render can undo the dressing.
+ * ## Why this room is flat
+ *
+ * It was a perspective corridor first, and it was the wrong shape for what it
+ * holds. The panels sat on two side walls, so you saw them edge-on at a
+ * grazing angle, squashed into slivers, while the far end of the passage ran
+ * away to a vanishing point and the figures at the end of it were a
+ * centimetre tall. The one thing the player is asked to do in this room is
+ * *read* — the marks under the panels are a notation, and learning to read
+ * them is the lesson the rest of the game is gated on. You cannot read
+ * something you are looking at edge-on.
+ *
+ * So the corridor is now an elevation. One wall, square to the viewer, under
+ * an orthographic camera: no vanishing point, no foreshortening, every panel
+ * exactly the size it is wherever it stands. You pan along it rather than
+ * walk into it. The floor and the ceiling are strips at the bottom and the
+ * top of the frame rather than surfaces receding away, which is how a corridor
+ * is drawn when somebody is drawing one rather than standing in one.
+ *
+ * This also finally makes the room's own argument. It is the account of a
+ * woman who paints; the other four accounts are places and this one is a
+ * picture, and it has to look like a picture to say so.
  */
 
 import { BoxGeometry, Group, PlaneGeometry } from 'three';
-import { disposeBuild, figure, mesh, rand, type Pickable, type RoomBuild } from '../kit';
+import { NO_OUTLINE } from '@/engine/dress';
+import { disposeBuild, figure, mesh, pickable, rand, type Pickable, type RoomBuild } from '../kit';
 
-const LENGTH = 34;
-const WIDTH = 4.4;
-const HEIGHT = 3.4;
+/** How tall the drawing is, in metres, and how much of it fills the window. */
+const HEIGHT = 4.6;
+const FRAME = 4.6;
+
+/** How far apart the panels stand along the wall. */
+const PITCH = 3.2;
+/** Margin beyond the end panels, so the row does not run off a cut edge. */
+const MARGIN = 3.4;
 
 /** The corridor's tonal scale, lightest to darkest. */
 const TONE = {
@@ -40,144 +64,162 @@ function glyphLine(count: number, seed: number): Group {
     // Deterministic, so the walls do not reshuffle on every mount.
     const r = rand(seed, i);
     const tall = r > 0.62;
-    const mark = mesh(new BoxGeometry(0.035, tall ? 0.13 : 0.07, 0.012), 'glyph', TONE.figure);
-    mark.position.set(i * 0.075, tall ? 0 : -0.02, 0);
+    const mark = mesh(new BoxGeometry(0.05, tall ? 0.17 : 0.09, 0.012), 'glyph', TONE.figure);
+    mark.position.set(i * 0.1, tall ? 0 : -0.03, 0);
     g.add(mark);
   }
-  g.position.x = -(count * 0.075) / 2;
+  g.position.x = -(count * 0.1) / 2;
   return g;
 }
 
 /**
- * One wall panel: the painted frame, the figures in it, and the notation
- * running beneath. The panel itself is the pickable object.
+ * One panel: the painted frame, the figures in it, and the notation running
+ * beneath. The whole group is the pickable object, so the marks and the
+ * figures are part of the target rather than holes in it.
  */
-function panel(entry: Pickable, index: number, side: -1 | 1): Group {
+function panel(entry: Pickable, index: number): Group {
   const g = new Group();
 
-  const face = mesh(new PlaneGeometry(2.3, 2.0), `panel:${entry.pick}`, TONE.panel);
-  face.position.y = 1.55;
-  face.userData = { ...entry };
-  g.add(face);
-
-  const frame = mesh(new BoxGeometry(2.42, 2.12, 0.04), 'frame', TONE.stone);
-  frame.position.set(0, 1.55, -0.03);
+  const frame = mesh(new BoxGeometry(2.74, 2.44, 0.04), 'frame', TONE.stone);
+  frame.position.set(0, 2.18, -0.03);
   g.add(frame);
 
+  const face = mesh(new PlaneGeometry(2.6, 2.3), `panel:${entry.pick}`, TONE.panel);
+  face.position.y = 2.18;
+  g.add(face);
+
   const carrying = (['tray', 'linen', 'nothing'] as const)[index % 3]!;
-  const who = figure(carrying!);
-  who.position.set(-0.45, 0.42, 0.06);
-  who.scale.setScalar(0.92);
+  const who = figure(carrying);
+  who.position.set(-0.52, 1.18, 0.06);
+  who.scale.setScalar(0.95);
   g.add(who);
 
   if (index % 2 === 0) {
     const second = figure(index % 4 === 0 ? 'nothing' : 'tray');
-    second.position.set(0.5, 0.42, 0.06);
-    second.scale.setScalar(0.86);
-    second.rotation.y = Math.PI * 0.08 * side;
+    second.position.set(0.56, 1.18, 0.06);
+    second.scale.setScalar(0.88);
     g.add(second);
   }
 
   const marks = glyphLine(7 + (index % 5), index);
-  marks.position.set(0, 0.3, 0.07);
+  marks.position.set(0, 0.86, 0.07);
   g.add(marks);
 
+  // The group, not the painted face: clicking a figure inside a panel is
+  // still clicking the panel, which is what a player expects.
+  pickable(g, entry);
   return g;
 }
 
 /**
- * Build the corridor. `entries` are laid along the walls in order, alternating
- * sides, so the room's contents come from the game rather than from here.
+ * Build the corridor as one wall, read left to right.
+ *
+ * `entries` are laid along it in order, so the room's contents come from the
+ * game rather than from here.
  */
 export function buildCorridor(entries: readonly Pickable[]): RoomBuild {
   const root = new Group();
   root.name = 'corridor';
 
-  const floor = mesh(new PlaneGeometry(WIDTH, LENGTH), 'floor', TONE.floor);
-  floor.rotation.x = -Math.PI / 2;
+  const run = Math.max(entries.length - 1, 1) * PITCH;
+  const half = run / 2;
+  const wide = run + MARGIN * 2;
+  const first = -half;
+
+  // The wall itself: the sheet everything is drawn on.
+  const wall = mesh(new PlaneGeometry(wide, HEIGHT), 'wall', TONE.wall);
+  wall.position.set(0, HEIGHT / 2, -0.12);
+  wall.userData[NO_OUTLINE] = true;
+  root.add(wall);
+
+  // Floor and ceiling as strips rather than surfaces. Seen square on, a floor
+  // has no depth to show, so it is a band along the bottom of the drawing.
+  const floor = mesh(new PlaneGeometry(wide, 0.5), 'floor', TONE.floor);
+  floor.position.set(0, 0.25, -0.1);
   root.add(floor);
 
-  const ceiling = mesh(new PlaneGeometry(WIDTH, LENGTH), 'ceiling', TONE.ceiling);
-  ceiling.rotation.x = Math.PI / 2;
-  ceiling.position.y = HEIGHT;
+  const ceiling = mesh(new PlaneGeometry(wide, 0.34), 'ceiling', TONE.ceiling);
+  ceiling.position.set(0, HEIGHT - 0.17, -0.1);
   root.add(ceiling);
 
-  for (const side of [-1, 1] as const) {
-    const wall = mesh(new PlaneGeometry(LENGTH, HEIGHT), 'wall', TONE.wall);
-    wall.rotation.y = side * (Math.PI / 2) * -1;
-    wall.position.set((side * WIDTH) / 2, HEIGHT / 2, 0);
-    root.add(wall);
+  // Flagstones, as a row of verticals along the floor band: the only mark of
+  // distance left, and it belongs to the drawing rather than to a space.
+  for (let i = 0; i <= Math.ceil(wide / 1.5); i += 1) {
+    const joint = mesh(new BoxGeometry(0.02, 0.44, 0.01), 'flagstone', TONE.stone);
+    joint.position.set(-wide / 2 + i * 1.5, 0.24, -0.08);
+    root.add(joint);
   }
 
-  // Both ends. Without these the corridor opens onto the page, and the whole
-  // illusion of being inside somebody's account goes with it.
-  for (const end of [-1, 1] as const) {
-    const cap = mesh(new PlaneGeometry(WIDTH, HEIGHT), 'end', TONE.wall);
-    cap.position.set(0, HEIGHT / 2, (end * LENGTH) / 2);
-    cap.rotation.y = end === 1 ? Math.PI : 0;
-    root.add(cap);
+  // A rail along the wall at waist height, which gives the row of panels a
+  // line to sit on and the eye a line to follow.
+  const rail = mesh(new BoxGeometry(wide, 0.05, 0.04), 'rail', TONE.stone);
+  rail.position.set(0, 0.74, -0.06);
+  root.add(rail);
 
-    // A doorway painted shut on each cap, which is where the token lies.
-    const door = mesh(new PlaneGeometry(1.1, 2.1), 'doorway', TONE.panel);
-    door.position.set(0, 1.05, (end * (LENGTH / 2 - 0.02)));
-    door.rotation.y = end === 1 ? Math.PI : 0;
-    root.add(door);
-  }
-
-  // Flagstones, so the floor is not one empty plane.
-  for (let i = 0; i < Math.floor(LENGTH / 1.6); i += 1) {
-    for (const x of [-1.1, 0, 1.1]) {
-      const stone = mesh(new BoxGeometry(1.0, 0.02, 1.45), 'flagstone', TONE.stone);
-      stone.position.set(x, 0.011, -LENGTH / 2 + 1 + i * 1.6);
-      root.add(stone);
-    }
-  }
-
-  // The panels, alternating walls, evenly down the length.
-  const gap = (LENGTH - 4) / Math.max(entries.length - 1, 1);
+  // The panels, evenly along the wall, every one the same size as every other
+  // because nothing here is further away than anything else.
   entries.forEach((entry, i) => {
-    const side: -1 | 1 = i % 2 === 0 ? -1 : 1;
-    const p = panel(entry, i, side);
-    p.position.set((side * (WIDTH / 2 - 0.08)), 0, -LENGTH / 2 + 2 + i * gap);
-    p.rotation.y = side * (Math.PI / 2) * -1;
+    const p = panel(entry, i);
+    p.position.set(first + i * PITCH, 0, 0);
     root.add(p);
   });
 
   // Two figures standing in the passage itself, which is what makes it a
-  // corridor rather than a gallery of pictures of one.
-  // Kept against the walls. Down the middle they stand directly in the
-  // camera's path and the corridor becomes a portrait of one of them.
+  // corridor rather than a gallery of pictures of one. They stand in front of
+  // the wall, between panels, so they never cover one.
   const standing = figure('nothing');
-  standing.position.set(-1.65, 0, -LENGTH / 2 + 9);
-  standing.rotation.y = 1.1;
+  standing.position.set(first + PITCH * 1.5, 0, 0.5);
+  standing.scale.setScalar(1.06);
   root.add(standing);
 
   const walking = figure('tray');
-  walking.position.set(1.6, 0, LENGTH / 2 - 11);
-  walking.rotation.y = Math.PI + 0.9;
+  walking.position.set(first + PITCH * 4.5, 0, 0.5);
+  walking.scale.setScalar(1.06);
   root.add(walking);
+
+  // A doorway painted shut at each end of the row.
+  for (const end of [-1, 1] as const) {
+    const door = mesh(new PlaneGeometry(1.4, 2.9), 'doorway', TONE.panel);
+    door.position.set(end * (wide / 2 - 1.2), 1.45, -0.09);
+    root.add(door);
+
+    const architrave = mesh(new BoxGeometry(1.58, 3.08, 0.03), 'architrave', TONE.stone);
+    architrave.position.set(end * (wide / 2 - 1.2), 1.54, -0.1);
+    root.add(architrave);
+  }
 
   return {
     root,
-    range: [-LENGTH / 2 + 3, LENGTH / 2 - 3],
-    eye: 1.62,
-    start: -LENGTH / 2 + 3,
-    lookY: 1.5,
+    /**
+     * Pan, do not walk. `span` is the length of the wall; `range` is a single
+     * point, because the camera never moves toward or away from a drawing.
+     */
+    span: [-half, half],
+    // The camera stands on the side the drawing faces and looks back at it.
+    // Everything here is a plane, and a plane is only drawn from the front.
+    range: [7, 7],
+    start: 7,
+    // Centred on the wall, so the drawing fills the frame exactly: the view
+    // is `FRAME` metres tall and the wall is the same, with nothing of the
+    // background showing above or below it.
+    eye: HEIGHT / 2,
+    lookY: HEIGHT / 2,
+    // Ignored under an orthographic camera, which has no field of view, but
+    // the contract asks for one and a wrong number here would be a trap for
+    // whoever changes this next.
     fov: 58,
     sky: 0xe6e0d2,
-    // Just enough to step out of the middle of a four-metre corridor without
-    // walking through Austra's painted panels.
-    span: [-1.2, 1.2],
+    flat: { height: FRAME },
     /**
      * Flat, unlit, shadowless, and deliberately so. This room is a drawing of
      * a corridor and not a corridor; the moment it gets a key light it starts
      * claiming to be a place, which is the one thing it must not do.
      *
-     * It is also the only room with no `tick`. When the other four breathe,
-     * sway and flicker, the stillness here stops reading as a missing feature
-     * and starts reading as the point.
+     * It is also the only room with no `tick` and no `glow`. When the other
+     * four breathe, sway and flicker, the stillness here stops reading as a
+     * missing feature and starts reading as the point.
      */
-    lights: { ambient: 0.95, key: { colour: 0xffffff, intensity: 0.1, at: [0, 6, 0] } },
+    lights: { ambient: 0.95, key: { colour: 0xffffff, intensity: 0.1, at: [0, 6, 4] } },
   };
 }
 

@@ -32,6 +32,11 @@ in it; walk into one and you are in that account of the evening.
 There is no room switcher, and that is deliberate: a row of tabs made the game
 read as a website with a 3D widget in it.
 
+The Corridor of Figures is the exception to all of the above. It is an
+elevation under an orthographic camera rather than a space: you pan along it
+with `A` and `D` and you cannot turn, because it is a drawing and a drawing
+has to be looked at square on.
+
 | Layer | File | What it is |
 |---|---|---|
 | Model | `src/game/mystery.ts` | Truth, claims, clues, findings, leaks. Canonical. |

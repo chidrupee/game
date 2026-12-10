@@ -54,11 +54,17 @@ describe.each(BUILT)('%s', (room) => {
         `${entry.pick} (${entry.label}) is ${distance.toFixed(1)}m from anywhere the player can stand`,
       ).toBeLessThan(LEGIBLE);
 
-      // The camera looks toward +z and cannot turn right round, so an object
-      // behind the furthest point it may walk to can never be faced.
-      expect(at!.z, `${entry.pick} is behind the player everywhere in the room`).toBeGreaterThan(
-        near - 1,
-      );
+      // In a space the camera looks toward +z, so an object behind the
+      // furthest point it may walk to can never be faced. In an elevation it
+      // stands off the wall and looks back at it, so the test is the same
+      // check in the other direction.
+      if (build.flat) {
+        expect(at!.z, `${entry.pick} is behind the camera in a flat room`).toBeLessThan(near + 1);
+      } else {
+        expect(at!.z, `${entry.pick} is behind the player everywhere in the room`).toBeGreaterThan(
+          near - 1,
+        );
+      }
     }
 
     disposeBuild(build.root);

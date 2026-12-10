@@ -99,6 +99,22 @@ export interface RoomBuild {
    */
   readonly glow?: { readonly strength: number; readonly vignette: number };
   /**
+   * Show this room as an elevation rather than a space.
+   *
+   * The camera becomes orthographic, so there is no vanishing point and no
+   * foreshortening: everything is the size it is, wherever it stands. Walking
+   * becomes panning along the wall, and looking around is switched off,
+   * because there is nothing behind you to look at.
+   *
+   * `height` is how many metres of the room fill the window vertically.
+   *
+   * The corridor is the room this exists for. Drawn in perspective it was a
+   * tunnel with a vanishing point in it, and the painted panels — the one
+   * thing in that room you are meant to read — were slivers on the walls at a
+   * grazing angle. A drawing has to be looked at square on.
+   */
+  readonly flat?: { readonly height: number };
+  /**
    * One frame of the room's own motion.
    *
    * Called with the elapsed clock, the frame delta, and where the player's eye

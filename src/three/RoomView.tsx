@@ -4,7 +4,7 @@ import { useMemo, type ReactNode } from 'react';
 import { OBJECT_NAMES, leaksIn, objectsIn } from '@/game/discovery';
 import type { ObjectId, RoomId } from '@/game/mystery';
 import { Stage } from './Stage';
-import { HINTS, builderFor } from './rooms';
+import { HINTS, builderFor, isFlat } from './rooms';
 import type { Pickable } from './kit';
 
 export function RoomView({
@@ -34,6 +34,7 @@ export function RoomView({
       entries={entries}
       leaks={leaks}
       onPick={onPick}
+      flat={isFlat(room)}
       hint={HINTS[room]}
     >
       {children}

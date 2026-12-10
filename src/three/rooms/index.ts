@@ -30,12 +30,25 @@ export const BUILDERS: Partial<Record<RoomId, RoomBuilder>> = {
  * shift in your chair under the bulb.
  */
 export const HINTS: Partial<Record<RoomId, string>> = {
-  corridor: 'WASD or arrows to walk the corridor \u00b7 drag to look \u00b7 click a panel',
+  corridor: 'A and D, arrows or scroll to read along the wall \u00b7 click a panel',
   bulb: 'WASD or arrows to lean in \u00b7 drag to look \u00b7 click what is on the table',
   desert: 'WASD or arrows to walk out \u00b7 drag to look \u00b7 click a trunk to read it',
   hall: 'WASD or arrows to walk the hall \u00b7 drag to look \u00b7 click a statue, the fountain, the floor',
   soiree: 'WASD or arrows to cross the room \u00b7 drag to look \u00b7 click anything',
 };
+
+/**
+ * Rooms shown as an elevation rather than as a space.
+ *
+ * Declared here as well as in the build because the camera type is fixed when
+ * the Canvas is created, which happens before any builder has run. Kept to a
+ * bare list so this file still imports no three.js.
+ */
+export const FLAT: readonly RoomId[] = ['corridor'];
+
+export function isFlat(room: RoomId): boolean {
+  return FLAT.includes(room);
+}
 
 export function builderFor(room: RoomId): RoomBuilder | null {
   return BUILDERS[room] ?? null;

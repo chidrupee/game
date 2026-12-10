@@ -77,16 +77,26 @@ function Walker({
 
   // A new room is a new floor to stand on. Without this the camera keeps the
   // last room's corner and can start inside a wall.
+  const { size } = useThree();
   useLayoutEffect(() => {
-    at.current = { x: 0, z: build.start };
+    // A flat room starts in the middle of its wall; a space starts where it
+    // says. Either way the camera does not keep the last room's corner.
+    at.current = { x: build.flat ? 0 : 0, z: build.start };
     look.current = { yaw: 0, pitch: 0 };
     controls.current.yaw = 0;
     controls.current.pitch = 0;
-    if ('fov' in camera) {
+    if (build.flat && 'isOrthographicCamera' in camera) {
+      // R3F sizes an orthographic frustum in pixels and leaves the scale to
+      // `zoom`, so setting left/right/top/bottom here is overwritten on the
+      // next resize. Zoom is pixels per metre: this frames exactly `height`
+      // metres of wall vertically, at any window size.
+      camera.zoom = size.height / build.flat.height;
+      camera.updateProjectionMatrix();
+    } else if ('fov' in camera) {
       camera.fov = build.fov;
       camera.updateProjectionMatrix();
     }
-  }, [camera, build, controls]);
+  }, [camera, build, controls, size]);
 
   useFrame((_, delta) => {
     const c = controls.current;
@@ -98,6 +108,12 @@ function Walker({
 
     let forward = (held.has('forward') ? 1 : 0) - (held.has('back') ? 1 : 0);
     let strafe = (held.has('right') ? 1 : 0) - (held.has('left') ? 1 : 0);
+    if (build.flat) {
+      // Up and down pan along the wall too. In a drawing there is no forward,
+      // and a key that does nothing reads as a key that is broken.
+      strafe += forward;
+      forward = 0;
+    }
     if (forward !== 0 || strafe !== 0) {
       // Normalised, so walking a diagonal is not faster than walking a wall.
       const length = Math.hypot(forward, strafe);
@@ -111,8 +127,11 @@ function Walker({
     }
 
     if (c.nudge !== 0) {
-      at.current.x += Math.sin(yaw) * c.nudge;
-      at.current.z += Math.cos(yaw) * c.nudge;
+      if (build.flat) at.current.x += c.nudge;
+      else {
+        at.current.x += Math.sin(yaw) * c.nudge;
+        at.current.z += Math.cos(yaw) * c.nudge;
+      }
       c.nudge = 0;
     }
 
@@ -123,7 +142,11 @@ function Walker({
 
     const { x, z } = at.current;
     camera.position.set(x, build.eye, z);
-    camera.lookAt(x + Math.sin(yaw) * 4, build.lookY + pitch * 4, z + Math.cos(yaw) * 4);
+    // Square on, always, and from the side the drawing faces. Turning an
+    // elevation is how you stop being able to read it, so a flat room simply
+    // does not turn.
+    if (build.flat) camera.lookAt(x, build.lookY, z - 4);
+    else camera.lookAt(x + Math.sin(yaw) * 4, build.lookY + pitch * 4, z + Math.cos(yaw) * 4);
 
     if (!onCross || crossed.current) return;
     for (const door of build.thresholds ?? []) {
@@ -371,6 +394,7 @@ export function Stage({
   leaks = [],
   onPick,
   onCross,
+  flat,
   hint,
   children,
 }: {
@@ -383,6 +407,12 @@ export function Stage({
   onPick: (p: Pickable) => void;
   /** Walking into a threshold, for the one space that has any. */
   onCross?: (room: RoomId) => void;
+  /**
+   * Whether this room is an elevation. Passed in rather than read off the
+   * build, because the camera type is settled when the Canvas is made and the
+   * build does not exist yet at that point.
+   */
+  flat?: boolean;
   hint?: string;
   /** The HUD. Floated over the room rather than laid out beneath it. */
   children?: React.ReactNode;
@@ -442,6 +472,12 @@ export function Stage({
     // drag and the object never opens.
     if (!controls.current.dragged && Math.hypot(dx, dy) < 4) return;
     controls.current.dragged = true;
+    if (flat) {
+      // Drag the drawing past you, the way you would slide a sheet of paper.
+      controls.current.nudge += (from.x - e.clientX) * 0.012;
+      pressed.current = { x: e.clientX, y: e.clientY };
+      return;
+    }
     controls.current.yaw = start.current.yaw - dx * 0.004;
     controls.current.pitch = MathUtils.clamp(start.current.pitch - dy * 0.0022, -0.5, 0.5);
   };
@@ -465,7 +501,12 @@ export function Stage({
       onPointerUp={release}
       onPointerLeave={release}
     >
-      <Canvas camera={{ fov: 58, near: 0.1, far: 400 }} gl={{ antialias: true }} dpr={[1, 2]}>
+      <Canvas
+        orthographic={flat}
+        camera={flat ? { near: -50, far: 200, zoom: 1 } : { fov: 58, near: 0.1, far: 400 }}
+        gl={{ antialias: true }}
+        dpr={[1, 2]}
+      >
         <Suspense fallback={null}>
           <Scene
             room={room}
@@ -494,7 +535,10 @@ export function Stage({
       ) : null}
 
       <p className="over-text pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 text-center text-[0.6rem] smallcaps uppercase opacity-50">
-        {hint ?? 'WASD or arrows to walk \u00b7 drag to look \u00b7 click to examine'}
+        {hint ??
+          (flat
+            ? 'A and D, arrows or scroll to read along \u00b7 click a panel'
+            : 'WASD or arrows to walk \u00b7 drag to look \u00b7 click to examine')}
       </p>
     </div>
   );
