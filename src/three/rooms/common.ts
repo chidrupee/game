@@ -156,9 +156,9 @@ export function buildCommon(entries: readonly Pickable[]): RoomBuild {
   const dust = motes({
     count: 90,
     box: [14, 6, 18],
-    size: 0.02,
-    colour: 0xd8c49a,
-    opacity: 0.4,
+    size: 0.03,
+    colour: 0x8c7a5c,
+    opacity: 0.22,
     seed: 5,
   });
   dust.points.position.set(0, 3, 0);

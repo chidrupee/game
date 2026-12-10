@@ -323,7 +323,18 @@ export function motes(options: {
   geometry.setAttribute('position', new BufferAttribute(positions, 3));
   const points = new Points(
     geometry,
-    new PointsMaterial({ color: colour, size, transparent: true, opacity, depthWrite: false }),
+    new PointsMaterial({
+      color: colour,
+      size,
+      transparent: true,
+      opacity,
+      depthWrite: false,
+      // Dust is lit, not luminous. Left bright it sails over the bloom
+      // threshold and the room fills with sparkles — which is exactly what
+      // the Long Room looked like: a lounge full of fireflies.
+      toneMapped: true,
+      sizeAttenuation: true,
+    }),
   );
   points.name = 'motes';
   points.userData[NO_DRESS] = true;

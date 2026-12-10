@@ -251,9 +251,9 @@ export function buildDesert(entries: readonly Pickable[]): RoomBuild {
   const dust = motes({
     count: 220,
     box: [70, 7, 70],
-    size: 0.055,
-    colour: 0xe8d6ae,
-    opacity: 0.4,
+    size: 0.07,
+    colour: 0xbda07a,
+    opacity: 0.22,
     seed: 23,
   });
   dust.points.position.set(0, 3, 14);

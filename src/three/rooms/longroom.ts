@@ -320,12 +320,14 @@ export function buildLongRoom(entries: readonly Pickable[]): RoomBuild {
 
   // Dust in the warm air under the chandelier, drifting up and across. The
   // room was left in a hurry twenty minutes ago; this is what that looks like.
+  // Dim and few. Dust is something you notice in a shaft of light and not
+  // otherwise; anything brighter than this is weather.
   const dust = motes({
-    count: 160,
-    box: [10, 5, 20],
-    size: 0.022,
-    colour: 0xffe3b0,
-    opacity: 0.55,
+    count: 90,
+    box: [9, 4, 16],
+    size: 0.03,
+    colour: 0x8a6a42,
+    opacity: 0.26,
     seed: 61,
   });
   dust.points.position.set(0, 2.5, -4);
@@ -353,7 +355,7 @@ export function buildLongRoom(entries: readonly Pickable[]): RoomBuild {
       ambient: 0.34,
       ambientColour: 0x2a1b12,
       key: { colour: 0xffc473, intensity: 0.68, at: [0, 5.4, -3] },
-      rim: { colour: 0x7f9fd6, intensity: 0.34, at: [-9, 3.2, -2] },
+      rim: { colour: 0x7f9fd6, intensity: 0.2, at: [-9, 1.8, -2] },
       hemisphere: { sky: 0x3a2a1c, ground: 0x120c08, intensity: 0.2 },
     },
     /**
