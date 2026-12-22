@@ -79,7 +79,7 @@ accounts against.
 
 ## Act II — The Hall of the Nine (Théodora, and Rauch)
 
-Marble, **nine bowed statues** round a fountain with no outlet. She built this
+Marble, and **nine framed gods** round a fountain with no outlet — each on a brass plate with its name on it. She built this
 room with the insurance money and has never counted the statues out loud.
 
 - **The 1962 insurance file** — three hulls, one claim, her arithmetic in her

@@ -33,3 +33,26 @@ is cut to its picture; if a scan you find is cropped differently, change the
 These are also the only textures in the game the dresser does not touch. Every
 other surface is stripped and re-tinted in the room's palette on load, which on
 a painting would mean recolouring a Titian to match the marble.
+
+## The gods
+
+Every statue in this house is now a painting. The Hall of the Nine carries
+nine framed gods round the fountain, each with its name on a brass plate, and
+the count is the clue: nine paintings for nine drowned men. She hung gods
+where the names should have been.
+
+| File | Plate | Why it is on that wall |
+|---|---|---|
+| `poseidon.png` | Poseidon | The sea. The one that took them |
+| `zeus.png` | Zeus | Authority, and the storm |
+| `nyx.webp` | Nyx | Night, which is the hour it happened in |
+| `athena.png` | Athena | The one who plans it beforehand |
+| `ares.webp` | Ares | Doing it, rather than arranging it |
+| `demeter.png` | Demeter | Grief that will not thaw |
+| `artemis.webp` | Artemis | The hunt, and the thing hunted |
+| `aphrodite.png` | Aphrodite | What a marriage is for |
+| `dionysus.png` | Dionysus | The decanter, and who filled it |
+| `hermes.webp` | Hermes | Spare, for the Long Room: messenger, and the god of thieves |
+| `unidentified.png` | — | Not yet named |
+
+Supplied by the owner of this project. None of it is generated.
