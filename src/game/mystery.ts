@@ -723,3 +723,76 @@ export function unwitnessedIn(slot: SlotId): SuspectId[] {
     return !others.some((o) => TRUTH[o][slot] === where);
   });
 }
+
+/* --------------------------------------------------------------- the acts */
+
+/**
+ * The order the house opens in.
+ *
+ * The same order as `ROOMS`, named separately because one is the set of rooms
+ * that exist and the other is a claim about sequence, and a later edit to one
+ * should not silently be an edit to the other.
+ */
+export const ACT_ORDER: readonly RoomId[] = ROOMS;
+
+/** Which act a room is, counting from zero. */
+export function actOf(room: RoomId): number {
+  return ACT_ORDER.indexOf(room);
+}
+
+/** Every clue that is found in this room. */
+export function cluesIn(room: RoomId): ClueId[] {
+  return CLUE_IDS.filter((id) => CLUES[id].room === room);
+}
+
+/**
+ * What an act still owes you: the clues in this room you could take right now
+ * and have not.
+ *
+ * A clue whose prerequisites are not yet met is not owed — it belongs to a
+ * later visit, and the door behind you is always open.
+ */
+export function outstandingIn(room: RoomId, held: readonly Prerequisite[]): ClueId[] {
+  return cluesIn(room).filter(
+    (id) => !held.includes(id) && CLUES[id].requires.every((r) => held.includes(r)),
+  );
+}
+
+/**
+ * What each act must have given up before the next door opens.
+ *
+ * Declared, not derived. The obvious rule — "take everything in the room" —
+ * cannot be used, because several clues in a room are deliberately locked
+ * behind something a later room teaches; the player is meant to come back for
+ * them. So each act names the few things that are its actual business, and the
+ * rest is reward for returning.
+ *
+ * The last act names nothing: there is no door after it.
+ */
+export const ACT_CLOSES_ON: Readonly<Record<RoomId, readonly Prerequisite[]>> = {
+  soiree: ['candle', 'flute'],
+  hall: ['sheets'],
+  desert: [GLYPHS],
+  corridor: ['ledger', 'hatch'],
+  bulb: [],
+} as const;
+
+/** An act closes when it has told you what it is for. */
+export function actClosed(room: RoomId, held: readonly Prerequisite[]): boolean {
+  return ACT_CLOSES_ON[room].every((need) => held.includes(need));
+}
+
+/**
+ * How far into the house the player has earned their way, as an index into
+ * `ACT_ORDER`. Act 0 is open from the start; act n+1 opens when act n closes.
+ */
+export function actsOpen(held: readonly Prerequisite[]): number {
+  let open = 0;
+  while (open + 1 < ACT_ORDER.length && actClosed(ACT_ORDER[open]!, held)) open += 1;
+  return open;
+}
+
+/** Whether this door will let the player through. */
+export function isOpen(room: RoomId, held: readonly Prerequisite[]): boolean {
+  return actOf(room) <= actsOpen(held);
+}

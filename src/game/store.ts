@@ -23,6 +23,8 @@ import {
   ROOMS,
   SOLUTION,
   SOLUTION_REQUIRES,
+  isOpen,
+  outstandingIn,
   availableFindings,
   type AccusableLocation,
   type ClueId,
@@ -158,11 +160,17 @@ export const useGame = create<GameState & GameActions>()(
       begin: () => set({ started: true }),
 
       enter: (room) =>
-        set((s) => ({
-          room,
-          inHub: false,
-          visited: s.visited.includes(room) ? s.visited : [...s.visited, room],
-        })),
+        set((s) => {
+          // The house opens in order. A locked door is not an error and not a
+          // message: the player simply does not go through it, and the hall
+          // says why when they try.
+          if (!isOpen(room, s.held)) return s;
+          return {
+            room,
+            inHub: false,
+            visited: s.visited.includes(room) ? s.visited : [...s.visited, room],
+          };
+        }),
 
       leave: () => set({ inHub: true }),
 
@@ -305,3 +313,18 @@ export function hasHeard(s: Pick<GameState, 'heard'>, who: SuspectId, slot: Slot
 }
 
 export const ALL_ROOMS: readonly RoomId[] = ROOMS;
+
+/* --------------------------------------------------------------- the acts */
+
+/** Which doors in the hall will open, given what the player is holding. */
+export function useDoorsOpen(): Readonly<Record<RoomId, boolean>> {
+  const held = useGame((s) => s.held);
+  return Object.fromEntries(ROOMS.map((r) => [r, isOpen(r, held)])) as Record<RoomId, boolean>;
+}
+
+/** What the room the player is standing in still has to give them. */
+export function useOutstanding(): readonly string[] {
+  const held = useGame((s) => s.held);
+  const room = useGame((s) => s.room);
+  return outstandingIn(room, held);
+}

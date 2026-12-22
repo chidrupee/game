@@ -10,6 +10,7 @@
 import { useMemo, type ReactNode } from 'react';
 import { ROOM_CHROME } from '@/game/discovery';
 import { ROOMS, type RoomId } from '@/game/mystery';
+import { useDoorsOpen } from '@/game/store';
 import { Stage } from './Stage';
 import { buildCommon } from './rooms/common';
 import type { Pickable } from './kit';
@@ -21,14 +22,18 @@ export function HubView({
   onEnter: (room: RoomId) => void;
   children?: ReactNode;
 }) {
+  const open = useDoorsOpen();
   const entries = useMemo<Pickable[]>(
     () =>
       ROOMS.map((id) => ({
         pick: 'door' as const,
-        label: ROOM_CHROME[id].title,
+        // A shut door says what it is and that it is shut, because a door with
+        // no name is a wall and the point of this room is to show the player
+        // how much house is left.
+        label: open[id] ? ROOM_CHROME[id].title : `${ROOM_CHROME[id].title} \u2014 shut`,
         doorTo: id,
       })),
-    [],
+    [open],
   );
 
   return (
@@ -38,9 +43,13 @@ export function HubView({
       builder={buildCommon}
       entries={entries}
       onPick={(p) => {
-        if (p.pick === 'door' && p.doorTo) onEnter(p.doorTo as RoomId);
+        if (p.pick === 'door' && p.doorTo && open[p.doorTo as RoomId]) {
+          onEnter(p.doorTo as RoomId);
+        }
       }}
-      onCross={onEnter}
+      onCross={(room) => {
+        if (open[room as RoomId]) onEnter(room as RoomId);
+      }}
       hint="WASD or arrows to walk · walk into a door, or click it"
     >
       {children}

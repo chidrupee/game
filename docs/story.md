@@ -1,187 +1,235 @@
-# The Final Chapter — the story
+# Nine Fathoms — the story
 
-October 1991. Veyle House. Seven people, one of them dead, and a book about
-nine men who drowned in 1962.
+October 1991. Veyle House. Seven people from seven lives, one dead shipowner,
+and nine men who went down in 1962.
 
-## The joining idea
+## The engine
 
-**Chapter Nine is nine drowned men.** That one equation does all the work the
-story was missing: the literary quarrel and the old insurance murder are not
-two plots bolted together, they are the same plot, thirty years apart. The book
-going to press on Monday is about the fortune that built this house, and the
-fortune was a crime.
+**Auguste Veyle, 64**, built a shipping fortune on **three barges scuttled off
+the point in 1962** for the insurance. **Nine men drowned.** The inquest called
+it weather. The money built this house.
 
----
+Thirty years on his heart is failing and he has had a **new will** drawn. At
+dinner, in front of everybody, he announces he will **sign it at midnight**.
 
-## The house
+### The will is a lid, not a confession
 
-**Auguste Veyle, 64** — biographer and literary editor. Accurate and cruel, in
-that order. He married into Veyle Shipping thirty years ago and has spent the
-last four years writing *The Final Chapter*, a book about where the money came
-from. Nobody has read **Chapter Nine**. It is in a sealed red folder in his
-case.
+He announces a reckoning. What is actually waiting on the table at midnight is
+a **deed of release**: a payment to each of the nine families, and in return
+every one of them **waives all claims arising from 1962, for ever.**
 
-**1962.** Three Veyle barges were scuttled off the point for the insurance.
-**Nine men went down with them.** The inquest called it weather. The money
-built the glass conservatory, the Long Room, and everything in them.
+A release has to describe what is being released, so the fraud is recited in a
+**confidential schedule** — named, witnessed, and sealed into a solicitor's
+strongroom where no court will ever see it.
 
-**Friday 13 October 1991.** A coastal manor cut off by the tide and an October
-gale. The phone goes at ten. The power goes at eleven and the house drops onto
-storm candles — the only reason anybody in this story can be timed at all.
+**Midnight is not a confession. It is the lid going on.** He is buying the
+drowned men's families off with their own fathers' money, in a room he has told
+them is about the truth.
 
-At **12:20 AM** Auguste is found under the conservatory glass beside a candle
-that was **snuffed, not burnt out**. Chapter Nine is gone.
+### Which makes both halves of the house rational
 
----
+**The four named in the schedule need him dead.** The schedule is a written
+record of what they did, and a document that exists can be subpoenaed, leaked
+or read out after his death. Signed, it is the only paper in the world that
+proves 1962, and it will sit in a strongroom with their names on it for the
+rest of their lives. **Théodora** (its author), **Sunde** (who opened the
+seacocks), **Rauch** (whose father signed the nine certificates for a fee),
+**Ocampo** (whose six years of skimming are padded into the release as an
+administration charge).
 
-## The seven
+**The three families need him dead before anybody signs.** The moment the deed
+is executed the claim is extinguished: Maren's survey becomes worthless, the
+wrecks cannot be reopened, and no court will ever hear it. **If he dies tonight
+unsigned, the fraud stays open.** Killing him is the only way to keep the
+question askable. **Austra**, **Maren**, **Moreau**.
 
-### Théodora Veyle, 51 — his wife
-The scheme in 1962 was hers. She was twenty-two, the family was finished, and
-she worked out what three insured barges were worth. She did not intend the
-nine; she has spent thirty years deciding that makes a difference. She is also
-his first editor — thirty uncredited years making him readable, by arrangement.
+### The hinge, at 23:00
 
-**Her weight on the story:** she has the largest motive in the house and is the
-first person any player will accuse. She is being **cut out of the will**: the
-draft is a fortnight old and the estate is under valuation. She is not the
-killer. She is the suspect the whole first half is built to convict.
+**Ocampo hands the three their hour on purpose.** He drafted the deed and knows
+exactly what it is, and his own theft is visible in the schedule to anybody who
+reads it. So at 23:00 he leaves the engrossed copy where **Maren** will read it
+— he needs the signing to collapse, and he would rather a surveyor stopped it
+than an auditor found him.
 
-*Her account is the **Hall of the Nine** — nine bowed statues round a fountain
-with no outlet. She built that room. She has never once counted them out loud.*
+She reads it. She tells Austra. Austra tells Moreau.
 
-### Dr Emil Rauch, 49 — his physician
-Too young for 1962 himself; his **father** signed the nine death certificates,
-and Rauch has the fee ledger that shows what the signing cost. He was paid a
-fortnight ago to say nothing about Auguste's health, which is the lie he
-expects to be caught in, and it is not the one that matters.
-
-**What he actually did that night:** he was in the study at 11:00, working the
-safe. He took the will draft. He also took something out of the safe that he
-should not have been able to find there — see Maren.
-
-*He shares the Hall of the Nine with Théodora. Her room absolves 1962; his
-ledger prices it.*
-
-### Nestor Ocampo, 43 — his agent, and a rare-book dealer in debt
-Owes money he cannot explain to people he cannot name. He has already sold an
-advance copy of Chapter Nine to a newspaper — deal done, money spent, folder
-owed. At **11:50** he walked into the conservatory, found Auguste already dead,
-panicked, took the red folder anyway, and hid it in the service-stair boot
-locker.
-
-**He spends the night behaving exactly like a murderer**, because he is a thief
-who has decided he will hang either way. The player can assemble a complete and
-entirely true case against him and be wrong by ten minutes.
-
-*His account is the **Hundred Mile Table**.*
-
-### Austra Belrose, 56 — housekeeper, thirty years
-Does not care about books. Cares about the house. She is in Chapter Nine as the
-unnamed source for the worst story in it — she talked, two years ago, over a
-long afternoon, because he was kind to her and she did not know that was a
-technique. She has been ashamed ever since.
-
-Her **storm logbook** is the most accurate document in the game: 11:00 candle
-lit, 11:00 cellar bolted, 11:10 shutters latched. She keeps **Sheet 2 of the
-house plans** behind it.
-
-*Her account is the **Corridor of Figures** — her own drawing of the house,
-flat, square on, no faces. Thirty years of looking at walls instead of people.*
-
-### Sébastien Moreau, 39 — translator
-Translated him into four languages and, latterly, wrote him: two of the
-acclaimed late books are Moreau's. Everybody is fond of Moreau and nobody
-considers him.
-
-At **10:40** Auguste caught him at the proofs with a pen in his hand, trying to
-cut the paragraph where Auguste calls him *a competent hand with nothing of his
-own to say.* Auguste did not get angry — **he found it funny**. At 11:40 Moreau
-was in the conservatory reading that paragraph aloud in the dark, to a man he
-had not yet realised was dead.
-
-*He is the last account, **One Bulb, One Table**, and he is the reversal.*
-
-### Maren Lindqvist, 31 — photojournalist and fact-checker — **the killer**
-Hired to shoot the jacket and check the book. She checked 1962 very thoroughly,
-because **her grandfather was one of the nine.** She did not come for revenge;
-she came to watch it be written down at last, by the only man ruthless enough
-to do it.
-
-**Then she read Chapter Nine.** Auguste had been bought. Théodora paid, two
-years ago, and the chapter he was taking to press presents the scuttling as
-weather and the nine as bad luck — in print, with his name on it, final.
-
-She did not kill a man for telling the truth. **She killed the man who was
-going to launder it**, the night before it went to press, so that the last
-version of 1962 in the world would not be his.
-
-*She has no room. She is the one person in the house who was always behind the
-camera and never in the picture, and that is the clue: five accounts, six
-suspects.*
-
-### You
-Auguste's copy-editor. Thirty years of his books, every line, and **nothing in
-Chapter Nine** — the only person in the house with no stake, which is why the
-tide stranding you is the worst luck in the building.
-
----
+A lawyer sets six people loose on his own client to cover a bookkeeping entry,
+and the man who gets there first is the one who was never a victim at all.
 
 ## The night
 
-| | |
-|---|---|
-| **22:00** | Phone line goes |
-| **22:40** | Auguste catches Moreau at the proofs. The laugh |
-| **23:00** | Power cut. Candles lit. Austra bolts the cellar |
-| **23:00–23:40** | Maren in Auguste's room with her camera. Through the brass floor register she hears Rauch at the safe |
-| **23:15** | Rauch opens the safe. Takes the will draft — and finds, kept in there by Auguste, the proof that Théodora paid for Chapter Nine |
-| **23:40** | **Maren kills Auguste in the conservatory.** She photographs him. She snuffs the candle |
-| **23:40** | Moreau comes down the service stair and reads the paragraph aloud to a man already dead |
-| **23:50** | Ocampo finds the body, takes the folder, hides it |
-| **00:20** | The body is found |
+- **22:00** The gale takes the telephone line. The causeway floods. Nobody
+  leaves.
+- **22:30** He announces the signing. Midnight, in the Long Room, witnessed.
+- **23:00** The power cuts. The house goes onto storm candles — one to a room,
+  burning at a known rate.
+- **23:10** Austra unbolts the conservatory storm door.
+- **23:15** Théodora doses the decanter.
+- **23:20** Ocampo waits on the service stair with a reason to be there and
+  loses his nerve.
+- **23:30** Maren goes down with her grandfather's knife, and cannot.
+- **23:40** **He dies.**
+- **23:50** Moreau finds him, and says nothing to anyone.
+- **00:20** The body is found. The will is unsigned. The old will stands.
 
 ---
 
-## The two reversals
+## The seven cards
 
-The game has two turns in it, and they fire in opposite directions.
-
-**One: the duct clears Moreau.** Théodora will tell you, unprompted and with no
-reason to lie, that she heard Moreau reading proofs aloud at twenty to twelve.
-She did. Right voice, right minute — **wrong room.** Veyle House is heated by
-brass floor registers and the annex register shares a duct with the
-conservatory. There is no object to find: the duct's run exists only where the
-**register positions on Sheet 2 are laid over Sheet 1.** The stacked sheets
-reveal an *earshot*, not a sightline — better, because a sightline is guessable
-and a shared flue is not. Moreau was there. He was not the first one there.
-
-**Two: the cut frame convicts Maren.** Her film roll is timestamped by what is
-in it, frame by frame, and **one frame has been cut out of the negative strip.**
-The strip is in her kit. The cut frame is in the study safe, because Rauch
-found it before she could burn it and has spent the night quietly deciding what
-it is worth. The frame is the conservatory at 11:40, from inside, with the
-candle still lit and Auguste on the floor — taken before anybody had found him,
-by somebody who was not looking for him.
+The game opens by turning seven tarot cards. Each shows the trade first — a
+figure and a title, no name — then the name, the age, where they came from, and
+why they are in this house tonight. The reading is the cast list.
 
 ---
 
-## What everybody is hiding, and none of it is murder
+### ⅩⅧ · The Moon — **Halvard Sunde, 58. Bosun.**
+Norwegian, Hull-raised, forty years at sea. **The only man who came up.**
+Bosun of the third barge, and the one name on the 1962 inquest that belongs to
+someone still breathing. Thirty years of being the one who lived, and a lung
+that never came right.
 
-- **Théodora** paid for Chapter Nine. Nine men is what she is hiding; buying
-  the book is what she is hiding *tonight*.
-- **Rauch** has the frame, and a father's signature on nine certificates.
-- **Ocampo** sold the chapter and robbed a corpse.
-- **Austra** is the unnamed source, and bolted a man in the cellar at 11:00
-  without looking — an alibi she gave away by accident.
-- **Moreau** wrote two of the books. He would still rather you did not know,
-  even at the end, and that should be his last line.
+**Why he is here:** Auguste wrote to him. He has never once asked Auguste for
+money. **What he wants:** to be left alone by the past. The new will brings a
+salvage survey, and a survey brings divers down to a hatch.
 
-## The accusation
+---
 
-**Maren Lindqvist, the conservatory, 11:40**, proven by the cut frame — and it
-is only accepted once the duct has cleared Moreau, the bolt has cleared Ocampo,
-the register has placed Rauch in the study, and the will and the valuation have
-established that the person with the loudest motive in the house did not do it.
+### Ⅲ · The Empress — **Théodora Veyle, 51. Shipowner's wife.**
+Twenty-two in 1962, with a finished family and three insured hulls, and it was
+**her arithmetic.** She did not intend the nine. She has spent thirty years
+deciding whether that makes a difference, in a house built out of the answer.
 
-You can be right about three of the four parts and still be wrong.
+**Why she is here:** it is her house. **What she wants:** midnight not to
+happen. The old will is the only version of her life that survives it.
+
+---
+
+### Ⅴ · The Hierophant — **Dr Emil Rauch, 49. Physician.**
+His **father** signed the nine death certificates, and the fee the signing
+earned paid for Emil's education. He has been Auguste's doctor for nine years
+and knows exactly how much heart is left.
+
+**Why he is here:** he is kept on retainer. **What he wants:** his father's name
+to stay out of an inquiry, and the retainer to continue — which requires a
+living patient, right up until it doesn't.
+
+---
+
+### Ⅰ · The Magician — **Nestor Ocampo, 43. Advocate.**
+Drafted the new will himself. Also, for six years, administered the estate —
+and has been quietly taking from it. The new will brings auditors.
+
+**Why he is here:** he wrote the thing being signed. **What he wants:** the
+signing to be impossible, and to look like the only honest man in the room
+while it fails.
+
+---
+
+### Ⅱ · The High Priestess — **Austra Belrose, 56. Housekeeper.**
+A village girl in 1962. **Her father was on the second barge.** She has kept
+this house for thirty years — his floors, his linen, his storm rounds — and
+said nothing, and waited. She is not ashamed of anything. She is **patient**,
+which is far worse, and the whole house mistakes it for loyalty.
+
+**Why she is here:** she has always been here. **What she wants:** him to live
+to sign. She has waited thirty years for his name on that paper.
+
+---
+
+### ⅩⅦ · The Star — **Maren Lindqvist, 31. Marine surveyor.**
+Her **grandfather was on the first barge.** She went into salvage because of
+it, and eighteen months ago she dived the wrecks herself on an insurer's
+contract and came up with the one fact that matters: **the seacocks were opened
+from inside.**
+
+**Why she is here:** she wrote to Auguste with what she found, and he invited
+her to dinner. **What she wants:** him to sign, and then to be asked questions
+under oath.
+
+---
+
+### ⅩⅡ · The Hanged Man — **Father Sébastien Moreau, 39. Priest.**
+Of the parish on the point. **He buried the nine** — or rather, read the
+service over nine empty coffins, as a young curate, and took the Veyle money
+that rebuilt the church roof the same year. He has been paying for that roof
+ever since in a currency nobody can see.
+
+**Why he is here:** Auguste asked for a confessor. **What he wants:** to be
+told, out loud, by the man himself. He has waited thirty years for the one
+sentence that would make the roof bearable.
+
+---
+
+## All seven tried
+
+This is the shape of the mystery: **not who wanted him dead — all of them — but
+whose hand was the one that worked.** Six attempts failed, were interrupted, or
+were abandoned, and every one of them left something behind.
+
+| | Who | What they did | Why it failed |
+|---|---|---|---|
+| 23:10 | **Austra** | Unbolted the conservatory storm door onto a gale, for a man with that heart | He never felt the cold. It killed the candle instead — and let somebody else in |
+| 23:15 | **Théodora** | Dosed the decanter | He had stopped drinking a month ago, on Rauch's orders. The glass is still full |
+| — | **Rauch** | Swapped his heart tablets for chalk, a week ago | Slow. It had not worked yet, and now never will — but it is in him, and it will be found |
+| 23:20 | **Ocampo** | Waited on the service stair for a man with a stick and a bad heart to come down it | Lost his nerve, and left a cigarette end on the eighth step |
+| 23:30 | **Maren** | Went down with her grandfather's knife | Could not. Took it away again, and left the sheath |
+| 23:50 | **Moreau** | Found him. Did nothing. Said nothing to anybody for half an hour | The only sin in the house with no weapon in it |
+| **23:40** | **Halvard Sunde** | **Succeeded** | |
+
+---
+
+## What actually happened
+
+**Halvard Sunde is not a survivor. He is the ninth man.**
+
+In 1962 he opened the seacocks on the third barge himself, for a share, and he
+came up because he was the one who knew when to. The eight who did not come up
+were below a hatch **he closed from his side**. He has lived thirty years on
+the money and the sympathy, and he has never spent either comfortably.
+
+Maren's survey says the seacocks were opened from inside. The new will brings
+divers to the wrecks and a court to the question. **Auguste signing is the end
+of him** — the only man in the house for whom the signing is not profit or
+justice but a rope.
+
+At **23:40** he came in through the storm door Austra had unbolted, and he
+drowned Auguste in **four inches of water in the lily basin** of the
+conservatory. A seaman drowning a shipowner in his own glasshouse. Then he
+lifted him clear, laid him out dry-faced on the tiles, and snuffed the candle
+so nobody on the terrace above could see down through the glass.
+
+---
+
+## How he is caught
+
+Three things, and the third is the only one that is his alone.
+
+1. **He drowned, and he is dry.** The water is in him and not on him, which
+   means he was moved — so wherever he was found is not where he died.
+2. **The basin.** Four stones displaced off the rim, and the lilies crushed to
+   one side. The hour comes from the candle; the place comes from the basin.
+3. **The knot.** To shift sixteen stone of dead man out of a basin alone, he
+   used the fallen curtain cord — and tied it off with a **rolling hitch**, a
+   knot for hauling a load along a spar, which no lawyer, priest, doctor, widow
+   or housekeeper in the world ties by accident. He cast it off afterwards. He
+   did not think about the cord keeping the shape.
+
+**The accusation: Halvard Sunde, the conservatory, 23:40, proven by the hitch.**
+
+And it is only accepted once the other six attempts are each proven and set
+aside — because the game's real demand is not *find the murderer*, it is
+**find six attempted murders and tell them apart from the one that worked.**
+
+---
+
+## Why this is better than the last two versions
+
+- Nobody is here because of a book. The will is the clock, and a clock is worth
+  more to this game than a secret.
+- All seven motives are real, all seven are specific to the hour, and **two of
+  them need him alive**, which means the player cannot simply total up who
+  hated him.
+- **Austra is not guilty and not ashamed.** She is the one who waited, and the
+  housekeeper who wants him to live to sign is the most unsettling person in
+  the house.
+- The culprit is the one the player will spend four acts feeling sorry for.

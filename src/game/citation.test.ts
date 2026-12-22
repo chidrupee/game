@@ -8,7 +8,7 @@
  */
 
 import { describe, it, expect, beforeEach } from 'vitest';
-import { FINDINGS, SOLUTION_REQUIRES, reachableClues, type ClueId } from './mystery';
+import { FINDINGS, GLYPHS, SOLUTION_REQUIRES, reachableClues, type ClueId } from './mystery';
 import { findingById, judge, relevantClues, shortestProof } from './citation';
 import { canAccuse, heldClues, missingForAccusation, provenIds, useGame } from './store';
 
@@ -180,6 +180,12 @@ describe('the diary', () => {
 
   it('remembers where it has been without remembering it twice', () => {
     const g = useGame.getState();
+    // The house opens in order now, so this has to be earned before it can be
+    // walked: the hall and the desert are acts two and three.
+    g.take(GLYPHS);
+    g.take('candle');
+    g.take('flute');
+    g.take('sheets');
     g.enter('hall');
     g.enter('hall');
     g.enter('desert');
