@@ -22,12 +22,12 @@ is shut. You can see how much house is left.
 | | Where | Whose account | Whose attempt |
 |---|---|---|---|
 | **Prologue** | The Conservatory | — | — |
-| **Act I** | The Long Room | nobody — the true room | Sulochana's, unseen |
-| **Act II** | The Hall of the Nine | Sulochana & Rege | Sulochana's, Rege's |
-| **Act III** | The Hundred Mile Table | Meera | Meera's |
-| **Act IV** | The Corridor of Figures | Yamuna | Yamuna's, Chitale's |
-| **Act V** | One Bulb, One Table | Tandel | **the one that worked** |
-| **Finale** | The Long Room, again | — | Joshi's |
+| **Act I** | The Long Room | nobody — the true room | Théodora's, unseen |
+| **Act II** | The Hall of the Nine | Théodora & Rauch | Théodora's, Rauch's |
+| **Act III** | The Hundred Mile Table | Maren | Maren's |
+| **Act IV** | The Corridor of Figures | Austra | Austra's, Ocampo's |
+| **Act V** | One Bulb, One Table | Sunde | **the one that worked** |
+| **Finale** | The Long Room, again | — | Moreau's |
 
 ---
 
@@ -42,19 +42,16 @@ crushed to one side. The **storm candle, snuffed** rather than burnt out. The
 his empty wicker chair. On the table, the **deed of
 release, unsigned**.
 
-Then the seven ganjifa cards turn, one at a time: the trade first, as a figure and a
+Then the seven tarot cards turn, one at a time: the trade first, as a figure and a
 title with no name, then the name, the age, where they came from, and why they
 are in this house tonight. The reading is the cast list.
 
-*The Boatman · The Mistress of the House · The Healer · The Dice-Player ·
-The One Who Waited · The Star · The Hanged Man*
+*The Moon · The Empress · The Hierophant · The Magician · The High Priestess ·
+The Star · The Hanged Man*
 
 Close on: *Seven people, and not one of them wanted him to see morning.*
 
-**On the cards.** Round **ganjifa** cards, hand-painted — the traditional
-Indian form, which suits this house far better than a tarot deck. Real
-public-domain imagery or drawn as part of the house's own art, never
-generated. Asset hosts are blocked from this
+**On the cards.** Real public-domain imagery, or drawn as part of the house's own art — never generated. Asset hosts are blocked from this
 container, so the sources are yours to choose.
 
 ---
@@ -68,28 +65,28 @@ accounts against.
 - **The deed of release**, engrossed and ready, with its **confidential
   schedule**: what each of the nine families was being asked to waive for ever,
   and the **administration charge** padded into it.
-- **The decanter, full.** Nobody drank. Sulochana's attempt is already in the
+- **The decanter, full.** Nobody drank. Théodora's attempt is already in the
   room and you cannot see it yet.
 - **The candle stub**, burnt to a known length. Your clock.
-- **Paintings on the long wall**, and behind a crooked one, **Sawant Wada plans,
+- **Paintings on the long wall**, and behind a crooked one, **Veyle Plans,
   Sheet 1 — ground floor.** No service stair, no storm door: those are on the
   other sheet.
-- **Chitale's opening statement**, given as the man running the signing.
+- **Ocampo's opening statement**, given as the man running the signing.
 
 **Closes on** the stub and Sheet 1.
 
 ---
 
-## Act II — The Hall of the Nine (Sulochana, and Rege)
+## Act II — The Hall of the Nine (Théodora, and Rauch)
 
 Marble, **nine bowed statues** round a fountain with no outlet. She built this
 room with the insurance money and has never counted the statues out loud.
 
 - **The 1962 insurance file** — three hulls, one claim, her arithmetic in her
   own hand.
-- **The nine death certificates**, signed in one week by Rege's father, and
+- **The nine death certificates**, signed in one week by Rauch's father, and
   the **fee ledger** that shows what the signing earned.
-- **The pill bottle.** Madhav's heart tablets are chalk — a week old, too
+- **The pill bottle.** Auguste's heart tablets are chalk — a week old, too
   slow, and now in the body where it will be found.
 - **The leak**: an object from another room standing in hers.
 - Her account has **no window and no door in it.** Nothing came in or out of
@@ -99,7 +96,7 @@ room with the insurance money and has never counted the statues out loud.
 
 ---
 
-## Act III — The Hundred Mile Table (Meera)
+## Act III — The Hundred Mile Table (Maren)
 
 A hundred miles of flat sand to the horizon: **the seabed with the water taken
 out.** The three wrecks are out there on the table.
@@ -118,7 +115,7 @@ meaning. Everything after this is gated on being able to read it.
 
 ---
 
-## Act IV — The Corridor of Figures (Yamuna)
+## Act IV — The Corridor of Figures (Austra)
 
 Flat, square on, read left to right, because it is **her drawing of the house**
 — thirty years of looking at walls instead of people. Figures with bodies and
@@ -131,14 +128,14 @@ no faces, and under each panel a line of the marks you just learned.
   apron.
 - **Sheet 2** behind the logbook — the service stair, the storm door, the
   terrace.
-- **The cigarette end on the eighth step.** Chitale's nerve, failing.
+- **The cigarette end on the eighth step.** Ocampo's nerve, failing.
 - **The curtain cord**, cast off and coiled, still holding the shape of a knot.
 
 **Closes on** the hour of death.
 
 ---
 
-## Act V — One Bulb, One Table (Tandel)
+## Act V — One Bulb, One Table (Sunde)
 
 One hard light, a steel table, two chairs, and the dark past the light. The
 only room with a living person in it who talks back — and the man you have
@@ -146,7 +143,7 @@ spent four acts feeling sorry for.
 
 - **Stack Sheet 1 and Sheet 2.** The terrace is the conservatory's glass roof,
   and the lantern light is set into it — so the only way into that room
-  without crossing the Long Room is down through the pane Yamuna had just
+  without crossing the Long Room is down through the pane Austra had just
   loosened.
 - **The 1962 crew list**, and the one name on it still breathing.
 - **The hitch.** The coil from Act IV was tied off with a **rolling hitch** — a
@@ -162,10 +159,10 @@ spent four acts feeling sorry for.
 ## Finale — The Long Room
 
 Dawn, the tide dropping, all seven in the room where nobody signed anything.
-**Joshi** admits he found the body at 23:50 and said nothing for half an hour
+**Moreau** admits he found the body at 23:50 and said nothing for half an hour
 — the only sin in the house with no weapon in it.
 
-**Vithal Tandel, the conservatory, 23:40, proven by the hitch** — accepted only
+**Halvard Sunde, the conservatory, 23:40, proven by the hitch** — accepted only
 once the other six attempts are each proven *and set aside*.
 
 You can be right about three of the four parts and still be wrong.
@@ -179,7 +176,7 @@ You can be right about three of the four parts and still be wrong.
 2. **Attempts as first-class objects.** Six of them, each provable, each needing
    to be set aside rather than merely noticed — a new verdict beside proven /
    thin / unfounded.
-3. **A new killer and a new proof.** `SOLUTION` becomes Tandel, the
+3. **A new killer and a new proof.** `SOLUTION` becomes Sunde, the
    conservatory, 23:40, proven by the hitch.
 4. **The notation becomes chart marks** rather than glyphs: a rename, and a new
    set of symbols for Act III and Act IV.
@@ -190,7 +187,7 @@ You can be right about three of the four parts and still be wrong.
 ## Still open
 
 1. **The seven cards.** Real public-domain imagery, seven different hands.
-2. **Does Tandel speak aloud?** Act V is the only room with a living person in
+2. **Does Sunde speak aloud?** Act V is the only room with a living person in
    it, and he is the one person relieved to be caught.
 3. **Prologue length** — about a minute with seven cards, skippable after the
    first run.
