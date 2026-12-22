@@ -118,7 +118,7 @@ const FRESH: GameState = {
 };
 
 /** Bump on any shape change. Saves from older versions are discarded. */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 const SAVE_KEY = 'veyle.case';
 
 /**

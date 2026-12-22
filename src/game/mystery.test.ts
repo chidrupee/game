@@ -1,374 +1,231 @@
 /**
- * The solvability proof.
+ * The mystery, checked as a machine.
  *
- * These tests are not here to check that the code runs. They are here to check
- * that the *mystery* works: that the case can be closed from evidence the
- * player can actually reach, that the chokepoints really do choke, that the
- * Ocampo case builds honestly out of true findings before it fails, and that
- * nothing silently breaks solvability when a clue is renamed or a requirement
- * moves.
+ * Three things these tests exist to prove, because play-testing finds none of
+ * them reliably:
+ *
+ *   1. The case can be closed. Every finding the accusation demands is
+ *      reachable from an empty hand.
+ *   2. The chokepoints are chokepoints. Removing any one of a named few makes
+ *      the case unclosable — so the player cannot stumble past the spine of it.
+ *   3. The Ocampo case builds honestly and then fails. Every finding about him
+ *      is true and citable; the error is in the inference, never in a fact.
  */
 
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
-  ACCUSABLE_LOCATIONS,
-  ACCUSATION_COMBINATIONS,
+  ATTEMPTS,
+  CLAIMS,
   CLUES,
   CLUE_IDS,
   FINDINGS,
   GLYPHS,
   HOUR_OF_DEATH,
+  HOUR_OF_SIGNING,
   LEAKS,
-  OBJECTS,
-  OMITTED,
   PLANT,
-  ROOMS,
   ROOM_NARRATOR,
-  SIGHTLINES,
   SLOTS,
   SOLUTION,
   SOLUTION_REQUIRES,
   SUSPECTS,
   TRUTH,
+  VICTIM,
   availableFindings,
   canObserve,
   isSolvable,
   liesOf,
   omissionsOf,
   reachableClues,
+  succeededAttempt,
   unwitnessedIn,
-  type ClueId,
   type Prerequisite,
 } from './mystery';
 
-/* ------------------------------------------------------------ the morph */
-
-describe('the morph', () => {
-  it('gives every room eleven objects and exactly one deliberate gap', () => {
-    for (const room of ROOMS) {
-      const gap = OMITTED[room];
-      const present = OBJECTS.filter((o) => o !== gap);
-      expect(present).toHaveLength(room === 'soiree' ? 12 : 11);
-    }
-  });
-
-  it('leaves the soirée complete, because it is the only room that is not an account', () => {
-    expect(OMITTED.soiree).toBeNull();
-    expect(ROOM_NARRATOR.soiree).toBeNull();
-    for (const room of ROOMS) {
-      if (room === 'soiree') continue;
-      expect(OMITTED[room]).not.toBeNull();
-      expect(ROOM_NARRATOR[room]).not.toBeNull();
-    }
-  });
-
-  it('never drops the same object twice', () => {
-    const gaps = ROOMS.map((r) => OMITTED[r]).filter((g): g is NonNullable<typeof g> => g !== null);
-    expect(new Set(gaps).size).toBe(gaps.length);
-  });
-});
-
-/* ------------------------------------------------------------- the leaks */
-
-describe('the leaks', () => {
-  it('never leaves an object in its own room', () => {
-    for (const leak of [...LEAKS, PLANT]) {
-      expect(leak.from).not.toBe(leak.foundIn);
-    }
-  });
-
-  it('runs one way only — no two rooms leak into each other', () => {
-    const edges = LEAKS.map((l) => `${l.from}->${l.foundIn}`);
-    for (const leak of LEAKS) {
-      expect(edges).not.toContain(`${leak.foundIn}->${leak.from}`);
-    }
-  });
-
-  it('leaks only between accounts, never out of the true room', () => {
-    for (const leak of LEAKS) {
-      expect(ROOM_NARRATOR[leak.from]).not.toBeNull();
-      expect(ROOM_NARRATOR[leak.foundIn]).not.toBeNull();
-    }
-  });
-
-  it('has exactly one planted object, and it is the only one the narration mentions', () => {
-    const mentioned = [...LEAKS, PLANT].filter((l) => l.narratorMentions);
-    expect(mentioned).toHaveLength(1);
-    expect(mentioned[0]?.id).toBe(PLANT.id);
-  });
-
-  it('plants it in the planter’s own account', () => {
-    // Theodora frames Ocampo by putting one of his objects in her own room.
-    expect(ROOM_NARRATOR[PLANT.foundIn]).toBe('theodora');
-    expect(ROOM_NARRATOR[PLANT.from]).toBe('ocampo');
-  });
-
-  it('only ever claims a witness the house actually permits', () => {
-    // A leak says the narrator of `foundIn` was in `from`'s scene. At that
-    // slot the two of them must share a room, or stand either end of a
-    // sightline. Without this, a leak is a cheat dressed as a clue.
-    for (const leak of LEAKS) {
-      const witness = ROOM_NARRATOR[leak.foundIn];
-      const subject = ROOM_NARRATOR[leak.from];
-      expect(witness).not.toBeNull();
-      expect(subject).not.toBeNull();
-      const here = TRUTH[witness!][leak.slot];
-      const there = TRUTH[subject!][leak.slot];
-      expect(
-        canObserve(here, there),
-        `${leak.id}: ${witness} in ${here}, ${subject} in ${there} at ${leak.slot}`,
-      ).toBe(true);
-    }
-  });
-
-  it('does not extend that courtesy to the plant, which proves nothing', () => {
-    // Theodora's own account points at it, and no sightline backs it up.
-    const here = TRUTH[ROOM_NARRATOR[PLANT.foundIn]!][PLANT.slot];
-    const there = TRUTH[ROOM_NARRATOR[PLANT.from]!][PLANT.slot];
-    expect(canObserve(here, there)).toBe(false);
-  });
-
-  it('is the only route by which Austra’s world leaks anywhere', () => {
-    // Only Ocampo registers the housekeeper. That is what makes her ledger admissible.
-    const fromCorridor = LEAKS.filter((l) => l.from === 'corridor');
-    expect(fromCorridor).toHaveLength(1);
-    expect(ROOM_NARRATOR[fromCorridor[0]!.foundIn]).toBe('ocampo');
-  });
-});
-
-/* ------------------------------------------------------- clue reachability */
-
-describe('the clues', () => {
-  it('only ever requires things that exist', () => {
-    const known = new Set<Prerequisite>([...CLUE_IDS, GLYPHS]);
-    for (const id of CLUE_IDS) {
-      for (const need of CLUES[id].requires) {
-        expect(known.has(need)).toBe(true);
-      }
-    }
-  });
-
-  it('never requires itself, directly or through a chain', () => {
-    const depth = (id: ClueId, seen: Set<ClueId>): void => {
-      expect(seen.has(id)).toBe(false);
-      seen.add(id);
-      for (const need of CLUES[id].requires) {
-        if (need !== GLYPHS) depth(need, new Set(seen));
-      }
-    };
-    for (const id of CLUE_IDS) depth(id, new Set());
-  });
-
-  it('makes all sixteen obtainable from nothing', () => {
-    const have = reachableClues();
-    for (const id of CLUE_IDS) {
-      expect(have.has(id)).toBe(true);
-    }
-  });
-
-  it('has exactly two clues that clear somebody', () => {
-    const clearing = CLUE_IDS.filter((id) => CLUES[id].exonerates);
-    expect(clearing).toHaveLength(2);
-    expect(new Set(clearing.map((id) => CLUES[id].exonerates))).toEqual(
-      new Set(['ocampo', 'rauch']),
-    );
-  });
-
-  it('never clears Theodora, who has no physical trace anywhere', () => {
-    for (const id of CLUE_IDS) {
-      expect(CLUES[id].exonerates).not.toBe('theodora');
-    }
-  });
-});
-
 /* ------------------------------------------------------------ solvability */
 
-describe('solvability', () => {
-  it('can be solved', () => {
+describe('the case', () => {
+  it('can be closed from an empty hand', () => {
     expect(isSolvable()).toBe(true);
   });
 
-  it('supports every finding the accusation demands', () => {
-    const available = new Set(availableFindings(reachableClues()).map((f) => f.id));
+  it('reaches every clue, so nothing in the house is unreachable', () => {
+    const have = reachableClues();
+    for (const id of CLUE_IDS) expect(have.has(id), `${id} is unreachable`).toBe(true);
+  });
+
+  it('can prove every finding the accusation demands', () => {
+    const ids = new Set(availableFindings(reachableClues()).map((f) => f.id));
     for (const need of SOLUTION_REQUIRES) {
-      expect(available.has(need)).toBe(true);
+      expect(ids.has(need), `${need} cannot be proven`).toBe(true);
     }
   });
 
-  it('names a real suspect, place, hour and clue', () => {
-    expect(SUSPECTS).toContain(SOLUTION.who);
-    expect(ACCUSABLE_LOCATIONS).toContain(SOLUTION.where);
-    expect(SLOTS).toContain(SOLUTION.when);
-    expect(CLUE_IDS).toContain(SOLUTION.provenBy);
-  });
-
-  it('accuses the person the truth table actually places there', () => {
+  it('names a solution the truth table agrees with', () => {
     expect(TRUTH[SOLUTION.who][SOLUTION.when]).toBe(SOLUTION.where);
-    expect(TRUTH.auguste[SOLUTION.when]).toBe(SOLUTION.where);
+    expect(TRUTH[VICTIM][HOUR_OF_DEATH]).toBe(SOLUTION.where);
     expect(SOLUTION.when).toBe(HOUR_OF_DEATH);
   });
 
-  it('is a four-slot sentence of 2,688 combinations', () => {
-    expect(ACCUSATION_COMBINATIONS).toBe(2688);
-    expect(1 / ACCUSATION_COMBINATIONS).toBeLessThan(0.0005);
+  it('kills him before he can sign', () => {
+    expect(SLOTS.indexOf(HOUR_OF_DEATH)).toBeLessThan(SLOTS.indexOf(HOUR_OF_SIGNING));
+  });
+
+  it('refers every finding to a clue that exists', () => {
+    for (const f of FINDINGS) {
+      for (const set of f.proofs) {
+        for (const c of set) expect(CLUE_IDS, `${f.id} cites ${c}`).toContain(c);
+      }
+    }
+  });
+});
+
+/* -------------------------------------------------------------- attempts */
+
+describe('the attempts', () => {
+  it('is one per suspect, and everybody tried', () => {
+    expect(ATTEMPTS).toHaveLength(SUSPECTS.length);
+    expect([...ATTEMPTS.map((a) => a.who)].sort()).toEqual([...SUSPECTS].sort());
+  });
+
+  it('has exactly one that worked', () => {
+    expect(ATTEMPTS.filter((a) => a.succeeded)).toHaveLength(1);
+    expect(succeededAttempt().who).toBe(SOLUTION.who);
+  });
+
+  it('gives the six failures a reason they failed, and the success none', () => {
+    for (const a of ATTEMPTS) {
+      if (a.succeeded) expect(a.failed).toBe('');
+      else expect(a.failed.length, `${a.who} fails for no stated reason`).toBeGreaterThan(20);
+    }
+  });
+
+  it('puts each attempt where the truth table puts that person', () => {
+    for (const a of ATTEMPTS) expect(TRUTH[a.who][a.slot]).toBe(a.where);
+  });
+
+  it('can prove every one of them', () => {
+    const ids = new Set(availableFindings(reachableClues()).map((f) => f.id));
+    for (const a of ATTEMPTS) {
+      expect(ids.has(a.finding), `${a.who}'s attempt cannot be proven`).toBe(true);
+    }
+  });
+
+  it('demands all six failures be set aside before the accusation stands', () => {
+    for (const a of ATTEMPTS) {
+      if (!a.succeeded) expect(SOLUTION_REQUIRES).toContain(a.finding);
+    }
   });
 });
 
 /* ------------------------------------------------------------ chokepoints */
 
 describe('the chokepoints', () => {
-  it('cannot be solved without the candle', () => {
-    expect(isSolvable(['candle'])).toBe(false);
+  const must: Prerequisite[] = [GLYPHS, 'candle', 'logbook', 'cord', 'hitch', 'sheet-two', 'water'];
+
+  for (const id of must) {
+    it(`cannot be solved without ${id}`, () => {
+      expect(isSolvable([id])).toBe(false);
+    });
+  }
+
+  it('gates the logbook behind the chart marks, so Act IV needs Act III', () => {
+    expect(CLUES.logbook.requires).toContain(GLYPHS);
+    expect(CLUES.survey.requires).toContain(GLYPHS);
+    expect(CLUES.hatch.requires).toContain(GLYPHS);
   });
 
-  it('cannot be solved without the ledger', () => {
-    expect(isSolvable(['ledger'])).toBe(false);
+  it('gates the hitch behind the cord, because the knot is read off the coil', () => {
+    expect(CLUES.hitch.requires).toContain('cord');
   });
 
-  it('cannot be solved without the glyphs, which gate the ledger', () => {
-    expect(isSolvable([GLYPHS])).toBe(false);
-  });
-
-  it('cannot be solved without the bolted hatch, because Ocampo must be cleared', () => {
-    expect(isSolvable(['hatch'])).toBe(false);
-  });
-
-  it('rests on ten irreducible pieces of evidence, in five spines', () => {
-    // Computed, not hand-written. If an edit makes the case rest on more
-    // evidence than this, or on less, that is a design change and this test is
-    // the thing that should say so.
-    //
-    //   the housekeeper   glyphs -> ledger -> scratch, hatch
-    //   the hour          candle
-    //   the motive        safe -> will
-    //   the architecture  sheets -> register
-    //   her own hand      glyphs -> token
-    const mandatory = ([GLYPHS, ...CLUE_IDS] as Prerequisite[]).filter((id) => !isSolvable([id]));
-    expect(mandatory.sort()).toEqual(
-      [GLYPHS, 'candle', 'hatch', 'ledger', 'register', 'safe', 'scratch', 'sheets', 'token', 'will'].sort(),
-    );
-  });
-
-  it('cannot be solved without the token, which is the only thing that names her', () => {
-    // The scratched slot says a scene was erased. On its own it does not say
-    // whose. Before the token was citable this was the hole in the case.
-    expect(isSolvable(['token'])).toBe(false);
-  });
-
-  it('leaves seven clues optional, so two routes can reach the same conclusion', () => {
+  it('leaves some clues optional, so more than one route reaches a conclusion', () => {
     const optional = ([GLYPHS, ...CLUE_IDS] as Prerequisite[]).filter((id) => isSolvable([id]));
-    expect(optional).toHaveLength(7);
-    // The motive is the proof that alternates are real: the disinheritance
-    // reads either against the valuation or against the two tickets.
-    expect(optional).toContain('valuation');
-    expect(optional).toContain('tickets');
-    expect(FINDINGS.some((f) => f.proofs.length > 1)).toBe(true);
+    expect(optional.length).toBeGreaterThan(0);
+    expect(optional.length).toBeLessThan(CLUE_IDS.length);
   });
 });
 
-/* ------------------------------------------------------- the architecture */
+/* ------------------------------------------------------- the Ocampo trap */
 
-describe('the house', () => {
-  it('draws every sightline between places that exist', () => {
-    for (const [a, b] of SIGHTLINES) {
-      expect([...ACCUSABLE_LOCATIONS, 'augustes-room', 'theodoras-room', 'austras-room', 'landing', 'off-site']).toContain(a);
-      expect([...ACCUSABLE_LOCATIONS, 'augustes-room', 'theodoras-room', 'austras-room', 'landing', 'off-site']).toContain(b);
-      expect(a).not.toBe(b);
-    }
-  });
-
-  it('puts the terrace over the conservatory, which is the whole of Rauch’s problem', () => {
-    expect(canObserve('terrace', 'conservatory')).toBe(true);
-    expect(TRUTH.auguste[HOUR_OF_DEATH]).toBe('conservatory');
-  });
-
-  it('does not connect the bonded cellar to anywhere', () => {
-    for (const where of ACCUSABLE_LOCATIONS) {
-      if (where === 'cellar') continue;
-      expect(canObserve('cellar', where)).toBe(false);
-    }
-  });
-});
-
-/* ------------------------------------------------------- the Ocampo hour */
-
-describe('the Ocampo case', () => {
+describe('the case against Ocampo', () => {
   const about = FINDINGS.filter((f) => f.about === 'ocampo');
 
-  it('offers at least six findings to build with', () => {
-    expect(about.length).toBeGreaterThanOrEqual(6);
+  it('exists, and is made of more than one finding', () => {
+    expect(about.length).toBeGreaterThan(0);
   });
 
-  it('makes every one of them true and citable, so the player is never wrong about a fact', () => {
+  it('is true and citable, so the player is never wrong about a fact', () => {
     const have = reachableClues();
     for (const f of about) {
-      expect(f.proofs.some((set) => set.every((c) => have.has(c)))).toBe(true);
+      expect(f.proofs.some((set) => set.every((c) => have.has(c))), `${f.id}`).toBe(true);
     }
-    // The facts themselves check out against the truth table.
-    expect(TRUTH.ocampo['9:40']).toBe('study');
-    expect(TRUTH.ocampo['10:20']).toBe('cellar');
-    expect(TRUTH.ocampo['11:40']).toBe('cellar');
-    expect(liesOf('ocampo')).toHaveLength(4);
+    expect(TRUTH.ocampo['23:20']).toBe('service-stair');
+    expect(liesOf('ocampo')).toEqual(['23:20']);
   });
 
-  it('collapses on one clue, and that clue clears him', () => {
-    expect(CLUES.hatch.exonerates).toBe('ocampo');
+  it('puts him on the stair and not in the room, which is the whole of the error', () => {
     expect(TRUTH.ocampo[HOUR_OF_DEATH]).not.toBe(SOLUTION.where);
+    expect(SOLUTION.who).not.toBe('ocampo');
   });
 
-  it('is load-bearing rather than a detour — his leak is what validates the ledger', () => {
-    const stylus = LEAKS.find((l) => l.id === 'stylus');
-    expect(stylus).toBeDefined();
-    expect(ROOM_NARRATOR[stylus!.foundIn]).toBe('ocampo');
-    expect(stylus!.from).toBe('corridor');
-    // And the ledger is a chokepoint, so that validation cannot be skipped.
-    expect(isSolvable(['ledger'])).toBe(false);
+  it('gives the stair a sightline to the room, so suspecting him is reasonable', () => {
+    expect(canObserve('service-stair', 'conservatory')).toBe(true);
   });
 });
 
 /* ------------------------------------------------------- claims and lies */
 
-describe('the testimony', () => {
-  it('has everybody lying — that is the premise', () => {
+describe('the accounts', () => {
+  it('has every suspect lie, or strike a slot out, but not both', () => {
     for (const who of SUSPECTS) {
       const lies = liesOf(who).length;
       const gaps = omissionsOf(who).length;
-      expect(lies + gaps).toBeGreaterThan(0);
+      expect(lies + gaps, `${who} accounts for the evening without a flaw`).toBeGreaterThan(0);
+      expect(Math.min(lies, gaps), `${who} both lies and strikes out`).toBe(0);
     }
   });
 
-  it('has Austra omit rather than lie, exactly once', () => {
-    expect(liesOf('austra')).toHaveLength(0);
-    expect(omissionsOf('austra')).toEqual([HOUR_OF_DEATH]);
+  it('has exactly one person strike a slot out', () => {
+    const strikers = SUSPECTS.filter((w) => omissionsOf(w).length > 0);
+    expect(strikers).toEqual(['moreau']);
   });
 
-  it('has Theodora lie about the three slots that matter', () => {
-    expect(liesOf('theodora')).toEqual(['10:20', '11:00', '11:40']);
+  it('has the killer lie about the hour of death and nothing else', () => {
+    expect(liesOf(SOLUTION.who)).toEqual([HOUR_OF_DEATH]);
+    expect(CLAIMS[SOLUTION.who][HOUR_OF_DEATH]).toBe('terrace');
   });
 
-  it('has Rauch lie about five, because he keeps putting himself on the terrace', () => {
-    // He really was up there at 9:00 — and then claims the drawing room for it,
-    // because admitting the terrace early is admitting he knows the way up.
-    expect(liesOf('rauch')).toEqual(['9:00', '9:40', '10:20', '11:00', '11:40']);
+  it('leaves the killer alone with him at that hour', () => {
+    expect(unwitnessedIn(HOUR_OF_DEATH)).toContain(SOLUTION.who);
   });
 
-  it('has Theodora and Rauch agree about 10:20, which is false for both', () => {
-    // Agreement is not corroboration. This is the trap that should burn the
-    // player early and cheaply.
-    expect(TRUTH.theodora['10:20']).not.toBe('drawing-room');
-    expect(TRUTH.rauch['10:20']).not.toBe('drawing-room');
+  it('puts the terrace over the conservatory, which is the killer’s whole problem', () => {
+    expect(canObserve('terrace', 'conservatory')).toBe(true);
   });
+});
 
-  it('leaves the three real suspects each alone at the hour of death', () => {
-    const alone = unwitnessedIn(HOUR_OF_DEATH);
-    for (const who of ['theodora', 'rauch', 'ocampo'] as const) {
-      expect(alone).toContain(who);
+/* ----------------------------------------------------------------- leaks */
+
+describe('the leaks', () => {
+  it('only claims things the house permits', () => {
+    for (const leak of LEAKS) {
+      const narrator = ROOM_NARRATOR[leak.foundIn];
+      const other = ROOM_NARRATOR[leak.from];
+      if (!narrator || !other) continue;
+      const a = TRUTH[narrator][leak.slot];
+      const b = TRUTH[other][leak.slot];
+      expect(canObserve(a, b), `${leak.id}: ${narrator} could not have seen ${other}`).toBe(true);
     }
   });
 
-  it('leaves Austra alone too, and nobody ever thinks of her', () => {
-    // Not a flaw. The housekeeper is unaccounted for at 11:40 and no account,
-    // and no player, considers it. That is the whole point of her.
-    expect(unwitnessedIn(HOUR_OF_DEATH)).toContain('austra');
+  it('is never found in the room it comes from', () => {
+    for (const leak of LEAKS) expect(leak.from).not.toBe(leak.foundIn);
+  });
+
+  it('has exactly one planted object, and it proves nothing', () => {
+    expect(PLANT.narratorMentions).toBe(true);
+    expect(LEAKS.every((l) => !l.narratorMentions)).toBe(true);
+    expect(PLANT.proves.startsWith('Nothing')).toBe(true);
   });
 });

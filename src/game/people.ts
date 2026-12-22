@@ -1,7 +1,7 @@
 /**
  * The people, as the player meets them.
  *
- * `mystery.ts` holds what is *true* about these five. This file holds what they
+ * `mystery.ts` holds what is *true* about these eight. This file holds what they
  * are like — the case notes the player reads, and the exact words each one uses
  * to account for the evening.
  *
@@ -60,157 +60,229 @@ export const CASE_NOTES: Readonly<Record<PersonId, CaseNote>> = {
     name: 'Auguste Veyle',
     short: 'Auguste',
     standing: 'The deceased',
-    age: 68,
-    first: 'Found in the conservatory at twenty past midnight, under his own glass roof.',
+    age: 64,
+    first: 'Found in the conservatory at twenty past midnight, under his own glass roof, dry.',
     notes: [
       { text:
-        'Shipping. Forty-one years of it, beginning with a half share in a coastal barge and ending with a house that has a name instead of a number. The portraits in the Long Room are all of him at different weights.' },
+        'Coastal shipping. Forty years of it, beginning with a half share in a barge and ending with a house that has a name instead of a number.' },
       { text:
-        'Seven months ago Dr Rauch told him what the pain in his side was and roughly how long it would take. He told nobody else, which is consistent with everything else known about him.' },
+        'His heart has eight months in it at the outside, and he has known that since the spring. He told his physician to tell nobody, and his physician did as he was told, for a fee.' },
       { text:
-        'He spent those seven months doing two things. The first was having a new will drawn: the company wound up rather than inherited, and the proceeds paid to nine families in three coastal towns. The second was quieter — going back through twenty-two years of company records and taking his wife’s name out of all of them.',
-        needs: ['will'] },
+        'He spent those months having a document drawn, and he announced at dinner that he would put his name to it at midnight, in front of everybody. He let them all believe it was a reckoning.',
+        needs: ['deed'] },
       { text:
-        'That second act is the one worth sitting with. It looks like spite and it is not. A name on those records is a name on a scheme that drowned nine men. He was burying her part in it so thoroughly that nobody could ever prosecute her for it, and paying the families himself, and leaving her nothing, all at once, and he did not explain any of it to her.',
-        needs: ['company-record'] },
+        'It was a release. Payment to each of the nine families, against the surrender of every claim arising out of 1962, for ever and against all parties. Not an admission. A lid, with money on top of it.',
+        needs: ['schedule'] },
       { text:
-        'He booked two tickets to Alexandria for the fourteenth. Both in use. He meant to take her, show her the sea he had spent his life selling, come home and cut her off forever. Whether that is cruelty or mercy is the question the house has not settled.',
-        needs: ['tickets'] },
+        'Which is the thing to sit with: he gathered the people the drowning made, told them the truth was coming, and put a waiver on the table. Whether that is cowardice or the last efficient act of an efficient man is the question the house has not settled.',
+        needs: ['the-waiver'] },
     ],
-    wants: 'To die with the ledger clean and the nine paid, and to be the only one who knows what it cost.',
+    wants: 'The thing closed, paid for, and closed in writing, before his heart closes it for him.',
     wantsUntil: 'Something settled before the year is out, and settled quietly.',
-    wantsNeeds: ['will'],
+    wantsNeeds: ['deed'],
     tell: 'He is the only person in this house who never accounted for his evening, and the only one who could not.',
     room: 'the Long Room, which is nobody’s account and the only true one',
   },
+
   theodora: {
     id: 'theodora',
     name: 'Theodora Veyle',
     short: 'Theodora',
     standing: 'His wife',
-    age: 61,
-    first: 'Composed, in grey, and the only person who thought to telephone for the police.',
+    age: 51,
+    first: 'Composed, in grey, and the only person who thought to telephone for the police before remembering the line was down.',
     notes: [
       { text:
-        'Married at thirty-nine, which the household still finds late and which she has never once explained. Before that: a clerk in a marine insurance office, where she was very good and extremely badly paid.' },
+        'A clerk in a marine insurance office at twenty, where she was very good and extremely badly paid. Married at twenty-two, which the household still finds early and which she has never once explained.' },
       { text:
-        'The empire is hers. Not in the sentimental sense — in the sense that the routes, the tonnage, the twelve-year freight contracts and the three bad years that should have ended the company and did not are all her arithmetic. His name is on it because in 1904 a woman’s name on it meant no contracts at all. This arrangement was never resented. It was the plan.',
-        needs: ['company-record'] },
+        'The company is hers. The routes, the tonnage, the twelve-year freight contracts and the three bad years that should have finished it and did not are all her arithmetic. His name was on it because in 1962 hers on it meant no contracts at all.',
+        needs: ['claim-file'] },
       { text:
-        'Twenty-two years ago, when the company had four barges and debts against all four, she worked out that three of them were worth more scuttled than sailed. The insurance would clear the debt and leave enough for a fifth hull. The crews were to be ashore. The crews were not ashore. Nine men drowned, in water she had calculated to the foot and never seen.',
-        needs: ['company-record'] },
+        'In the spring of 1962 the company had four barges and debts against all four, and she worked out that three of them were worth more on the bottom than afloat. The crews were to be ashore. The crews were not ashore.',
+        needs: ['true-crime'] },
       { text:
-        'She has not mentioned it since the week it happened. There is no evidence she has thought about anything else. The house she built has a glass roof and a fountain and no view of the water from any window on any floor, which is either a coincidence or the most expensive avoidance in the county.',
-        needs: ['company-record'] },
+        'Nine men drowned in water she had calculated to the foot and never seen. She has spent thirty years in a house built out of the claim, deciding whether not intending it counts for anything.',
+        needs: ['certificates'] },
       { text:
-        'Eleven days ago she found the will draft. Not in the safe — in his coat, where he had been careless, because he was dying and had stopped being careful. She read it twice, put it back, and said nothing to anyone, including him.',
-        needs: ['will'] },
-      { text:
-        'What is in that draft is not the loss of the money. It is that the company she built is to be shut, the records she built it in are being scrubbed of her, and the man scrubbing them is going to be dead inside the year. After that there is no one alive who knows she made any of it. Her life becomes forty years of standing beside somebody.',
-        needs: ['will', 'valuation'] },
-      { text:
-        'She is not protecting herself from prosecution. He had already done that, thoroughly, as a kindness. She is protecting the fact that she existed.',
-        needs: ['company-record', 'will'] },
+        'She is named in the schedule. Signed and witnessed, it is the only paper in the world that says what she did, and it was going to sit in a strongroom with her name on it for the rest of her life.',
+        needs: ['schedule'] },
     ],
-    wants: 'To remain the author of her own work, by whatever means the evening allows.',
-    wantsUntil: 'To be told what her husband has been doing in the record room for seven months.',
-    wantsNeeds: ['company-record', 'will'],
-    tell: 'Her account is the only one with no gap in it at all. Nobody’s evening is that tidy, and hers is tidiest exactly where it matters.',
-    room: 'the hall of the fountain and the painted demigods',
+    wants: 'Midnight not to happen, and the version of her life that survives it to go on surviving.',
+    wantsUntil: 'Not to be spoken to as though she were furniture in her own house.',
+    wantsNeeds: ['schedule'],
+    tell: 'Her account has no door in it and no window. Nothing came in or out of the room she describes all evening, including her.',
+    room: 'the marble hall of the nine, which she built with the claim money',
   },
+
   rauch: {
     id: 'rauch',
     name: 'Dr Emil Rauch',
-    short: 'Dr Rauch',
-    standing: 'Physician to the house',
-    age: 47,
-    first: 'Talks a great deal, drinks carefully, and has looked at the door four times.',
+    short: 'Rauch',
+    standing: 'His physician',
+    age: 49,
+    first: 'The first to reach the body and the first to say there was nothing to be done.',
     notes: [
       { text:
-        'Attending physician for nine years, godfather to nobody, invited to everything. The Veyles are three quarters of his income and all of his standing.' },
+        'Nine years as the Veyle physician, on a retainer that is generous by any measure and extraordinary by the measure of the work involved.' },
       { text:
-        'He has a system. It is a real system, in the sense that he has written it down and revised it, and it works for long enough each time to convince him the next revision will fix the rest. He is in to a man in the city for a sum he could clear in eleven years of honest practice.' },
+        'He was fifteen in 1962. His father signed the nine certificates — all nine, in one week, in one hand, with no body recovered for any of them.',
+        needs: ['certificates'] },
       { text:
-        'He is the one who told Auguste how long he had. He is also the only person outside the household who was in the house the afternoon the solicitor came, and a physician is furniture: nobody stops talking when one walks through a room.',
-        needs: ['safe'] },
+        'The fee for the signing is entered in his father’s day-book as a consultancy, paid across four quarters, and it is the sum that paid for Emil’s medical education. He has built a careful, respectable life on a transaction he was too young to have any part in.',
+        needs: ['fee-ledger'] },
       { text:
-        'So he knew, a fortnight ago, what the new will said. What he did with that is the whole of him. He wrote to Auguste — three drafts of the letter, each one worse than the last — and suggested the knowledge might stay private. Auguste’s reply was to ask whether he would like his debts cleared instead, in exchange for never mentioning it again. Rauch said yes.',
-        needs: ['will'] },
-      { text:
-        'Then he sold the same knowledge to Theodora, for exactly the sum of the debts, and took both payments. He is in the unusual position of having been paid twice for one secret by the two people it was about.',
-        needs: ['will', 'ledger'] },
-      { text:
-        'Which leaves the letter. Auguste kept it, as he kept everything, in the study safe — proof in Rauch’s own hand that he had tried it on. That is what he was doing at the safe during the soirée. He is not a thief by temperament, which is why he made such a poor job of it: he took his letter, and then the loose notes, and a bond, and then stood there with the door open and read the will draft properly for the first time, and took that too.',
-        needs: ['safe', 'register'] },
-      { text:
-        'He does not think of himself as a man who has done anything to anybody. He thinks of himself as a man who is unlucky with cards.',
-        needs: ['safe', 'will'] },
+        'A week before the weekend he dispensed his patient a bottle of heart tablets that are chalk. Not enough to kill a man in a night. Enough to kill him by spring, which was going to happen anyway, and enough to be in him when anybody looks.',
+        needs: ['tablets'] },
     ],
-    wants: 'Not to be looked at closely by anyone, ever, about anything.',
-    wantsUntil: 'Not to be looked at closely by anyone, ever, about anything.',
-    wantsNeeds: [],
-    tell: 'He puts himself on the terrace for the hours that matter. He has no idea what is under the terrace.',
-    room: 'the interrogation room, one bulb, one table',
+    wants: 'His father’s name to stay out of it, and the retainer to continue, which needs a living patient right up until it does not.',
+    wantsUntil: 'To be regarded as the family doctor rather than the family’s doctor.',
+    wantsNeeds: ['fee-ledger'],
+    tell: 'He accounts for a slot in the gallery that the gallery does not account for.',
+    room: 'the marble hall, alongside her, because 1962 was the two of them',
   },
+
   ocampo: {
     id: 'ocampo',
-    name: 'Mr Nestor Ocampo',
+    name: 'Nestor Ocampo',
     short: 'Ocampo',
-    standing: 'Partner, in the loosest sense',
-    age: 54,
-    first: 'Arrived late, arrived uninvited, and brought his own bottle.',
+    standing: 'His advocate',
+    age: 43,
+    first: 'Running the signing, in a good coat, with a drink he does not drink.',
     notes: [
       { text:
-        'Brokered the southern routes for eleven years and skimmed them for nine. Not spectacularly — a long, patient, deniable percentage, the kind that only shows up if someone adds eleven years together on one sheet of paper.' },
+        'Drew the deed himself, and has administered the estate for six years. Neither fact is a secret and both are on his letterhead.' },
       { text:
-        'Someone did. Six weeks ago Auguste sent for the southern accounts and sat with them for two days. Ocampo knows he sat with them. He does not know what conclusion was reached, and the not knowing has been eating him since.' },
+        'There is an administration charge folded into the sums in the schedule, carried forward six years. It is the exact shape of a hole, and an audit of the release would find it in an afternoon.',
+        needs: ['schedule'] },
       { text:
-        'He came to the house that night without an invitation, with terms in his pocket: a buy-out of his share at a price that assumed the skimming would never be mentioned. He never got to put them.',
-        needs: ['agreement'] },
+        'At twenty past eleven he stood on the eighth step of the service stair, which is where the stair turns and cannot be seen from either end, and he smoked a cigarette down to the cork while an old man with a stick failed to come down it.',
+        needs: ['stub'] },
       { text:
-        'He is a double-crosser by trade and a coward by constitution, which is a combination that makes him look guilty of absolutely everything. He will lie about where he was standing for no reason at all, reflexively, and then be unable to explain why.',
-        needs: ['ribbon'] },
-      { text:
-        'He spent the hour that matters in the bonded cellar, counting what was down there and working out what it was worth, which is both entirely in character and the single luckiest thing that has ever happened to him.',
-        needs: ['hatch'] },
+        'And at eleven he left the engrossed copy where the surveyor would read it. He would rather six people stopped the signing than one accountant started on it.',
+        needs: ['attempt-ocampo'] },
     ],
-    wants: 'Out, with the skimming unmentioned and the share bought at his price.',
-    wantsUntil: 'Out, with his share bought at his price.',
-    wantsNeeds: [],
-    tell: 'Everything points at him. That is what should start to bother you about it.',
-    room: 'the desert, the covered faces, the inscribed trunks',
+    wants: 'The signing to be impossible, and to be the only honest man in the room while it fails.',
+    wantsUntil: 'The evening concluded in good order, with the document executed.',
+    wantsNeeds: ['schedule'],
+    tell: 'Everybody else in the house lies about where they were. He lies about where he was standing, which is a smaller thing and a worse one.',
+    room: 'no room of his own — he is heard in the Long Room, where the signing was to be',
   },
+
   austra: {
     id: 'austra',
     name: 'Austra Belrose',
-    short: 'Mrs Belrose',
-    standing: 'Housekeeper',
-    age: 58,
-    first: 'Was not asked to sit down, and did not.',
+    short: 'Austra',
+    standing: 'Housekeeper, thirty years',
+    age: 56,
+    first: 'Came through with the news at twenty past midnight, and had already covered him.',
     notes: [
       { text:
-        'Thirty-one years in the house. Came with the house, in the sense that she was keeping it before the Veyles bought it and simply continued.' },
+        'A village girl on the point in 1962, in service here within the year, and in service here still. The house runs because she runs it and nobody has thanked her for it in a decade.' },
       { text:
-        'She keeps a ledger. Not accounts — movement. Who went where and at what hour, every day, for thirty-one years, in a shorthand she devised herself because the household used to read over her shoulder. It is not surveillance. It is a woman keeping track of a building.',
-        needs: ['glyphs'] },
+        'Her father was on the second barge. She came to work in the house of the man who had drowned him and she has kept his floors for thirty years.',
+        needs: ['certificates'] },
       { text:
-        'Her routine at eleven is fixed and has been for a decade: light the conservatory candle, bolt the bonded cellar from the stair side, go up, turn down the beds, come down again at twenty to twelve.',
-        needs: ['ledger'] },
+        'She writes down everything she does. Thirty years of logbooks in her own notation, and the entry for eleven o’clock on the thirteenth, between the candles and the cellar bolt, reads: the lantern light attended to.',
+        needs: ['logbook'] },
       { text:
-        'Four winters ago her hands failed her for a month — swelling, no grip, could not carry a tray. Theodora kept her on, told the household nothing, and quietly did her work herself for four weeks. Neither of them has ever referred to it. Austra has never forgotten it and would not know how to describe what she owes.',
-        needs: ['scratch'] },
+        'Attending to the lantern light meant going up with a ladder, picking the putty out of the pane above his chair and drawing the glazing pins, so that a gale would bring forty pounds of glass down on a man who sat under it at eleven every night of his life.',
+        needs: ['attempt-austra'] },
       { text:
-        'She knows nothing about the barges. She has never seen a company record in her life. This matters: her loyalty is to a woman who was once kind to her, not to anything she has weighed up.',
-        needs: ['company-record'] },
-      { text:
-        'At twenty to twelve she wrote the slot down as she always does, and then struck it out. It is the only struck-out entry in thirty-one years of ledgers.',
-        needs: ['scratch'] },
+        'He was not in the chair. The pane came down at five past midnight into an empty seat. And the pane she loosened is how the man who did manage it got in, which she will never know and you do.',
+        needs: ['the-way-in'] },
     ],
-    wants: 'For the house to be in order, and for one person in it never to be asked a question.',
+    wants: 'Him alive at midnight, with his name on a page. Not the money. The page.',
     wantsUntil: 'For the house to be in order.',
-    wantsNeeds: ['scratch'],
-    tell: 'She does not lie. She has never lied. There is a single hole in her account, and she put it there herself.',
-    room: 'the mural corridor, where the figures have no faces and the writing can be learned',
+    wantsNeeds: ['logbook'],
+    tell: 'She is not ashamed of anything and she is not sorry. She waited. It is the only account in the house that is contradicted by its own author’s handwriting.',
+    room: 'the mural corridor — her drawing of the house, where the figures have no faces',
+  },
+
+  maren: {
+    id: 'maren',
+    name: 'Maren Lindqvist',
+    short: 'Maren',
+    standing: 'Marine surveyor',
+    age: 31,
+    first: 'The only person here who asked to see the body, and the only one not invited for sentiment.',
+    notes: [
+      { text:
+        'Salvage and survey, eleven years of it, mostly for insurers. She is good at it in the way people are good at the thing they chose at fourteen for a reason.' },
+      { text:
+        'Her grandfather was on the first barge. She never met him. She went into salvage because of him and has never pretended otherwise to anybody who asked.',
+        needs: ['certificates'] },
+      { text:
+        'Eighteen months ago she dived the three wrecks herself, on an insurer’s contract, and came up with the only fact in this story that cannot be argued with: every seacock on all three was opened from inside, by hand, in sequence.',
+        needs: ['survey'] },
+      { text:
+        'She wrote to him with it. He invited her to dinner. At eleven she read the schedule, understood that midnight was a lid rather than a reckoning, and went down to the conservatory at twenty past with her grandfather’s knife.',
+        needs: ['knife'] },
+      { text:
+        'And could not. She took the knife away again and left the sheath under his chair, which is the most human thing anybody did in this house all night.',
+        needs: ['attempt-maren'] },
+    ],
+    wants: 'Him alive, sworn, and asked questions by somebody who can compel an answer.',
+    wantsUntil: 'The survey entered into evidence somewhere it cannot be filed away.',
+    wantsNeeds: ['survey'],
+    tell: 'She accounts for the whole evening in the Long Room and is the only person whose account the Long Room disproves.',
+    room: 'the hundred mile table — her survey, with the water taken out of it',
+  },
+
+  moreau: {
+    id: 'moreau',
+    name: 'Father Sébastien Moreau',
+    short: 'Moreau',
+    standing: 'Priest of the parish on the point',
+    age: 39,
+    first: 'Says very little, and has been praying in a room with no one in it.',
+    notes: [
+      { text:
+        'Of the parish on the point, in a village that lost a generation of its men to the sea in one week and has a wall in the church about it.' },
+      { text:
+        'As a curate he read the service over nine empty coffins, because the sea returned nothing to bury. It was the first funeral of any consequence he had ever taken.',
+        needs: ['certificates'] },
+      { text:
+        'The Veyle money rebuilt the church roof that same year. He has been paying for that roof ever since in a currency nobody can see, and he came this weekend because he was sent for as a confessor.',
+        needs: ['fee-ledger'] },
+      { text:
+        'He found the body at midnight. He stood in the doorway and looked at it and said nothing to anybody for twenty minutes, until the housekeeper found it instead. There is no weapon in this and it is the only sin in the house he will admit to.',
+        needs: ['attempt-moreau'] },
+    ],
+    wants: 'To be told, out loud, by the man himself, so that the nine coffins were not a lie he told.',
+    wantsUntil: 'To be of some use to a household that did not ask for him.',
+    wantsNeeds: ['attempt-moreau'],
+    tell: 'He asserts the whole evening and then strikes one slot out of it. He is the only person who corrects his own statement.',
+    room: 'no room of his own — he is heard in the Long Room, at dawn',
+  },
+
+  sunde: {
+    id: 'sunde',
+    name: 'Halvard Sunde',
+    short: 'Sunde',
+    standing: 'Bosun, retired',
+    age: 58,
+    first: 'The one who came up. Everyone in the house says it like that, and he lets them.',
+    notes: [
+      { text:
+        'Norwegian, Hull-raised, forty years at sea, and a lung that never came right after 1962. He has never asked the Veyles for a penny and has twice been offered one.' },
+      { text:
+        'Bosun of the third barge, and the only name on the inquest that belongs to somebody still breathing. The house has treated him as the survivor for thirty years.',
+        needs: ['crew-list'] },
+      { text:
+        'He opened the seacocks on that barge himself, for a share, and he came up because he was the one who knew when to.',
+        needs: ['survey'] },
+      { text:
+        'The eight who did not come up were under a cargo hatch, dogged shut. A hatch is dogged from the deck and never from below.',
+        needs: ['sunde-is-ninth'] },
+      { text:
+        'So he is the one person here for whom midnight is neither money nor justice. Signed, the release brings divers and a court to a hatch with his hands on it. He has lived thirty years on the money and the sympathy and never spent either comfortably.',
+        needs: ['the-waiver'] },
+    ],
+    wants: 'To be left alone by the past, which is the only thing in this house nobody is offering to sell.',
+    wantsUntil: 'A quiet weekend, which he did not ask to be invited to.',
+    wantsNeeds: ['crew-list'],
+    tell: 'He spent the evening on the terrace, which he describes accurately, and the terrace is the conservatory roof.',
+    room: 'one bulb and one table — the only room with a living man in it',
   },
 } as const;
 
@@ -222,41 +294,65 @@ export const CASE_NOTES: Readonly<Record<PersonId, CaseNote>> = {
  */
 export const TESTIMONY: Readonly<Record<SuspectId, Readonly<Record<SlotId, string>>>> = {
   theodora: {
-    '9:00': 'In the drawing room. Receiving. I received for four hours, which is what the evening was for.',
-    '9:40': 'The drawing room. Mrs Aubrey wanted to talk about her son and I let her.',
-    '10:20': 'The drawing room. I did not sit down all evening, if that is the next question.',
-    '11:00': 'The drawing room. There were nineteen people in it and I spoke to all of them.',
-    '11:40': 'The drawing room. I am aware of how that sounds. It happens to be where I was.',
-    '12:20': 'The drawing room, when Austra came in. I telephoned from the hall at once.',
+    '22:40': 'The Long Room. He had just made his announcement and I was being looked at, so I stood still and let them.',
+    '23:00': 'The Long Room. The lights went and I said something calming about candles, which is what I am for.',
+    '23:20': 'The Long Room. I did not sit down all evening, if that is the next question.',
+    '23:40': 'The Long Room. I am aware of how that sounds. It happens to be where I was.',
+    '00:00': 'The Long Room, waiting, with the inkstand out and no husband to put his name to anything.',
+    '00:20': 'The conservatory, when Austra came through. I did not go closer than the doorway.',
   },
   rauch: {
-    '9:00': 'Downstairs, in the thick of it. Drawing room. I had barely got my coat off.',
-    '9:40': 'I went up to the terrace. I wanted air and the drawing room is a furnace in October.',
-    '10:20': 'Back down. Drawing room. Somebody was at the piano and playing it badly.',
-    '11:00': 'The terrace again. I am a poor guest, I know. I prefer the cold.',
-    '11:40': 'Still the terrace. Alone, which I realise does me no good whatsoever.',
-    '12:20': 'Down in the drawing room when the housekeeper came through. I went to him at once — there was nothing to be done.',
+    '22:40': 'Downstairs with the rest of them. I had barely got my coat off before he started talking.',
+    '23:00': 'The gallery. The Long Room is a furnace in October and I prefer the cold.',
+    '23:20': 'Still the gallery. Alone, which I realise does me no good whatsoever.',
+    '23:40': 'The gallery. One can see the whole length of the Long Room from it, and I was watching them wait.',
+    '00:00': 'Down in the Long Room for midnight, because I assumed there would be a scene and I am paid to be present at those.',
+    '00:20': 'The conservatory. I went to him at once. There was nothing to be done and there had not been for some minutes.',
   },
   ocampo: {
-    '9:00': 'The drawing room. I came in with the second wave, nobody noticed me.',
-    '9:40': 'The study. I wanted a word with Auguste and I got four minutes of one.',
-    '10:20': 'The drawing room. Near the window. The one with the long curtain.',
-    '11:00': 'The drawing room. Still by the window. I do not like crowds.',
-    '11:40': 'The drawing room. I had a drink in my hand the entire evening, ask anyone.',
-    '12:20': 'The drawing room, with everybody else, when the shouting started.',
+    '22:40': 'The Long Room, with the engrossed copy, answering the same question from four people in turn.',
+    '23:00': 'The Long Room. When the lights went I put my hand flat on the deed, which is instinct in my trade.',
+    '23:20': 'The Long Room. By the long curtain. I do not care for crowds and that is the edge of one.',
+    '23:40': 'The Long Room. I had a glass in my hand the entire evening, ask anybody.',
+    '00:00': 'The Long Room. Midnight came and went and I said nothing, because it was not my document to be anxious about.',
+    '00:20': 'The Long Room, with everybody else, when the shouting started.',
   },
   austra: {
-    '9:00': 'The drawing room, with the trays. Nineteen guests and two girls up from the village.',
-    '9:40': 'The study. Mr Veyle wanted the fire built up, and Mr Ocampo was in with him.',
-    '10:20': 'The kitchen. The second service does not plate itself.',
-    '11:00': 'Mr Veyle’s room. Eleven is the beds. Before that the candle and the cellar bolt, as always.',
-    '11:40': '—',
-    '12:20': 'The kitchen. Then the conservatory, because the candle wanted seeing to, and that is when I found him.',
+    '22:40': 'The kitchen. Fourteen for dinner and two girls up from the village.',
+    '23:00': 'The kitchen. The power went at eleven and I had the candles out of the press before anybody thought to ask.',
+    '23:20': 'The cellar. Eleven twenty is the bolt, gale or no gale.',
+    '23:40': 'The kitchen. Banking the range down for the night.',
+    '00:00': 'The kitchen. I heard nothing. The kitchen is at the other end of the house and the roof was coming off.',
+    '00:20': 'The conservatory, because the candle wanted seeing to. That is when I found him.',
+  },
+  maren: {
+    '22:40': 'The Long Room. He announced it looking straight at me, which I think was meant kindly.',
+    '23:00': 'The Long Room. I read the schedule by candle. It took me about four minutes to understand what I was reading.',
+    '23:20': 'The Long Room. Sitting down, by then.',
+    '23:40': 'The gallery. I wanted to not be looked at for a quarter of an hour.',
+    '00:00': 'The gallery. I heard the clock and I did not go down for it.',
+    '00:20': 'The conservatory. I asked to see him and nobody stopped me.',
+  },
+  moreau: {
+    '22:40': 'The chapel. It is a room with a cross in it and a chair, and he keeps it for guests like me.',
+    '23:00': 'The chapel. The candles there were already lit, which I took for the only convenience in the house.',
+    '23:20': 'The gallery, afterwards. I walked because I could not sit.',
+    '23:40': 'The gallery. Alone. I was composing what I would say to him at midnight.',
+    '00:00': '—',
+    '00:20': 'The conservatory. I was already in the doorway when she came through with the lamp.',
+  },
+  sunde: {
+    '22:40': 'The boathouse. I had been down to make the launch fast and I stayed out of the speeches.',
+    '23:00': 'The terrace. It is the only place in the house you can stand in weather and I like weather.',
+    '23:20': 'The terrace. The gale was coming round the point and there was nothing else worth looking at.',
+    '23:40': 'The terrace. Still. I was out there the better part of two hours and I would do it again.',
+    '00:00': 'The terrace, until the cold got into the lung and sent me in.',
+    '00:20': 'The Long Room, where they had all gathered to be told.',
   },
 } as const;
 
-/** Austra's struck-out slot, as the ledger shows it rather than as she says it. */
-export const STRUCK_SLOT: SlotId = '11:40';
+/** Moreau's struck-out slot, as the house shows it rather than as he says it. */
+export const STRUCK_SLOT: SlotId = '00:00';
 
 /* ------------------------------------------------------------- derivation */
 

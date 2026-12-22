@@ -186,7 +186,7 @@ describe('the people', () => {
     // Deliberately narrow: "a half share in a coastal barge" is how he began
     // and gives nothing away, while "three barges" is the crime.
     const GIVEAWAYS =
-      /scuttl|drowned|nine men|nine families|three barges|will draft|new will|bolted|struck it out|hands failed/i;
+      /scuttl|drowned|nine men|nine families|three barges|seacock|dogged|glazing pin|chalk|waiver|release|said nothing|could not/i;
     for (const who of PEOPLE) {
       for (const line of CASE_NOTES[who].notes) {
         if (GIVEAWAYS.test(line.text)) {
@@ -246,9 +246,9 @@ describe('the people', () => {
     }
   });
 
-  it('has only Austra go silent, and only at twenty to twelve', () => {
-    expect(silentSlots('austra')).toEqual([STRUCK_SLOT]);
-    for (const who of ['theodora', 'rauch', 'ocampo'] as const) {
+  it('has only Moreau go silent, and only at the hour he found the body', () => {
+    expect(silentSlots('moreau')).toEqual([STRUCK_SLOT]);
+    for (const who of ['theodora', 'rauch', 'ocampo', 'austra', 'maren', 'sunde'] as const) {
       expect(silentSlots(who)).toHaveLength(0);
     }
   });

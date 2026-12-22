@@ -49,48 +49,49 @@ describe('judgement', () => {
   it('never names what is missing', () => {
     const j = judge('time-of-death', ['candle'], everything());
     expect(j.verdict).toBe('thin');
-    expect(j.margin.toLowerCase()).not.toContain('ledger');
+    expect(j.margin.toLowerCase()).not.toContain('logbook');
   });
 
   it('blots a citation that brings in something unrelated', () => {
-    const j = judge('time-of-death', ['candle', 'ledger', 'tickets'], everything());
+    const j = judge('time-of-death', ['candle', 'logbook', 'knife'], everything());
     expect(j.verdict).toBe('unfounded');
     expect(j.nib).toBe('blot');
   });
 
   it('does not blot a complete citation merely for being thorough', () => {
-    // 'motive' is proven by will + valuation. Citing the tickets as well is
-    // over-citation, and the tickets are relevant to this finding, so it holds.
-    const j = judge('motive', ['will', 'valuation', 'tickets'], everything());
+    // 'true-crime' is proven by the claim file and the survey. Citing the
+    // certificates as well is over-citation, and they are relevant to this
+    // finding by its other route, so it holds.
+    const j = judge('true-crime', ['claim-file', 'survey', 'certificates'], everything());
     expect(j.verdict).toBe('proven');
   });
 
   it('refuses a citation of evidence the player does not hold', () => {
-    const j = judge('time-of-death', ['candle', 'ledger'], new Set(['candle'] as ClueId[]));
+    const j = judge('time-of-death', ['candle', 'logbook'], new Set(['candle'] as ClueId[]));
     expect(j.verdict).toBe('unfounded');
   });
 
   it('treats an empty citation as a feeling', () => {
-    const j = judge('motive', [], everything());
+    const j = judge('true-crime', [], everything());
     expect(j.verdict).toBe('thin');
     expect(j.margin).toContain('feeling');
   });
 
   it('reads the same way for the same mistake twice', () => {
-    const a = judge('motive', ['will'], everything());
-    const b = judge('motive', ['will'], everything());
+    const a = judge('true-crime', ['claim-file'], everything());
+    const b = judge('true-crime', ['claim-file'], everything());
     expect(a.margin).toBe(b.margin);
   });
 
   it('knows which clues are relevant to a finding at all', () => {
-    const motive = findingById('motive')!;
-    expect([...relevantClues(motive)].sort()).toEqual(['tickets', 'valuation', 'will']);
+    const crime = findingById('true-crime')!;
+    expect([...relevantClues(crime)].sort()).toEqual(['certificates', 'claim-file', 'survey']);
   });
 
   it('picks the shortest honest proof for the case file', () => {
-    const motive = findingById('motive')!;
-    expect(shortestProof(motive, everything())).toHaveLength(2);
-    expect(shortestProof(motive, new Set([] as ClueId[]))).toBeNull();
+    const crime = findingById('true-crime')!;
+    expect(shortestProof(crime, everything())).toHaveLength(2);
+    expect(shortestProof(crime, new Set([] as ClueId[]))).toBeNull();
   });
 });
 
@@ -109,20 +110,20 @@ describe('the diary', () => {
   });
 
   it('refuses a clue whose gate is not open', () => {
-    useGame.getState().take('ledger'); // needs the glyphs
+    useGame.getState().take('logbook'); // needs the chart marks
     expect(useGame.getState().held).toHaveLength(0);
 
     useGame.getState().take('glyphs');
-    useGame.getState().take('ledger');
-    expect(heldClues(useGame.getState())).toContain('ledger');
+    useGame.getState().take('logbook');
+    expect(heldClues(useGame.getState())).toContain('logbook');
   });
 
   it('refuses a clue whose prerequisite clue is not held', () => {
-    useGame.getState().take('will'); // needs the safe
+    useGame.getState().take('schedule'); // needs the deed it is stitched into
     expect(useGame.getState().held).toHaveLength(0);
-    useGame.getState().take('safe');
-    useGame.getState().take('will');
-    expect(heldClues(useGame.getState())).toContain('will');
+    useGame.getState().take('deed');
+    useGame.getState().take('schedule');
+    expect(heldClues(useGame.getState())).toContain('schedule');
   });
 
   it('writes every citation down, including the ones that fail', () => {
@@ -137,8 +138,8 @@ describe('the diary', () => {
     const g = useGame.getState();
     g.take('glyphs');
     g.take('candle');
-    g.take('ledger');
-    expect(g.cite('time-of-death', ['candle', 'ledger']).verdict).toBe('proven');
+    g.take('logbook');
+    expect(g.cite('time-of-death', ['candle', 'logbook']).verdict).toBe('proven');
     const before = useGame.getState().diary.length;
     g.cite('time-of-death', ['candle']);
     expect(useGame.getState().diary).toHaveLength(before);
@@ -164,16 +165,16 @@ describe('the diary', () => {
 
   it('marks the sentence right only when all four parts are', () => {
     const g = useGame.getState();
-    const wrong = g.accuse({ who: 'ocampo', where: 'cellar', when: '11:40', provenBy: 'hatch' });
+    const wrong = g.accuse({ who: 'ocampo', where: 'cellar', when: '23:40', provenBy: 'hatch' });
     expect(wrong.correct).toBe(false);
     expect(wrong.parts.when).toBe(true);
     expect(wrong.parts.who).toBe(false);
 
     const right = g.accuse({
-      who: 'theodora',
+      who: 'sunde',
       where: 'conservatory',
-      when: '11:40',
-      provenBy: 'scratch',
+      when: '23:40',
+      provenBy: 'hitch',
     });
     expect(right.correct).toBe(true);
   });
@@ -184,8 +185,8 @@ describe('the diary', () => {
     // walked: the hall and the desert are acts two and three.
     g.take(GLYPHS);
     g.take('candle');
-    g.take('flute');
-    g.take('sheets');
+    g.take('sheet-one');
+    g.take('certificates');
     g.enter('hall');
     g.enter('hall');
     g.enter('desert');

@@ -1,25 +1,41 @@
 /**
- * The Unobserved Hour — the mystery, as data.
+ * Nine Fathoms — the mystery, as data.
  *
  * Nothing in this file renders, animates or reacts. It is the whole of what is
  * true, what each person claims, what can be found, and what can be proven from
  * what. Every other part of the game reads from here.
  *
+ * The shape of this mystery: **seven people tried to kill him in the same hour,
+ * and one of them managed it.** So the player's work is not "who wanted him
+ * dead" — all of them did, and all of them acted. It is telling six failures
+ * apart from the one success, which is why `ATTEMPTS` is a first-class table
+ * and why the accusation cannot be closed until each of the other six has been
+ * proven and set aside.
+ *
  * Two rules this file exists to enforce:
  *
  *   1. A finding must cite clues. The player cannot log a conclusion they have
  *      not earned, which is what stops a correct guess from being enterable.
- *   2. Clues gate other clues. You cannot read the ledger before you can read
- *      the glyphs, and you cannot know the floor register exists before the two
+ *   2. Clues gate other clues. You cannot read the logbook before you can read
+ *      the chart marks, and you cannot know what the lantern is until the two
  *      plan sheets are stacked.
  *
  * `mystery.test.ts` proves the result is solvable, that the chokepoints really
- * are chokepoints, and that the Ocampo case builds honestly and then fails.
+ * are chokepoints, and that the case against Ocampo builds honestly and then
+ * fails.
  */
 
 /* ------------------------------------------------------------------ people */
 
-export const SUSPECTS = ['theodora', 'rauch', 'ocampo', 'austra'] as const;
+export const SUSPECTS = [
+  'theodora',
+  'rauch',
+  'ocampo',
+  'austra',
+  'maren',
+  'moreau',
+  'sunde',
+] as const;
 export type SuspectId = (typeof SUSPECTS)[number];
 
 export const VICTIM = 'auguste' as const;
@@ -29,22 +45,22 @@ export type PersonId = SuspectId | typeof VICTIM;
 
 /** Locations the accusation may name: where a murder could have happened. */
 export const ACCUSABLE_LOCATIONS = [
-  'drawing-room',
-  'study',
+  'long-room',
   'conservatory',
   'terrace',
-  'cellar',
   'service-stair',
-  'kitchen',
+  'cellar',
+  'gallery',
+  'boathouse',
 ] as const;
 export type AccusableLocation = (typeof ACCUSABLE_LOCATIONS)[number];
 
 /** Places that appear in evidence but are never accusation options. */
 export const EVIDENCE_LOCATIONS = [
   'augustes-room',
-  'theodoras-room',
-  'austras-room',
-  'landing',
+  'pantry',
+  'kitchen',
+  'chapel',
   'off-site',
 ] as const;
 export type EvidenceLocation = (typeof EVIDENCE_LOCATIONS)[number];
@@ -53,11 +69,14 @@ export type LocationId = AccusableLocation | EvidenceLocation;
 
 /* ----------------------------------------------------------------- the hour */
 
-export const SLOTS = ['9:00', '9:40', '10:20', '11:00', '11:40', '12:20'] as const;
+export const SLOTS = ['22:40', '23:00', '23:20', '23:40', '00:00', '00:20'] as const;
 export type SlotId = (typeof SLOTS)[number];
 
 /** The hour of death. Withheld from the player; the first puzzle is finding it. */
-export const HOUR_OF_DEATH: SlotId = '11:40';
+export const HOUR_OF_DEATH: SlotId = '23:40';
+
+/** The hour the deed was to be signed. Everything in the house is timed off it. */
+export const HOUR_OF_SIGNING: SlotId = '00:00';
 
 /* ------------------------------------------------------------ ground truth */
 
@@ -66,87 +85,132 @@ export type Timeline = Readonly<Record<SlotId, LocationId>>;
 /** What actually happened. The player never sees this. */
 export const TRUTH: Readonly<Record<PersonId, Timeline>> = {
   auguste: {
-    '9:00': 'drawing-room',
-    '9:40': 'study',
-    '10:20': 'drawing-room',
-    '11:00': 'conservatory',
-    '11:40': 'conservatory', // killed
-    '12:20': 'conservatory', // found
+    '22:40': 'long-room',
+    '23:00': 'long-room',
+    '23:20': 'conservatory', // his chair, under the lantern, every night of his life
+    '23:40': 'conservatory', // killed
+    '00:00': 'conservatory',
+    '00:20': 'conservatory', // found
   },
   theodora: {
-    '9:00': 'drawing-room',
-    '9:40': 'drawing-room',
-    '10:20': 'service-stair', // passes the study door, sees Rauch at the desk
-    '11:00': 'conservatory',
-    '11:40': 'conservatory', // alone with him
-    '12:20': 'drawing-room',
+    '22:40': 'long-room',
+    '23:00': 'pantry', // the decanter
+    '23:20': 'long-room',
+    '23:40': 'long-room',
+    '00:00': 'long-room',
+    '00:20': 'conservatory',
   },
   rauch: {
-    '9:00': 'terrace', // he genuinely was up there, once, early. That is the seed of the lie.
-    '9:40': 'study', // Ocampo arrives; the two of them talk terms
-    '10:20': 'study',
-    '11:00': 'study', // working the safe
-    '11:40': 'study',
-    '12:20': 'drawing-room',
+    '22:40': 'long-room',
+    '23:00': 'gallery',
+    '23:20': 'augustes-room', // putting the bottle back, a week too late to matter
+    '23:40': 'gallery',
+    '00:00': 'long-room',
+    '00:20': 'conservatory',
   },
   ocampo: {
-    '9:00': 'off-site',
-    '9:40': 'study',
-    '10:20': 'cellar',
-    '11:00': 'cellar', // bolted in at 11:00 and does not know it
-    '11:40': 'cellar',
-    '12:20': 'drawing-room',
+    '22:40': 'long-room',
+    '23:00': 'long-room', // leaves the schedule where she will read it
+    '23:20': 'service-stair', // waiting, and then not
+    '23:40': 'long-room',
+    '00:00': 'long-room',
+    '00:20': 'conservatory',
   },
   austra: {
-    '9:00': 'drawing-room',
-    '9:40': 'study',
-    '10:20': 'kitchen',
-    '11:00': 'augustes-room', // beds; hears the safe through the floor register
-    '11:40': 'service-stair', // descending; the hatch is still bolted
-    '12:20': 'kitchen',
+    '22:40': 'kitchen',
+    '23:00': 'terrace', // the lantern pane
+    '23:20': 'cellar', // the storm round, bolting
+    '23:40': 'kitchen',
+    '00:00': 'kitchen',
+    '00:20': 'conservatory',
+  },
+  maren: {
+    '22:40': 'long-room',
+    '23:00': 'long-room', // reads the schedule
+    '23:20': 'conservatory', // the knife, and she cannot
+    '23:40': 'gallery',
+    '00:00': 'gallery',
+    '00:20': 'conservatory',
+  },
+  moreau: {
+    '22:40': 'chapel',
+    '23:00': 'chapel',
+    '23:20': 'gallery',
+    '23:40': 'gallery',
+    '00:00': 'conservatory', // finds him, and says nothing for twenty minutes
+    '00:20': 'conservatory',
+  },
+  sunde: {
+    '22:40': 'boathouse',
+    '23:00': 'terrace',
+    '23:20': 'terrace', // finds the pane unpinned
+    '23:40': 'conservatory', // down through the lantern
+    '00:00': 'terrace',
+    '00:20': 'long-room',
   },
 } as const;
 
 /**
  * What each suspect says. `null` means the slot was asserted and then struck
- * out — only Austra does this, and only once.
+ * out — only Moreau does this, and only for the slot in which he found the body
+ * and decided to say nothing.
  */
 export const CLAIMS: Readonly<Record<SuspectId, Readonly<Record<SlotId, LocationId | null>>>> = {
   theodora: {
-    '9:00': 'drawing-room',
-    '9:40': 'drawing-room',
-    '10:20': 'drawing-room',
-    '11:00': 'drawing-room',
-    '11:40': 'drawing-room',
-    '12:20': 'drawing-room',
+    '22:40': 'long-room',
+    '23:00': 'long-room', // the lie: she was in the pantry
+    '23:20': 'long-room',
+    '23:40': 'long-room',
+    '00:00': 'long-room',
+    '00:20': 'conservatory',
   },
   rauch: {
-    '9:00': 'drawing-room',
-    '9:40': 'terrace',
-    '10:20': 'drawing-room',
-    '11:00': 'terrace',
-    '11:40': 'terrace',
-    '12:20': 'drawing-room',
+    '22:40': 'long-room',
+    '23:00': 'gallery',
+    '23:20': 'gallery', // the lie: he was in Auguste's room
+    '23:40': 'gallery',
+    '00:00': 'long-room',
+    '00:20': 'conservatory',
   },
   ocampo: {
-    '9:00': 'drawing-room',
-    '9:40': 'study',
-    '10:20': 'drawing-room',
-    '11:00': 'drawing-room',
-    '11:40': 'drawing-room',
-    '12:20': 'drawing-room',
+    '22:40': 'long-room',
+    '23:00': 'long-room',
+    '23:20': 'long-room', // the lie: he was on the service stair
+    '23:40': 'long-room',
+    '00:00': 'long-room',
+    '00:20': 'conservatory',
   },
   austra: {
-    '9:00': 'drawing-room',
-    '9:40': 'study',
-    '10:20': 'kitchen',
-    '11:00': 'augustes-room',
-    // Scratched out to protect Theodora. The winter Austra's hands failed,
-    // Theodora kept her on and quietly did her work for a month without
-    // telling the household. Austra has never mentioned it and never forgotten
-    // it. She does not know about the barges.
-    '11:40': null,
-    '12:20': 'kitchen',
+    '22:40': 'kitchen',
+    '23:00': 'kitchen', // the lie, and her own logbook contradicts it
+    '23:20': 'cellar',
+    '23:40': 'kitchen',
+    '00:00': 'kitchen',
+    '00:20': 'conservatory',
+  },
+  maren: {
+    '22:40': 'long-room',
+    '23:00': 'long-room',
+    '23:20': 'long-room', // the lie: she was in the conservatory with a knife
+    '23:40': 'gallery',
+    '00:00': 'gallery',
+    '00:20': 'conservatory',
+  },
+  moreau: {
+    '22:40': 'chapel',
+    '23:00': 'chapel',
+    '23:20': 'gallery',
+    '23:40': 'gallery',
+    '00:00': null, // struck out
+    '00:20': 'conservatory',
+  },
+  sunde: {
+    '22:40': 'boathouse',
+    '23:00': 'terrace',
+    '23:20': 'terrace',
+    '23:40': 'terrace', // the lie, and the only one that is a murder
+    '00:00': 'terrace',
+    '00:20': 'long-room',
   },
 } as const;
 
@@ -155,13 +219,17 @@ export const CLAIMS: Readonly<Record<SuspectId, Readonly<Record<SlotId, Location
 export const ROOMS = ['soiree', 'hall', 'desert', 'corridor', 'bulb'] as const;
 export type RoomId = (typeof ROOMS)[number];
 
-/** Which suspect's account each room is. The soirée belongs to nobody: it is true. */
+/**
+ * Which suspect's account each room is. The Long Room belongs to nobody: it is
+ * the room the signing was to happen in, left as it was, and it is the measure
+ * the other four are held against.
+ */
 export const ROOM_NARRATOR: Readonly<Record<RoomId, SuspectId | null>> = {
   soiree: null,
   hall: 'theodora',
-  desert: 'ocampo',
+  desert: 'maren',
   corridor: 'austra',
-  bulb: 'rauch',
+  bulb: 'sunde',
 } as const;
 
 /* ------------------------------------------------------------- the morph */
@@ -183,14 +251,14 @@ export const OBJECTS = [
 export type ObjectId = (typeof OBJECTS)[number];
 
 /**
- * Each account drops exactly one object, and the gap is the tell. The soirée
+ * Each account drops exactly one object, and the gap is the tell. The Long Room
  * is complete because it is the only room that is not an account.
  */
 export const OMITTED: Readonly<Record<RoomId, ObjectId | null>> = {
   soiree: null,
   hall: 'aperture', // nothing can be seen in or out of what she built
-  desert: 'ceiling', // nothing above him, nothing watching
-  corridor: 'vessel', // she was never offered a drink
+  desert: 'ceiling', // a hundred miles of seabed and nothing above it
+  corridor: 'vessel', // thirty years in service and never once offered a drink
   bulb: 'seat-for-two', // nobody was ever on anyone's side
 } as const;
 
@@ -212,51 +280,50 @@ export interface Leak {
 
 export const LEAKS: readonly Leak[] = [
   {
-    id: 'drain',
-    object: 'an iron drain set into the marble',
-    from: 'bulb',
-    foundIn: 'hall',
-    slot: '10:20',
-    narratorMentions: false,
-    proves: 'Theodora was present when Rauch was at the study desk.',
-  },
-  {
-    id: 'stylus',
-    object: 'a bronze stylus under the mat',
+    id: 'pin',
+    object: 'a glazing pin, bright, on the steel table',
     from: 'corridor',
-    foundIn: 'desert',
-    slot: '9:40', // all three of them are in the study; he is the only one who sees her
+    foundIn: 'bulb',
+    slot: '23:00',
     narratorMentions: false,
-    proves:
-      'Ocampo registered the housekeeper. He is the only one who does, which is what makes her ledger admissible.',
+    proves: 'Sunde was at the lantern while Austra was drawing the pins out of it.',
   },
   {
-    id: 'token',
-    object: 'a gold Olympus token, in the empty frame',
-    from: 'hall',
+    id: 'wax',
+    object: 'a smear of boat wax along the dado',
+    from: 'bulb',
     foundIn: 'corridor',
-    slot: '11:40', // from the foot of the stair, which opens on the conservatory passage
+    slot: '23:00',
     narratorMentions: false,
-    proves: 'Theodora was in the scene Austra erased. The leak the erasure could not reach.',
+    proves: 'Austra saw Sunde on the terrace, and has drawn him into the house without saying so.',
   },
   {
-    id: 'flask-in-bulb',
-    object: "Ocampo's sealed flask on the steel table",
+    id: 'sheath',
+    object: 'an empty knife sheath under the table',
     from: 'desert',
     foundIn: 'bulb',
-    slot: '9:40',
+    slot: '23:20',
     narratorMentions: false,
-    proves: 'Rauch was with Ocampo in the study when he arrived.',
+    proves: 'Sunde watched Maren go down to him, and go away again, and says nothing of either.',
+  },
+  {
+    id: 'brass',
+    object: 'a brass cap off a surveyor’s rule, in the sand',
+    from: 'hall',
+    foundIn: 'desert',
+    slot: '23:00',
+    narratorMentions: false,
+    proves: 'Maren registered Theodora leaving the room, which is what makes her reading of the schedule timed.',
   },
 ] as const;
 
 /** Exactly one. Placed by Theodora, in her own account, to frame Ocampo. */
 export const PLANT: Leak = {
-  id: 'flask-plant',
-  object: "a traveller's flask, stoppered, beside the pool",
-  from: 'desert',
+  id: 'case-plant',
+  object: 'a lawyer’s cigarette case, open, beside the basin',
+  from: 'corridor',
   foundIn: 'hall',
-  slot: '11:40',
+  slot: '23:40',
   narratorMentions: true,
   proves: 'Nothing. It was put there, and her own narration points at it.',
 } as const;
@@ -268,19 +335,21 @@ export const PLANT: Leak = {
  *
  * A leak is a claim that one person was in another's scene — so at that slot
  * the two of them must either share a room in `TRUTH`, or stand either end of
- * one of these. Four of them exist, and all four are drawn from the plan
- * sheets rather than invented: the house has to permit every leak the game
- * leans on, or the leak is a cheat.
+ * one of these. All of them are drawn from the plan sheets rather than
+ * invented: the house has to permit every leak the game leans on, or the leak
+ * is a cheat.
  */
 export const SIGHTLINES: readonly (readonly [LocationId, LocationId])[] = [
-  // The stair runs past the study door, which stands open all evening.
-  ['service-stair', 'study'],
-  // The glazed lantern. This is the whole of Rauch's problem.
+  // The glazed lantern. This is the whole of the case.
   ['terrace', 'conservatory'],
-  // The floor register, four feet from the safe.
-  ['augustes-room', 'study'],
   // The foot of the stair opens on the conservatory passage.
   ['service-stair', 'conservatory'],
+  // The stair runs past the pantry door, which stands open all evening.
+  ['service-stair', 'pantry'],
+  // The gallery looks down the length of the Long Room.
+  ['gallery', 'long-room'],
+  // The pantry hatch, four feet from the decanter tray.
+  ['pantry', 'long-room'],
 ] as const;
 
 /** Whether these two places are the same place, or either end of a sightline. */
@@ -293,29 +362,32 @@ export function canObserve(a: LocationId, b: LocationId): boolean {
 
 /**
  * `glyphs` is not a clue and cannot be cited — it is a skill, learned from the
- * inscribed palm trunks in the desert. It gates the two clues that are written
- * in Austra's notation.
+ * survey plots on the Hundred Mile Table. It gates everything written in chart
+ * notation, which is the logbook and both of the wreck readings.
  */
 export const GLYPHS = 'glyphs' as const;
 export type Prerequisite = ClueId | typeof GLYPHS;
 
 export const CLUE_IDS = [
   'candle',
-  'ledger',
-  'scratch',
+  'deed',
+  'schedule',
+  'decanter',
+  'sheet-one',
+  'claim-file',
+  'certificates',
+  'fee-ledger',
+  'tablets',
+  'survey',
   'hatch',
-  'register',
-  'safe',
-  'will',
-  'valuation',
-  'tickets',
-  'agreement',
-  'ribbon',
-  'token',
-  'sheets',
-  'flute',
-  'frame-date',
-  'company-record',
+  'knife',
+  'logbook',
+  'sheet-two',
+  'stub',
+  'cord',
+  'crew-list',
+  'water',
+  'hitch',
 ] as const;
 export type ClueId = (typeof CLUE_IDS)[number];
 
@@ -326,143 +398,256 @@ export interface Clue {
   /** What must already be held before this clue can be obtained or read. */
   readonly requires: readonly Prerequisite[];
   readonly establishes: string;
-  /** Clues that clear somebody. Two of the sixteen do. */
+  /** Clues that clear somebody. Two of them do. */
   readonly exonerates?: SuspectId;
 }
 
 export const CLUES: Readonly<Record<ClueId, Clue>> = {
   candle: {
     id: 'candle',
-    name: 'The burnt candle',
+    name: 'The candle stub',
     room: 'soiree',
     requires: [],
-    establishes: 'A candle in the conservatory burnt roughly forty minutes.',
-  },
-  ledger: {
-    id: 'ledger',
-    name: "Austra's ledger",
-    room: 'corridor',
-    requires: [GLYPHS],
     establishes:
-      'A timed record of movement through the house, including the 11:00 routine that lights the candle and bolts the hatch.',
+      'The conservatory candle burnt forty minutes from the power cut and was then snuffed, not blown out.',
   },
-  scratch: {
-    id: 'scratch',
-    name: 'The scratched slot',
-    room: 'corridor',
-    requires: ['ledger'],
-    establishes: 'The 11:40 entry was written and then struck out.',
+  deed: {
+    id: 'deed',
+    name: 'The deed of release',
+    room: 'soiree',
+    requires: [],
+    establishes:
+      'A payment to each of the nine families, against a waiver of every claim arising from 1962, for ever. Unsigned.',
+  },
+  schedule: {
+    id: 'schedule',
+    name: 'The confidential schedule',
+    room: 'soiree',
+    requires: ['deed'],
+    establishes:
+      'The recital behind the waiver: what was done to the three barges, and the four people it names. An administration charge is folded into the sums.',
+  },
+  decanter: {
+    id: 'decanter',
+    name: 'The full decanter',
+    room: 'soiree',
+    requires: [],
+    establishes: 'Dosed, and untouched. Nobody drank from it, and he had not drunk for a month.',
+    exonerates: 'theodora',
+  },
+  'sheet-one': {
+    id: 'sheet-one',
+    name: 'Veyle Plans, Sheet 1',
+    room: 'soiree',
+    requires: [],
+    establishes:
+      'The ground floor: the Long Room, the conservatory, the lily basin. No stair, no roof, no lantern — those are on the other sheet.',
+  },
+  'claim-file': {
+    id: 'claim-file',
+    name: 'The 1962 claim file',
+    room: 'hall',
+    requires: [],
+    establishes: 'Three hulls, one claim, paid in full, in her hand throughout.',
+  },
+  certificates: {
+    id: 'certificates',
+    name: 'The nine certificates',
+    room: 'hall',
+    requires: [],
+    establishes: 'Nine deaths, one week, one signature, no bodies.',
+  },
+  'fee-ledger': {
+    id: 'fee-ledger',
+    name: 'The fee ledger',
+    room: 'hall',
+    requires: ['certificates'],
+    establishes: 'What the nine signatures were worth to the man who wrote them.',
+  },
+  tablets: {
+    id: 'tablets',
+    name: 'The heart tablets',
+    room: 'hall',
+    requires: [],
+    establishes:
+      'Chalk, in a bottle a week old — and a standing instruction, in the same hand, that he was to take nothing with wine.',
+  },
+  survey: {
+    id: 'survey',
+    name: 'The wreck survey',
+    room: 'desert',
+    requires: [GLYPHS],
+    establishes: 'The seacocks on all three barges were opened from inside.',
   },
   hatch: {
     id: 'hatch',
-    name: 'The bolted hatch',
-    room: 'corridor',
-    requires: ['ledger'],
-    establishes:
-      'The bonded cellar was bolted from the stair side at 11:00 and still bolted at 11:40. It cannot be bolted from inside.',
-    exonerates: 'ocampo',
+    name: 'The third barge’s hatch',
+    room: 'desert',
+    requires: [GLYPHS],
+    establishes: 'Dogged shut from the outside, with eight men under it.',
   },
-  register: {
-    id: 'register',
-    name: 'The floor register',
-    room: 'soiree',
-    requires: ['sheets'],
-    establishes:
-      "Auguste's room sits directly over the study, four feet from the safe. Austra heard the dial through the floor at 11:00, and still heard a man moving down there when she went back down at 11:40.",
-  },
-  safe: {
-    id: 'safe',
-    name: 'The emptied safe',
-    room: 'bulb',
-    requires: [],
-    establishes: 'The study safe was opened and emptied on the night.',
-    exonerates: 'rauch',
-  },
-  will: {
-    id: 'will',
-    name: 'The will draft',
-    room: 'bulb',
-    requires: ['safe'],
-    establishes:
-      'A new will cutting Theodora out entirely and instructing that the company be wound up.',
-  },
-  valuation: {
-    id: 'valuation',
-    name: 'The valuation letter',
-    room: 'soiree',
-    requires: [],
-    establishes: 'The estate was being valued for sale.',
-  },
-  tickets: {
-    id: 'tickets',
-    name: 'The two tickets',
-    room: 'soiree',
+  knife: {
+    id: 'knife',
+    name: 'Her grandfather’s knife',
+    room: 'desert',
     requires: [],
     establishes:
-      'Two tickets to Alexandria, 14th of the month: one in his name, one in Theodora\'s. He really was taking her. He was also going to cut her out of the will when they came back.',
+      'Carried into the house, and carried out of the conservatory again, with the sheath left behind.',
+    exonerates: 'maren',
   },
-  agreement: {
-    id: 'agreement',
-    name: 'The agreement to Ocampo',
-    room: 'bulb',
-    requires: [],
-    // Deliberately reads as genuine. This is the clue that builds the Ocampo
-    // case, and it is the player's own inference that is wrong, never the clue.
-    establishes:
-      "An agreement in Auguste's name transferring terms to Ocampo, signed and dated the night.",
-  },
-  ribbon: {
-    id: 'ribbon',
-    name: 'The study machine’s ribbon',
-    room: 'bulb',
-    requires: ['agreement'],
-    // The hour the Ocampo case took to build is the hour this clue undoes.
-    establishes:
-      'The signature line sits on a fresher ribbon than the body of the page. The agreement was typed here, after the fact.',
-  },
-  token: {
-    id: 'token',
-    name: 'The gold Olympus token',
+  logbook: {
+    id: 'logbook',
+    name: 'The storm logbook',
     room: 'corridor',
     requires: [GLYPHS],
-    // The only object in the house that puts Theodora anywhere she denies.
     establishes:
-      'Theodora never goes anywhere without it. It was lying in the scene Austra wrote down and then struck out.',
+      'Candles at 23:00, the cellar bolted at 23:20, and at 23:00, in her own hand, the lantern light attended to.',
   },
-  sheets: {
-    id: 'sheets',
-    name: 'The stacked plan sheets',
-    room: 'hall',
-    requires: [GLYPHS],
-    establishes:
-      'The terrace is the conservatory roof, with a glazed lantern between. The service stair is the only vertical route.',
-  },
-  flute: {
-    id: 'flute',
-    name: 'The lone champagne flute',
-    room: 'soiree',
-    requires: [],
-    // NOT the hour of death. That is the candle's job. This dates when its
-    // owner put it down and left the room she claims she never left.
-    establishes:
-      'Theodora\'s glass, abandoned half full on the piano and gone flat. Champagne holds its bubbles about forty minutes.',
-  },
-  'frame-date': {
-    id: 'frame-date',
-    name: 'The ceiling cartouche',
-    room: 'soiree',
-    requires: [],
-    establishes:
-      'The Long Room ceiling was painted and paid for in the year of the scuttlings, and dated in gold where the room could see it.',
-  },
-  'company-record': {
-    id: 'company-record',
-    name: 'The company record',
+  'sheet-two': {
+    id: 'sheet-two',
+    name: 'Veyle Plans, Sheet 2',
     room: 'corridor',
-    requires: [GLYPHS, 'will'],
-    establishes: 'Three barges scuttled for the insurance. Nine men drowned. The scheme was hers.',
+    requires: [],
+    establishes:
+      'The first floor and the roof: the service stair, the terrace, and the glazed lantern set into the conservatory ceiling.',
+  },
+  stub: {
+    id: 'stub',
+    name: 'The cigarette end',
+    room: 'corridor',
+    requires: [],
+    establishes: 'Smoked to the cork on the eighth step of the service stair, and trodden out there.',
+  },
+  cord: {
+    id: 'cord',
+    name: 'The curtain cord',
+    room: 'corridor',
+    requires: [],
+    establishes: 'Cast off and coiled, and still holding the shape of a knot that was tied under load.',
+  },
+  'crew-list': {
+    id: 'crew-list',
+    name: 'The 1962 crew list',
+    room: 'bulb',
+    requires: [],
+    establishes: 'Twenty-seven names across three barges, and one of them still breathing.',
+  },
+  water: {
+    id: 'water',
+    name: 'The water',
+    room: 'bulb',
+    requires: [],
+    establishes: 'In him and not on him. He drowned, and he was dry when he was found.',
+  },
+  hitch: {
+    id: 'hitch',
+    name: 'The rolling hitch',
+    room: 'bulb',
+    requires: ['cord'],
+    establishes:
+      'The knot the cord was holding is a hitch for hauling a load along a spar. It is tied by seamen and by nobody else in this house.',
   },
 } as const;
+
+/* ---------------------------------------------------------- the attempts */
+
+/**
+ * Seven people tried. Six failed.
+ *
+ * This table is the spine of the game. The player's task is not to find the
+ * one person who wanted him dead — it is to find seven, and then to tell the
+ * six failures apart from the success. An attempt is *set aside* by proving
+ * what stopped it, which is why every failed attempt carries a `failed` clue
+ * as well as the finding that establishes it.
+ */
+export interface Attempt {
+  readonly who: SuspectId;
+  readonly slot: SlotId;
+  readonly where: LocationId;
+  /** What they did, in one line. */
+  readonly method: string;
+  /** Why it did not work. Empty for the one that did. */
+  readonly failed: string;
+  /** The finding that establishes this attempt. */
+  readonly finding: string;
+  readonly succeeded: boolean;
+}
+
+export const ATTEMPTS: readonly Attempt[] = [
+  {
+    who: 'austra',
+    slot: '23:00',
+    where: 'terrace',
+    method:
+      'Picked the putty out of the lantern light over his chair and drew the glazing pins, so the gale would bring forty pounds of glass down on him.',
+    failed:
+      'He was not in the chair. The pane came down at five past midnight into an empty seat — and the pane she loosened is how somebody else got in.',
+    finding: 'attempt-austra',
+    succeeded: false,
+  },
+  {
+    who: 'theodora',
+    slot: '23:00',
+    where: 'pantry',
+    method: 'Dosed the decanter.',
+    failed: 'He had not drunk for a month, on his physician’s instruction. The decanter is still full.',
+    finding: 'attempt-theodora',
+    succeeded: false,
+  },
+  {
+    who: 'rauch',
+    slot: '23:20',
+    where: 'augustes-room',
+    method: 'Replaced his heart tablets with chalk, a week before.',
+    failed:
+      'Too slow to matter tonight — and it is in the body now, where a post-mortem will find it.',
+    finding: 'attempt-rauch',
+    succeeded: false,
+  },
+  {
+    who: 'ocampo',
+    slot: '23:20',
+    where: 'service-stair',
+    method:
+      'Waited on the service stair for an old man with a stick and a bad heart to come down it.',
+    failed: 'Lost his nerve, and smoked a cigarette to the cork on the eighth step while doing it.',
+    finding: 'attempt-ocampo',
+    succeeded: false,
+  },
+  {
+    who: 'maren',
+    slot: '23:20',
+    where: 'conservatory',
+    method: 'Went down to him with her grandfather’s knife.',
+    failed: 'Could not. Took the knife away again and left the sheath behind.',
+    finding: 'attempt-maren',
+    succeeded: false,
+  },
+  {
+    who: 'sunde',
+    slot: '23:40',
+    where: 'conservatory',
+    method:
+      'Lifted the loosened pane out of the lantern, lowered himself in on the terrace rail, and drowned him in four inches of water in the lily basin.',
+    failed: '',
+    finding: 'sunde-in-conservatory',
+    succeeded: true,
+  },
+  {
+    who: 'moreau',
+    slot: '00:00',
+    where: 'conservatory',
+    method: 'Found him, and said nothing to anybody for twenty minutes.',
+    failed: 'He was already dead. It is the only sin in the house with no weapon in it.',
+    finding: 'attempt-moreau',
+    succeeded: false,
+  },
+] as const;
+
+/** The one that worked. */
+export function succeededAttempt(): Attempt {
+  return ATTEMPTS.find((a) => a.succeeded)!;
+}
 
 /* ---------------------------------------------------------- the findings */
 
@@ -471,7 +656,7 @@ export interface Finding {
   /**
    * What the finding says, once it is proven. This is an *answer*, and the
    * journal must not show it before the player has earned it: printing
-   * "He died at 11:40" in a list of things to do gives away the hour of death
+   * "He died at 23:40" in a list of things to do gives away the hour of death
    * on the title screen. Until then the journal shows `question`.
    */
   readonly text: string;
@@ -484,8 +669,7 @@ export interface Finding {
   /**
    * Sufficient citation sets. Holding every clue in *any one* of these proves
    * the finding. More than one set means more than one route to the same
-   * conclusion, which is what lets the Clockmaker and the Translator arrive at
-   * the same place by different evidence.
+   * conclusion.
    *
    * A finding with a single set is irreducible: that evidence is mandatory and
    * the case cannot be closed around it.
@@ -498,137 +682,99 @@ export const FINDINGS: readonly Finding[] = [
   {
     id: 'time-of-death',
     question: 'Establish the hour he died.',
-    text: 'He died at 11:40.',
-    proofs: [['candle', 'ledger']],
+    text: 'He died at 23:40, twenty minutes before he was to sign.',
+    proofs: [['candle', 'logbook']],
   },
   {
-    id: 'ocampo-cleared',
-    question: 'Account for Ocampo during that hour.',
-    text: 'Ocampo could not have left the cellar.',
-    proofs: [['hatch', 'ledger']],
-    about: 'ocampo',
-  },
-  {
-    id: 'rauch-in-study',
-    question: 'Account for Rauch during that hour.',
-    text: 'Rauch was in the study at 11:00, not on the terrace.',
-    // Only the register ever places Rauch below. Both routes go through it;
-    // what differs is what fixes the hour — Austra's times, or the safe itself.
-    proofs: [
-      ['register', 'ledger'],
-      ['register', 'safe'],
-    ],
-    about: 'rauch',
-  },
-  {
-    id: 'rauch-theft',
-    question: 'Establish who opened the safe, and what left it.',
-    text: 'Rauch emptied the safe and took the will draft.',
-    proofs: [['safe', 'will']],
-    about: 'rauch',
-  },
-  {
-    id: 'rauch-alibi-impossible',
-    question: 'Work out what the terrace actually is.',
-    text: 'The terrace is the conservatory roof. His alibi puts him above the body.',
-    proofs: [
-      ['sheets', 'register'],
-      ['sheets', 'ledger'],
-    ],
-    about: 'rauch',
-  },
-  {
-    id: 'motive',
-    question: 'Find a reason worth killing for.',
-    text: 'She was being cut out of the will and the estate sold.',
-    proofs: [
-      ['will', 'valuation'],
-      ['will', 'tickets'], // the trip plus the disinheritance says the same thing
-    ],
-    about: 'theodora',
-  },
-  {
-    id: 'trip-was-real',
-    question: 'Establish who the second ticket was for.',
-    text: 'The second ticket was Theodora\'s. He meant to take her, and to disinherit her after.',
-    proofs: [['tickets']],
-  },
-  {
-    id: 'frame-exposed',
-    question: 'Establish where the agreement was typed.',
-    text: 'The agreement implicating Ocampo was typed in this house, after the fact.',
-    proofs: [['ribbon']],
-    about: 'theodora',
-  },
-  {
-    id: 'theodora-in-conservatory',
-    question: 'Place somebody with him when he died.',
-    text: 'Theodora was in the conservatory at 11:40.',
-    // The scratch says a scene was erased; the token says whose. Neither alone
-    // names her, which is why both are mandatory.
-    proofs: [['scratch', 'token']],
-    about: 'theodora',
+    id: 'the-waiver',
+    question: 'Establish what was actually to be signed at midnight.',
+    text:
+      'Not a confession. A waiver: payment against the extinction of every claim arising from 1962, for ever.',
+    proofs: [['deed', 'schedule']],
   },
   {
     id: 'true-crime',
-    question: 'Establish where the fortune came from.',
-    text: 'The fortune came from three scuttled barges and nine drowned men, and the scheme was hers.',
+    question: 'Establish what happened to the three barges.',
+    text: 'The barges were scuttled for the insurance, and nine men went down with them.',
     proofs: [
-      ['company-record', 'frame-date'],
-      ['company-record', 'valuation'],
+      ['claim-file', 'survey'],
+      ['certificates', 'survey'],
     ],
-    about: 'theodora',
-  },
-  /* The Ocampo case. Every one of these is true and citable. The error the
-     player makes is not in any finding — it is in the inference. */
-  {
-    id: 'ocampo-agreement-exists',
-    question: 'Establish what Ocampo stood to be given.',
-    text: 'An agreement exists transferring terms to Ocampo.',
-    proofs: [['agreement']],
-    about: 'ocampo',
   },
   {
-    id: 'ocampo-in-study',
-    question: 'Place Ocampo early in the evening.',
-    text: 'Ocampo was in the study at 9:40.',
-    proofs: [['ledger']],
-    about: 'ocampo',
-  },
-  {
-    id: 'ocampo-in-cellar',
-    question: 'Place Ocampo later in the evening.',
-    text: 'Ocampo was in the cellar from 10:20.',
-    proofs: [['ledger']],
-    about: 'ocampo',
-  },
-  {
-    id: 'ocampo-lied',
-    question: 'Test Ocampo’s account against the record.',
-    text: 'Ocampo claims the drawing room for four slots he was not in it.',
-    proofs: [['ledger']],
-    about: 'ocampo',
-  },
-  {
-    id: 'ocampo-stood-to-gain',
-    question: 'Establish what Ocampo stood to gain.',
-    text: 'The estate was being valued, and Ocampo had terms on it.',
-    proofs: [['valuation', 'agreement']],
-    about: 'ocampo',
-  },
-  {
-    id: 'theodora-left-drawing-room',
-    question: 'Test Theodora’s account against the record.',
-    text: 'Theodora left the drawing room long before the body was found.',
-    proofs: [['flute', 'ledger']],
+    id: 'attempt-theodora',
+    question: 'Account for the decanter.',
+    text: 'Theodora dosed the decanter at 23:00. He had not drunk for a month.',
+    proofs: [['decanter', 'tablets']],
     about: 'theodora',
   },
   {
-    id: 'ocampo-unwitnessed',
-    question: 'Find who was unaccounted for, and when.',
-    text: 'Nobody saw Ocampo between 10:20 and 12:20.',
-    proofs: [['ledger']],
+    id: 'attempt-rauch',
+    question: 'Account for the tablets.',
+    text: 'Rauch had been feeding him chalk for a week. It was too slow to kill him tonight.',
+    proofs: [['tablets', 'fee-ledger']],
+    about: 'rauch',
+  },
+  {
+    id: 'attempt-ocampo',
+    question: 'Account for the service stair.',
+    text: 'Ocampo waited on the stair for him and did not go through with it.',
+    proofs: [['stub', 'schedule']],
     about: 'ocampo',
+  },
+  {
+    id: 'attempt-austra',
+    question: 'Account for the lantern.',
+    text: 'Austra drew the pins from the lantern pane at 23:00, so the gale would bring it down on him.',
+    proofs: [['logbook', 'sheet-two']],
+    about: 'austra',
+  },
+  {
+    id: 'attempt-maren',
+    question: 'Account for the sheath.',
+    text: 'Maren went down to him at 23:20 with a knife, and came away without using it.',
+    proofs: [['knife', 'survey']],
+    about: 'maren',
+  },
+  {
+    id: 'attempt-moreau',
+    question: 'Account for the twenty minutes before the body was found.',
+    text: 'Moreau found him at midnight and said nothing until somebody else did.',
+    proofs: [['candle', 'water']],
+    about: 'moreau',
+  },
+  {
+    id: 'moved-the-body',
+    question: 'Establish where in that room he died.',
+    text: 'He drowned, and he was dry. He was lifted out of the lily basin and laid on the tiles.',
+    proofs: [['water', 'cord']],
+  },
+  {
+    id: 'sunde-is-ninth',
+    question: 'Establish who opened the seacocks.',
+    text:
+      'Sunde opened them and came up. The eight who did not come up were under a hatch he dogged shut from his side.',
+    proofs: [
+      ['hatch', 'crew-list'],
+      ['hatch', 'survey'],
+    ],
+    about: 'sunde',
+  },
+  {
+    id: 'the-way-in',
+    question: 'Establish how anybody reached that room without crossing the Long Room.',
+    text: 'Down through the lantern, on the terrace rail, by way of the pane Austra had loosened.',
+    proofs: [['sheet-one', 'sheet-two']],
+  },
+  {
+    id: 'sunde-in-conservatory',
+    question: 'Place somebody in that room at that hour.',
+    // The hitch says a seaman hauled a load out of that basin. Sheet 2 says a
+    // seaman on the terrace could reach it. Neither alone names him, which is
+    // why both are mandatory.
+    text: 'Sunde was in the conservatory at 23:40, and he is the one who lifted him out.',
+    proofs: [['hitch', 'sheet-two']],
+    about: 'sunde',
   },
 ] as const;
 
@@ -641,27 +787,33 @@ export interface Accusation {
   readonly provenBy: ClueId;
 }
 
-/** 4 suspects x 7 locations x 6 slots x 16 clues = 2,688. A blind guess is 0.037%. */
+/** 7 suspects x 7 locations x 6 slots x 19 clues. A blind guess is 0.006%. */
 export const ACCUSATION_COMBINATIONS =
   SUSPECTS.length * ACCUSABLE_LOCATIONS.length * SLOTS.length * CLUE_IDS.length;
 
 export const SOLUTION: Accusation = {
-  who: 'theodora',
+  who: 'sunde',
   where: 'conservatory',
-  when: '11:40',
-  provenBy: 'scratch',
+  when: '23:40',
+  provenBy: 'hitch',
 } as const;
 
 /**
- * An accusation is only accepted when these findings are all logged. Being right
- * is not enough; the case has to stand up.
+ * An accusation is only accepted when these findings are all logged. Being
+ * right is not enough; the case has to stand up — and in this house standing
+ * up means having set aside six other people who all tried.
  */
 export const SOLUTION_REQUIRES: readonly string[] = [
   'time-of-death',
-  'theodora-in-conservatory',
-  'ocampo-cleared',
-  'rauch-in-study',
-  'motive',
+  'sunde-in-conservatory',
+  'sunde-is-ninth',
+  'moved-the-body',
+  'attempt-theodora',
+  'attempt-rauch',
+  'attempt-ocampo',
+  'attempt-austra',
+  'attempt-maren',
+  'attempt-moreau',
 ] as const;
 
 /* ------------------------------------------------------------- derivation */
@@ -770,10 +922,10 @@ export function outstandingIn(room: RoomId, held: readonly Prerequisite[]): Clue
  * The last act names nothing: there is no door after it.
  */
 export const ACT_CLOSES_ON: Readonly<Record<RoomId, readonly Prerequisite[]>> = {
-  soiree: ['candle', 'flute'],
-  hall: ['sheets'],
+  soiree: ['candle', 'sheet-one'],
+  hall: ['certificates'],
   desert: [GLYPHS],
-  corridor: ['ledger', 'hatch'],
+  corridor: ['logbook', 'sheet-two'],
   bulb: [],
 } as const;
 
