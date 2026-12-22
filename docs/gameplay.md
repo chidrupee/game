@@ -22,10 +22,10 @@ is shut. You can see how much house is left.
 | | Where | Whose account | Whose attempt |
 |---|---|---|---|
 | **Prologue** | The Conservatory | — | — |
-| **Act I** | The Long Room | nobody — the true room | Gandhari's, unseen |
-| **Act II** | The Hall of the Nine | Gandhari & Rege | Gandhari's, Rege's |
-| **Act III** | The Hundred Mile Table | Tara | Tara's |
-| **Act IV** | The Corridor of Figures | Shabari | Shabari's, Chitale's |
+| **Act I** | The Long Room | nobody — the true room | Sulochana's, unseen |
+| **Act II** | The Hall of the Nine | Sulochana & Rege | Sulochana's, Rege's |
+| **Act III** | The Hundred Mile Table | Meera | Meera's |
+| **Act IV** | The Corridor of Figures | Yamuna | Yamuna's, Chitale's |
 | **Act V** | One Bulb, One Table | Tandel | **the one that worked** |
 | **Finale** | The Long Room, again | — | Joshi's |
 
@@ -68,7 +68,7 @@ accounts against.
 - **The deed of release**, engrossed and ready, with its **confidential
   schedule**: what each of the nine families was being asked to waive for ever,
   and the **administration charge** padded into it.
-- **The decanter, full.** Nobody drank. Gandhari's attempt is already in the
+- **The decanter, full.** Nobody drank. Sulochana's attempt is already in the
   room and you cannot see it yet.
 - **The candle stub**, burnt to a known length. Your clock.
 - **Paintings on the long wall**, and behind a crooked one, **Sawant Wada plans,
@@ -80,7 +80,7 @@ accounts against.
 
 ---
 
-## Act II — The Hall of the Nine (Gandhari, and Rege)
+## Act II — The Hall of the Nine (Sulochana, and Rege)
 
 Marble, **nine bowed statues** round a fountain with no outlet. She built this
 room with the insurance money and has never counted the statues out loud.
@@ -89,7 +89,7 @@ room with the insurance money and has never counted the statues out loud.
   own hand.
 - **The nine death certificates**, signed in one week by Rege's father, and
   the **fee ledger** that shows what the signing earned.
-- **The pill bottle.** Anantrao's heart tablets are chalk — a week old, too
+- **The pill bottle.** Madhav's heart tablets are chalk — a week old, too
   slow, and now in the body where it will be found.
 - **The leak**: an object from another room standing in hers.
 - Her account has **no window and no door in it.** Nothing came in or out of
@@ -99,7 +99,7 @@ room with the insurance money and has never counted the statues out loud.
 
 ---
 
-## Act III — The Hundred Mile Table (Tara)
+## Act III — The Hundred Mile Table (Meera)
 
 A hundred miles of flat sand to the horizon: **the seabed with the water taken
 out.** The three wrecks are out there on the table.
@@ -118,7 +118,7 @@ meaning. Everything after this is gated on being able to read it.
 
 ---
 
-## Act IV — The Corridor of Figures (Shabari)
+## Act IV — The Corridor of Figures (Yamuna)
 
 Flat, square on, read left to right, because it is **her drawing of the house**
 — thirty years of looking at walls instead of people. Figures with bodies and
@@ -146,7 +146,7 @@ spent four acts feeling sorry for.
 
 - **Stack Sheet 1 and Sheet 2.** The terrace is the conservatory's glass roof,
   and the lantern light is set into it — so the only way into that room
-  without crossing the Long Room is down through the pane Shabari had just
+  without crossing the Long Room is down through the pane Yamuna had just
   loosened.
 - **The 1962 crew list**, and the one name on it still breathing.
 - **The hitch.** The coil from Act IV was tied off with a **rolling hitch** — a
@@ -165,7 +165,7 @@ Dawn, the tide dropping, all seven in the room where nobody signed anything.
 **Joshi** admits he found the body at 23:50 and said nothing for half an hour
 — the only sin in the house with no weapon in it.
 
-**Sagar Tandel, the conservatory, 23:40, proven by the hitch** — accepted only
+**Vithal Tandel, the conservatory, 23:40, proven by the hitch** — accepted only
 once the other six attempts are each proven *and set aside*.
 
 You can be right about three of the four parts and still be wrong.
