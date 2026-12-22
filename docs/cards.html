@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nine Fathoms — the seven cards</title>
+<style>
+  :root { --ink:#1b1510; --page:#e9e2d2; --gold:#b08d4a; --dark:#120e0a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--dark); color:var(--page);
+         font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif; padding:48px 32px 72px; }
+  header { max-width:1180px; margin:0 auto 40px; }
+  h1 { font-size:30px; font-weight:400; letter-spacing:.14em; text-transform:uppercase; margin:0 0 10px; }
+  header p { margin:0; color:#9c927f; font-size:15px; line-height:1.6; max-width:62ch; font-style:italic; }
+  .deck { max-width:1180px; margin:0 auto; display:grid; gap:26px;
+          grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); }
+  .card { background:#17120d; color:var(--page); border-radius:3px; padding:18px 18px 20px;
+          box-shadow:0 1px 0 #f7f2e6 inset, 0 14px 34px rgba(0,0,0,.55); display:flex; flex-direction:column; }
+  .card.killer { outline:2px solid var(--gold); outline-offset:-9px; }
+  .frame { border:1px solid rgba(176,141,74,.34); padding:12px 12px 14px; flex:1; display:flex; flex-direction:column; }
+  .num { text-align:center; font-size:12px; letter-spacing:.3em; color:var(--gold); margin-bottom:6px; }
+  .art { display:flex; align-items:center; justify-content:center; margin:2px 0 12px; }
+  .art img { width:100%; max-width:200px; display:block; border-radius:2px; }
+  .title { text-align:center; font-size:14px; letter-spacing:.2em; text-transform:uppercase; color:var(--gold);
+           border-top:1px solid rgba(176,141,74,.34); padding-top:9px; margin-bottom:10px; }
+  .who { font-size:19px; margin:0 0 1px; }
+  .trade { font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:#9b8e78; margin-bottom:9px; }
+  .line { font-size:14px; line-height:1.52; margin:0 0 7px; }
+  .line.quiet { color:#9a9081; font-style:italic; }
+  .tag { margin-top:auto; padding-top:10px; font-size:11.5px; letter-spacing:.11em;
+         text-transform:uppercase; color:#8a7c66; border-top:1px dotted rgba(176,141,74,.3); }
+  .tag.dead { color:#c2694c; }
+  .tag.alive { color:#79a386; }
+  footer { max-width:1180px; margin:40px auto 0; color:#7d7465; font-size:13.5px; line-height:1.65; font-style:italic; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Nine Fathoms &mdash; the seven cards</h1>
+  <p>The prologue turns these one at a time: the trade first, as a figure and a title with no name,
+     then the name, the age, and why they are in this house tonight. Line art here stands in for
+     The card art is a real deck, not generated.</p>
+</header>
+
+<div class="deck">
+
+  <div class="card killer">
+    <div class="frame">
+      <div class="num">&#8544;&#8559;&#8559;&#8544;&#8544;&#8544;</div>
+      <div class="art"><img src="../public/cards/moon.png" alt="The Moon"></div>
+      <div class="title">The Moon</div>
+      <p class="who">Halvard Sunde, 58</p>
+      <div class="trade">Bosun</div>
+      <p class="line">Forty years at sea and a lung that never came right. <strong>The only man who came up.</strong></p>
+      <p class="line quiet">He has never once asked them for money, and has twice been offered it.</p>
+      <div class="tag dead">Needs him dead &middot; before the divers</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="frame">
+      <div class="num">&#8546;</div>
+      <div class="art"><img src="../public/cards/empress.png" alt="The Empress"></div>
+      <div class="title">The Empress</div>
+      <p class="who">Th&eacute;odora Veyle, 51</p>
+      <div class="trade">His wife</div>
+      <p class="line">A clerk in a marine insurance office at twenty, and very badly paid. The company is hers &mdash; the routes, the tonnage, the arithmetic.</p>
+      <p class="line quiet">In 1962 she worked out that three barges were worth more on the bottom than afloat.</p>
+      <div class="tag dead">Needs him dead &middot; she is named in the schedule</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="frame">
+      <div class="num">&#8548;</div>
+      <div class="art"><img src="../public/cards/hierophant.png" alt="The Hierophant"></div>
+      <div class="title">The Hierophant</div>
+      <p class="who">Dr Emil Rauch, 49</p>
+      <div class="trade">Physician</div>
+      <p class="line">Nine years on a retainer generous beyond the work involved. He was fifteen in 1962.</p>
+      <p class="line quiet">His father signed the nine certificates, and the fee paid for Emil's education.</p>
+      <div class="tag dead">Needs him dead &middot; his father's name</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="frame">
+      <div class="num">&#8544;</div>
+      <div class="art"><img src="../public/cards/magician.png" alt="The Magician"></div>
+      <div class="title">The Magician</div>
+      <p class="who">Nestor Ocampo, 43</p>
+      <div class="trade">Advocate</div>
+      <p class="line">Drew the deed himself and has administered the estate for six years.</p>
+      <p class="line quiet">There is an administration charge folded into the sums. It is the exact shape of a hole.</p>
+      <div class="tag dead">Needs him dead &middot; the audit that follows</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="frame">
+      <div class="num">&#8545;</div>
+      <div class="art"><img src="../public/cards/high-priestess.png" alt="The High Priestess"></div>
+      <div class="title">The High Priestess</div>
+      <p class="who">Austra Belrose, 56</p>
+      <div class="trade">Housekeeper, thirty years</div>
+      <p class="line">A village girl on the point in 1962, and in service here within the year. <strong>Her father was on the second barge.</strong></p>
+      <p class="line quiet">She is not ashamed of anything. She waited, and she writes everything down.</p>
+      <div class="tag alive">Needs him alive &middot; for his name on a page</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="frame">
+      <div class="num">&#8544;&#8559;&#8559;&#8544;&#8544;</div>
+      <div class="art"><img src="../public/cards/star.png" alt="The Star"></div>
+      <div class="title">The Star</div>
+      <p class="who">Maren Lindqvist, 31</p>
+      <div class="trade">Marine surveyor</div>
+      <p class="line"><strong>Her grandfather was on the first barge.</strong> She never met him, and went into salvage because of him.</p>
+      <p class="line quiet">Eighteen months ago she dived the three wrecks herself.</p>
+      <div class="tag alive">Needs him alive &middot; sworn, and asked questions</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="frame">
+      <div class="num">&#8559;&#8544;&#8544;</div>
+      <div class="art"><img src="../public/cards/hanged-man.png" alt="The Hanged Man"></div>
+      <div class="title">The Hanged Man</div>
+      <p class="who">Father S&eacute;bastien Moreau, 39</p>
+      <div class="trade">Priest of the parish on the point</div>
+      <p class="line">As a curate he read the service over nine empty coffins, because the sea returned nothing to bury.</p>
+      <p class="line quiet">The Veyle money rebuilt the church roof that same year.</p>
+      <div class="tag alive">Needs him alive &middot; to be told, out loud</div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  Four of them need him dead before the deed is witnessed, because the schedule names them.
+  Three need him dead before it is signed, because signing extinguishes the claim for ever.
+  All seven tried, inside the same hour. One is outlined in gold.
+</footer>
+</body>
+</html>
