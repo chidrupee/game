@@ -47,12 +47,20 @@ where the names should have been.
 | `zeus.png` | Zeus | Authority, and the storm |
 | `nyx.webp` | Nyx | Night, which is the hour it happened in |
 | `athena.png` | Athena | The one who plans it beforehand |
-| `ares.webp` | Ares | Doing it, rather than arranging it |
+| `hades.png` | Hades | Lord of the dead, at the head of the hall, facing the fountain |
 | `demeter.png` | Demeter | Grief that will not thaw |
 | `artemis.webp` | Artemis | The hunt, and the thing hunted |
 | `aphrodite.png` | Aphrodite | What a marriage is for |
 | `dionysus.png` | Dionysus | The decanter, and who filled it |
 | `hermes.webp` | Hermes | Spare, for the Long Room: messenger, and the god of thieves |
-| `unidentified.png` | — | Not yet named |
+
+The nine on the wall are Hades, Poseidon, Zeus, Nyx, Athena, Demeter,
+Artemis, Aphrodite and Dionysus. Ares and Hermes are spares for the Long Room.
+
+Seven of the files arrived as cutouts on flat white. The white has been
+flood-filled out from the edges rather than keyed globally, so white *inside*
+the artwork — Athena's robes, Demeter's furs — survives, and every figure now
+sits on whatever ground the frame gives it.
+| `ares.webp` | Ares | Spare: doing it, rather than arranging it |
 
 Supplied by the owner of this project. None of it is generated.
