@@ -22,12 +22,12 @@ is shut. You can see how much house is left.
 | | Where | Whose account | Whose attempt |
 |---|---|---|---|
 | **Prologue** | The Conservatory | — | — |
-| **Act I** | The Long Room | nobody — the true room | Théodora's, unseen |
-| **Act II** | The Hall of the Nine | Théodora & Rauch | Théodora's, Rauch's |
-| **Act III** | The Hundred Mile Table | Maren | Maren's |
-| **Act IV** | The Corridor of Figures | Austra | Austra's, Ocampo's |
-| **Act V** | One Bulb, One Table | Sunde | **the one that worked** |
-| **Finale** | The Long Room, again | — | Moreau's |
+| **Act I** | The Long Room | nobody — the true room | Hera's, unseen |
+| **Act II** | The Hall of the Nine | Hera & Rallis | Hera's, Rallis's |
+| **Act III** | The Hundred Mile Table | Thetis | Thetis's |
+| **Act IV** | The Corridor of Figures | Penelope | Penelope's, Doukas's |
+| **Act V** | One Bulb, One Table | Marinos | **the one that worked** |
+| **Finale** | The Long Room, again | — | Petrakis's |
 
 ---
 
@@ -38,7 +38,8 @@ is shut. You can see how much house is left.
 Rain on the glass from above and the sound of it. The body on the tiles,
 **dry-faced**. The **lily basin** beside him, four stones off the rim, lilies
 crushed to one side. The **storm candle, snuffed** rather than burnt out. The
-**storm door standing unbolted** onto the gale. On the table, the **deed of
+**lantern pane missing from its frame** overhead, and the glass face down in
+his empty wicker chair. On the table, the **deed of
 release, unsigned**.
 
 Then the seven cards turn, one at a time: the trade first, as a figure and a
@@ -65,28 +66,28 @@ accounts against.
 - **The deed of release**, engrossed and ready, with its **confidential
   schedule**: what each of the nine families was being asked to waive for ever,
   and the **administration charge** padded into it.
-- **The decanter, full.** Nobody drank. Théodora's attempt is already in the
+- **The decanter, full.** Nobody drank. Hera's attempt is already in the
   room and you cannot see it yet.
 - **The candle stub**, burnt to a known length. Your clock.
-- **Paintings on the long wall**, and behind a crooked one, **Veyle Plans,
+- **Paintings on the long wall**, and behind a crooked one, **Vathis Plans,
   Sheet 1 — ground floor.** No service stair, no storm door: those are on the
   other sheet.
-- **Ocampo's opening statement**, given as the man running the signing.
+- **Doukas's opening statement**, given as the man running the signing.
 
 **Closes on** the stub and Sheet 1.
 
 ---
 
-## Act II — The Hall of the Nine (Théodora, and Rauch)
+## Act II — The Hall of the Nine (Hera, and Rallis)
 
 Marble, **nine bowed statues** round a fountain with no outlet. She built this
 room with the insurance money and has never counted the statues out loud.
 
 - **The 1962 insurance file** — three hulls, one claim, her arithmetic in her
   own hand.
-- **The nine death certificates**, signed in one week by Rauch's father, and
+- **The nine death certificates**, signed in one week by Rallis's father, and
   the **fee ledger** that shows what the signing earned.
-- **The pill bottle.** Auguste's heart tablets are chalk — a week old, too
+- **The pill bottle.** Laertes's heart tablets are chalk — a week old, too
   slow, and now in the body where it will be found.
 - **The leak**: an object from another room standing in hers.
 - Her account has **no window and no door in it.** Nothing came in or out of
@@ -96,7 +97,7 @@ room with the insurance money and has never counted the statues out loud.
 
 ---
 
-## Act III — The Hundred Mile Table (Maren)
+## Act III — The Hundred Mile Table (Thetis)
 
 A hundred miles of flat sand to the horizon: **the seabed with the water taken
 out.** The three wrecks are out there on the table.
@@ -115,33 +116,36 @@ meaning. Everything after this is gated on being able to read it.
 
 ---
 
-## Act IV — The Corridor of Figures (Austra)
+## Act IV — The Corridor of Figures (Penelope)
 
 Flat, square on, read left to right, because it is **her drawing of the house**
 — thirty years of looking at walls instead of people. Figures with bodies and
 no faces, and under each panel a line of the marks you just learned.
 
-- **The storm logbook**: 23:00 candles lit, 23:00 cellar bolted, **23:10 storm
-  door unbolted**, in her own hand. Her attempt, written down by the only
-  person honest enough to write it down.
+- **The storm logbook**: 23:00 candles lit, 23:00 cellar bolted, **23:10
+  lantern light attended to**, in her own hand — the most honest euphemism in
+  the game. Her attempt, written down by the only person who would write it
+  down. The putty shavings are still on the sill and a glazing pin is in her
+  apron.
 - **Sheet 2** behind the logbook — the service stair, the storm door, the
   terrace.
-- **The cigarette end on the eighth step.** Ocampo's nerve, failing.
+- **The cigarette end on the eighth step.** Doukas's nerve, failing.
 - **The curtain cord**, cast off and coiled, still holding the shape of a knot.
 
 **Closes on** the hour of death.
 
 ---
 
-## Act V — One Bulb, One Table (Sunde)
+## Act V — One Bulb, One Table (Marinos)
 
 One hard light, a steel table, two chairs, and the dark past the light. The
 only room with a living person in it who talks back — and the man you have
 spent four acts feeling sorry for.
 
-- **Stack Sheet 1 and Sheet 2.** The storm door is the only way into the
-  conservatory that does not cross the Long Room, and the terrace is the glass
-  roof above it.
+- **Stack Sheet 1 and Sheet 2.** The terrace is the conservatory's glass roof,
+  and the lantern light is set into it — so the only way into that room
+  without crossing the Long Room is down through the pane Penelope had just
+  loosened.
 - **The 1962 crew list**, and the one name on it still breathing.
 - **The hitch.** The coil from Act IV was tied off with a **rolling hitch** — a
   knot for hauling a load along a spar, which no widow, lawyer, doctor, priest
@@ -156,10 +160,10 @@ spent four acts feeling sorry for.
 ## Finale — The Long Room
 
 Dawn, the tide dropping, all seven in the room where nobody signed anything.
-**Moreau** admits he found the body at 23:50 and said nothing for half an hour
+**Petrakis** admits he found the body at 23:50 and said nothing for half an hour
 — the only sin in the house with no weapon in it.
 
-**Halvard Sunde, the conservatory, 23:40, proven by the hitch** — accepted only
+**Glaukos Marinos, the conservatory, 23:40, proven by the hitch** — accepted only
 once the other six attempts are each proven *and set aside*.
 
 You can be right about three of the four parts and still be wrong.
@@ -173,7 +177,7 @@ You can be right about three of the four parts and still be wrong.
 2. **Attempts as first-class objects.** Six of them, each provable, each needing
    to be set aside rather than merely noticed — a new verdict beside proven /
    thin / unfounded.
-3. **A new killer and a new proof.** `SOLUTION` becomes Sunde, the
+3. **A new killer and a new proof.** `SOLUTION` becomes Marinos, the
    conservatory, 23:40, proven by the hitch.
 4. **The notation becomes chart marks** rather than glyphs: a rename, and a new
    set of symbols for Act III and Act IV.
@@ -184,7 +188,7 @@ You can be right about three of the four parts and still be wrong.
 ## Still open
 
 1. **The seven cards.** Real public-domain imagery, seven different hands.
-2. **Does Sunde speak aloud?** Act V is the only room with a living person in
+2. **Does Marinos speak aloud?** Act V is the only room with a living person in
    it, and he is the one person relieved to be caught.
 3. **Prologue length** — about a minute with seven cards, skippable after the
    first run.
