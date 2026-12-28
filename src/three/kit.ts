@@ -35,6 +35,14 @@ export interface Pickable {
   readonly leakId?: string;
   /** Doors only: the room on the other side of it. */
   readonly doorTo?: string;
+  /**
+   * Doors only: whether this one is shut against the player.
+   *
+   * The hall used to say a door was shut only on its label, and leave the
+   * leaf standing open behind the words — so the room showed five ways on and
+   * the text contradicted it. A shut door has to look shut.
+   */
+  readonly shut?: boolean;
 }
 
 /** What a room builder hands back. */

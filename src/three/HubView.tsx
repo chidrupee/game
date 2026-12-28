@@ -32,6 +32,7 @@ export function HubView({
         // how much house is left.
         label: open[id] ? ROOM_CHROME[id].title : `${ROOM_CHROME[id].title} \u2014 shut`,
         doorTo: id,
+        shut: !open[id],
       })),
     [open],
   );

@@ -322,10 +322,37 @@ function Scene({
     lifted.current = null;
   };
 
-  const enter = (e: ThreeEvent<PointerEvent>) => {
+  /**
+   * Hovering, driven by pointer *movement* rather than by enter and leave.
+   *
+   * This was `onPointerOver` / `onPointerOut` on the group that wraps the
+   * whole room, and it made everything in every room twitch. Those two fire
+   * per *mesh*, and a pickable thing is a group of ten or twenty meshes — so
+   * sliding the pointer two pixels from a curtain fall onto the pelmet beside
+   * it fired out-then-over, which dropped the group and lifted it again, once
+   * per mesh crossed. Against a wall the lift and drop fought the wall for
+   * depth and the whole surface flickered.
+   *
+   * A move event carries whatever is under the pointer right now, so the only
+   * question is whether the *pickable* has changed. Crossing between two
+   * meshes of the same object is not a change, and crossing onto a wall is a
+   * change to nothing.
+   */
+  const over = (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation();
     const found = climb(e.object);
-    if (!found) return;
+
+    if (!found) {
+      // A wall, a floor, a ceiling: something real, and nothing to say about
+      // it. Put back whatever was lifted and stop claiming it is clickable.
+      if (lifted.current) {
+        drop();
+        onHover(null);
+        document.body.style.cursor = '';
+      }
+      return;
+    }
+
     const [node, data] = found;
     if (lifted.current?.node === node) return;
     drop();
@@ -366,7 +393,7 @@ function Scene({
       ) : null}
       <Air build={built} />
       <Motion build={built} />
-      <group onClick={handle} onPointerOver={enter} onPointerOut={leave}>
+      <group onClick={handle} onPointerMove={over} onPointerLeave={leave}>
         <primitive object={built.root} />
       </group>
       <group ref={leakHost} />

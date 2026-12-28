@@ -3,18 +3,25 @@
  *
  * Red velvet to the floor on both long walls. Four windows taller than a man,
  * black with October. The couches still hold the shape of people. On the
- * mahogany table: nineteen glasses, counted. And one more on the closed lid of
- * the piano, half full and still.
+ * mahogany table: eight places laid, eight glasses, and the decanter standing
+ * full on its tray in the middle of them.
  *
  * This is the only room with all twelve objects in it, because it is the only
  * room that is not an account and so has nothing to leave out. It is also the
  * only room nothing leaks out of: there is nowhere for a true room's objects
  * to be out of place.
  *
- * The twentieth glass is the whole of this room's argument. Nineteen guests,
- * nineteen glasses on the table, and one apart with her initials on the foot —
- * which means whoever was in the drawing room all evening, their glass is not
- * that one.
+ * **Eight is the number, and it used to be nineteen.** This room was built for
+ * an earlier version of the story with a soirée in it, and a soirée is exactly
+ * what this house cannot have: the causeway floods at ten and the telephone
+ * dies with it. Seven people came to dinner and Auguste made eight, and
+ * nineteen glasses on the table was the loudest remaining piece of a story
+ * that no longer exists.
+ *
+ * The decanter is the argument now. It stands full in the middle of eight
+ * places at the end of an evening — which is wrong, and is the first thing in
+ * the house that is wrong, and the reason is that he had stopped drinking a
+ * month ago on his doctor's orders and whoever filled it did not know.
  */
 
 import {
@@ -223,11 +230,27 @@ export function buildLongRoom(entries: readonly Pickable[]): RoomBuild {
   floor.rotation.x = -Math.PI / 2;
   root.add(floor);
 
+  /**
+   * The parquet, scuffed in one place.
+   *
+   * Two things were wrong with this. It sat at y = 0.005 with a thickness of
+   * 4 mm, so its underside was within 3 mm of the floor plane and the two
+   * fought for depth — the floor flickered wherever a mark lay on it. And it
+   * was laid at z = 2.4 to 3.5, which is directly under the dining table, so
+   * the only thing a player could see of it was a dark smear in the shadow
+   * under the table, which looks like a mistake rather than like evidence.
+   *
+   * It is clear of the table now, between the table and the couch where a
+   * person would actually cross, and it sits high enough off the parquet to
+   * own its own pixels.
+   */
   const scuff = new Group();
-  for (let i = 0; i < 7; i += 1) {
-    const mark = mesh(new BoxGeometry(0.3 + rand(i, 3) * 0.3, 0.004, 0.06), 'scuff', TONE.mahogany);
-    mark.position.set(-1.2 + rand(i, 5) * 1.4, 0.005, 2.4 + rand(i, 7) * 1.1);
-    mark.rotation.y = rand(i, 9) * Math.PI;
+  for (let i = 0; i < 9; i += 1) {
+    const mark = mesh(new BoxGeometry(0.34 + rand(i, 3) * 0.36, 0.01, 0.045), 'scuff', TONE.mahogany);
+    mark.position.set(-2.1 + rand(i, 5) * 1.5, 0.016, -1.3 + rand(i, 7) * 1.5);
+    // Roughly parallel, the way a set of drag marks is: somebody moved
+    // something heavy, in one direction, more than once.
+    mark.rotation.y = 0.5 + (rand(i, 9) - 0.5) * 0.22;
     scuff.add(mark);
   }
   be(scuff, 'ground');
@@ -312,7 +335,7 @@ export function buildLongRoom(entries: readonly Pickable[]): RoomBuild {
   be(curtains, 'drape');
   root.add(curtains);
 
-  // The mahogany table, and nineteen glasses, counted.
+  // The mahogany table, eight places, and the decanter in the middle of them.
   const table = new Group();
   const top = mesh(new BoxGeometry(2.3, 0.08, 5.0), 'table-top', TONE.mahogany);
   top.position.y = 0.76;
@@ -328,31 +351,94 @@ export function buildLongRoom(entries: readonly Pickable[]): RoomBuild {
   be(table, 'table');
   root.add(table);
 
-  const nineteen = new Group();
-  for (let i = 0; i < 19; i += 1) {
-    const glass = flute(TONE.glass);
-    glass.position.set(
-      -0.85 + (i % 4) * 0.56,
-      0.8,
-      1.5 - 2.0 + Math.floor(i / 4) * 0.82 + rand(i, 11) * 0.12,
-    );
-    nineteen.add(glass);
-  }
-  be(nineteen, 'tally');
-  root.add(nineteen);
+  // Eight places, four down each side, each with its glass and the ghost of a
+  // setting. Laid rather than scattered: a table somebody got up from.
+  const places = new Group();
+  for (let i = 0; i < 8; i += 1) {
+    const side = i < 4 ? -1 : 1;
+    const along = 1.5 - 1.5 + (i % 4) * 1.0;
 
-  // The piano, and the twentieth glass on its closed lid.
+    const glass = flute(TONE.glass);
+    glass.position.set(side * 0.62, 0.8, along);
+    places.add(glass);
+
+    // A plate, and the knife beside it. Nobody counts glasses on an empty
+    // table; they count places, and a place is a plate with things round it.
+    const plate = mesh(new CylinderGeometry(0.13, 0.13, 0.015, 16), 'plate', TONE.plaster);
+    plate.position.set(side * 0.33, 0.795, along);
+    places.add(plate);
+    const knife = mesh(new BoxGeometry(0.018, 0.006, 0.17), 'cutlery', TONE.glass);
+    knife.position.set(side * 0.17, 0.79, along);
+    places.add(knife);
+
+    // The chair, pushed back from it. Eight chairs is how the room says eight.
+    const seat = mesh(new BoxGeometry(0.4, 0.06, 0.38), 'dining-seat', TONE.velvet);
+    seat.position.set(side * 1.45, 0.45, along);
+    places.add(seat);
+    const chairBack = mesh(new BoxGeometry(0.06, 0.56, 0.38), 'dining-back', TONE.mahogany);
+    chairBack.position.set(side * 1.65, 0.75, along);
+    places.add(chairBack);
+    for (const z of [-1, 1] as const) {
+      for (const x of [-1, 1] as const) {
+        const leg = mesh(new CylinderGeometry(0.02, 0.02, 0.45, 6), 'dining-leg', TONE.mahogany);
+        leg.position.set(side * 1.45 + x * 0.17, 0.225, along + z * 0.16);
+        places.add(leg);
+      }
+    }
+  }
+  places.position.z = 1.5;
+  be(places, 'tally');
+  root.add(places);
+
+  // The piano, lid closed. It carries nothing now: the glass that used to
+  // stand on it was the twentieth of nineteen, and there is no nineteen.
   const grand = piano();
   grand.position.set(2.9, 0, 5.4);
   grand.rotation.y = -0.5;
-  be(grand, 'record');
   root.add(grand);
 
-  const lone = flute(TONE.glass);
-  lone.position.set(2.9, 1.01, 5.4);
-  lone.scale.setScalar(1.08);
-  be(lone, 'vessel');
-  root.add(lone);
+  // The sealed schedule, stitched into the back of the deed and lying beside
+  // it under a cover sheet. This is `record`.
+  const schedule = new Group();
+  const cover = mesh(new BoxGeometry(0.26, 0.01, 0.36), 'cover-sheet', TONE.plaster);
+  cover.position.y = 0.825;
+  schedule.add(cover);
+  const inner = mesh(new BoxGeometry(0.24, 0.012, 0.34), 'schedule', TONE.ivory);
+  inner.position.set(0.02, 0.815, 0.015);
+  inner.rotation.y = 0.07;
+  schedule.add(inner);
+  const seal = mesh(new CylinderGeometry(0.022, 0.022, 0.006, 10), 'seal', TONE.velvet);
+  seal.position.set(-0.07, 0.832, -0.1);
+  schedule.add(seal);
+  schedule.position.set(0.42, 0, 0.1);
+  be(schedule, 'record');
+  root.add(schedule);
+
+  // The decanter, standing full on its tray in the middle of eight places at
+  // the end of an evening. This is `vessel`, and it is the first thing in the
+  // house that is wrong.
+  const service = new Group();
+  const tray = mesh(new BoxGeometry(0.42, 0.015, 0.3), 'tray', TONE.gild);
+  tray.position.y = 0.808;
+  service.add(tray);
+  const belly = mesh(new CylinderGeometry(0.075, 0.095, 0.17, 14), 'decanter', TONE.glass);
+  belly.position.y = 0.9;
+  service.add(belly);
+  const neck = mesh(new CylinderGeometry(0.028, 0.045, 0.1, 12), 'decanter-neck', TONE.glass);
+  neck.position.y = 1.03;
+  service.add(neck);
+  // Filled to the shoulder, and nobody has poured from it all evening.
+  const wine = mesh(new CylinderGeometry(0.068, 0.088, 0.13, 14), 'wine', TONE.velvet);
+  wine.position.y = 0.885;
+  service.add(wine);
+  // The stopper, out, lying on the tray beside it.
+  const stopper = mesh(new CylinderGeometry(0.026, 0.034, 0.05, 10), 'stopper', TONE.glass);
+  stopper.rotation.z = Math.PI / 2;
+  stopper.position.set(0.15, 0.84, 0.07);
+  service.add(stopper);
+  service.position.set(0, 0, 1.5);
+  be(service, 'vessel');
+  root.add(service);
 
   // The crystal chandelier, lit, with nobody under it.
   const { group: light, flames } = chandelier();
@@ -513,8 +599,8 @@ export function buildLongRoom(entries: readonly Pickable[]): RoomBuild {
     },
     /**
      * Twenty-four candles, each on its own phase, and the dust they light.
-     * Nothing else moves: nineteen glasses standing exactly where they were
-     * put is the whole evidence of the room.
+     * Nothing else moves: eight glasses standing exactly where they were put,
+     * and a full decanter among them, is the whole evidence of the room.
      */
     tick: (t, delta) => {
       for (const [i, flame] of flames.entries()) {

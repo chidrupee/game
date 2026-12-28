@@ -51,13 +51,18 @@ export const THRESHOLD = 1.5;
  * hole needs a room behind it, and there is no room behind it — the room
  * behind it is a different scene entirely.
  */
-function doorway(seed: number): Group {
+function doorway(seed: number, shut: boolean): Group {
   const g = new Group();
 
-  const opening = mesh(new PlaneGeometry(1.5, 2.9), 'beyond', TONE.beyond);
-  opening.position.set(0, 1.45, 0.01);
-  opening.userData[NO_OUTLINE] = true;
-  g.add(opening);
+  // The dark beyond. Only behind a door that is open — behind a shut one
+  // there is nothing to see, and a black rectangle showing round the edge of
+  // a closed leaf is how a door reads as ajar when it is not.
+  if (!shut) {
+    const opening = mesh(new PlaneGeometry(1.5, 2.9), 'beyond', TONE.beyond);
+    opening.position.set(0, 1.45, 0.01);
+    opening.userData[NO_OUTLINE] = true;
+    g.add(opening);
+  }
 
   for (const side of [-1, 1] as const) {
     const jamb = mesh(new BoxGeometry(0.22, 3.2, 0.28), 'jamb', TONE.stone);
@@ -69,13 +74,27 @@ function doorway(seed: number): Group {
   lintel.position.set(0, 3.33, 0);
   g.add(lintel);
 
-  // The leaf, standing a little open. How far open is the only thing that
-  // distinguishes one door from another before you have read the plate.
+  // The leaf. An open one stands a little ajar — how far is the only thing
+  // that distinguishes one door from another before you have read the plate.
+  // A shut one is square in its frame, and reads as a wall with a handle.
   const leaf = mesh(new BoxGeometry(1.42, 2.86, 0.07), 'leaf', TONE.door);
   leaf.position.set(-0.71, 1.43, 0.06);
   leaf.geometry.translate(0.71, 0, 0);
-  leaf.rotation.y = -0.5 - rand(seed, 3) * 0.5;
+  leaf.rotation.y = shut ? 0 : -0.5 - rand(seed, 3) * 0.5;
   g.add(leaf);
+
+  if (shut) {
+    // Two panels and a lock plate, because a flat slab at this size reads as
+    // a packing case. A door you cannot open is the one you look at longest.
+    for (const y of [0.95, 2.0]) {
+      const panel = mesh(new BoxGeometry(0.98, 0.78, 0.02), 'panel', TONE.door);
+      panel.position.set(0.71, y, 0.05);
+      leaf.add(panel);
+    }
+    const escutcheon = mesh(new BoxGeometry(0.1, 0.2, 0.02), 'escutcheon', TONE.brass);
+    escutcheon.position.set(1.2, 1.4, 0.05);
+    leaf.add(escutcheon);
+  }
 
   const handle = mesh(new CylinderGeometry(0.035, 0.035, 0.16, 8), 'handle', TONE.brass);
   handle.rotation.z = Math.PI / 2;
@@ -145,7 +164,7 @@ export function buildCommon(entries: readonly Pickable[]): RoomBuild {
   const doors: Object3D[] = [];
   for (const [i, entry] of entries.slice(0, DOOR_PLACES.length).entries()) {
     const place = DOOR_PLACES[i]!;
-    const door = doorway(i);
+    const door = doorway(i, entry.shut === true);
     door.position.set(place.x, 0, place.z);
     door.rotation.y = place.turn + Math.PI;
     pickable(door, entry);
@@ -167,12 +186,18 @@ export function buildCommon(entries: readonly Pickable[]): RoomBuild {
   return {
     root,
     // A step short of each door, so you arrive at one rather than inside it.
-    thresholds: entries.slice(0, DOOR_PLACES.length).map((entry, i) => ({
-      x: DOOR_PLACES[i]!.x,
-      z: DOOR_PLACES[i]!.z - 0.9,
-      within: THRESHOLD,
-      to: entry.doorTo ?? '',
-    })),
+    // Only the doors that open. Walking into a shut one has to do nothing,
+    // and the stage should not have to know which is which.
+    thresholds: entries
+      .slice(0, DOOR_PLACES.length)
+      .map((entry, i) => ({
+        x: DOOR_PLACES[i]!.x,
+        z: DOOR_PLACES[i]!.z - 0.9,
+        within: THRESHOLD,
+        to: entry.doorTo ?? '',
+        shut: entry.shut === true,
+      }))
+      .filter((t) => !t.shut),
     // Deliberately short. The first version put the doors twelve metres away
     // and crossing the hall became a chore rather than a decision.
     range: [-6, 3.6],

@@ -62,7 +62,7 @@ export const ROOM_CHROME: Readonly<Record<RoomId, RoomChrome>> = {
     title: 'The Long Room',
     place: 'Veyle House, the night of the thirteenth',
     arrival:
-      'Red velvet to the floor on both long walls. Four windows, taller than a man, black with October. The couches still hold the shape of people. On the mahogany table: nineteen glasses, counted, and one more on the closed lid of the piano, half full and still. The chandelier is lit and nobody is under it.',
+      'Red velvet to the floor on both long walls. Four windows, taller than a man, black with October. The couches still hold the shape of people. On the mahogany table: eight places laid and eight glasses, and the decanter standing full on its tray in the middle of them. The chandelier is lit and nobody is under it.',
     costume: 'Your own coat, still wet at the shoulders.',
     ink: '#f3e7cf',
     page: '#241410',
@@ -126,7 +126,7 @@ export const OBJECT_NAMES: Readonly<Record<ObjectId, Readonly<Record<RoomId, str
     bulb: 'the bulb',
   },
   vessel: {
-    soiree: 'the lone champagne flute',
+    soiree: 'the decanter on its tray',
     hall: 'the fountain',
     desert: 'a stoppered flask',
     corridor: '—',
@@ -168,7 +168,7 @@ export const OBJECT_NAMES: Readonly<Record<ObjectId, Readonly<Record<RoomId, str
     bulb: 'the chair across the table from yours',
   },
   tally: {
-    soiree: 'the guest list, nineteen names',
+    soiree: 'eight places laid, and eight glasses',
     hall: 'a tablet of scores cut in stone',
     desert: 'a count cut into a hull frame',
     corridor: 'the ledger',
@@ -182,7 +182,7 @@ export const OBJECT_NAMES: Readonly<Record<ObjectId, Readonly<Record<RoomId, str
     bulb: 'the floor drain',
   },
   record: {
-    soiree: 'the valuation letter, unopened',
+    soiree: 'the sealed schedule, stitched into the deed',
     hall: 'an inscription naming what was paid',
     desert: 'the notation cut into the plating',
     corridor: 'the struck-out line',
