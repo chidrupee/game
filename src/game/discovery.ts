@@ -73,7 +73,7 @@ export const ROOM_CHROME: Readonly<Record<RoomId, RoomChrome>> = {
     title: 'The Hall of the Nine',
     place: 'Theodora’s account',
     arrival:
-      'Black marble, veined green, and a fountain running into a basin with no outlet you can see. Seven paintings, each the size of a door, each a man being punished by something larger than himself. Between them, on plinths, the statues: all of them looking at the floor. The air tastes of wet stone and coins.',
+      'Black marble veined gold, and a fountain running into a basin with no outlet you can see. Nine paintings, each the size of a door, each one a god, each lit from below by its own brass lamp and named on a brass plate under it. Nothing else in the hall is lit at all. The air tastes of wet stone and coins.',
     costume: 'Something heavier than you arrived in. Gold at the cuff. It fits exactly.',
     ink: '#d8d2c0',
     page: '#0a0e0c',
@@ -82,9 +82,9 @@ export const ROOM_CHROME: Readonly<Record<RoomId, RoomChrome>> = {
   desert: {
     id: 'desert',
     title: 'The Hundred Mile Table',
-    place: 'Ocampo’s account',
+    place: 'Maren’s account',
     arrival:
-      'Sand to the horizon on three sides and a wall on the fourth, too far off to walk to and too high to be a building. Palms in a line, their trunks cut with writing. Everyone here has their face covered. The light comes from everywhere at once and casts nothing.',
+      'The tide has gone out a hundred miles and not come back. Wet sand to the horizon on three sides and a wall on the fourth, too far off to walk to and too high to be a building. Three hulls lie on the bottom in a line, picked down to their frames, and the ribs stand up out of the sand at the height of a man. Everyone here has their face covered. The light comes from everywhere at once and casts nothing.',
     costume: 'Cloth wound over your mouth and nose. Your own hands, browner than they were.',
     ink: '#3a2a12',
     page: '#e8cf9f',
@@ -104,7 +104,7 @@ export const ROOM_CHROME: Readonly<Record<RoomId, RoomChrome>> = {
   bulb: {
     id: 'bulb',
     title: 'One Bulb, One Table',
-    place: 'Rauch’s account',
+    place: 'Sunde’s account',
     arrival:
       'A room the size of the light. Steel table, two chairs, one of them yours. The bulb is close enough to feel. Past its edge the room continues and you are not invited to know how far. Somewhere behind you a drain takes water you cannot hear falling.',
     costume: 'Shirtsleeves. Your coat is somewhere you did not leave it.',
@@ -130,19 +130,19 @@ export const OBJECT_NAMES: Readonly<Record<ObjectId, Readonly<Record<RoomId, str
     hall: 'the fountain',
     desert: 'a stoppered flask',
     corridor: '—',
-    bulb: 'a tin cup, empty',
+    bulb: 'a tumbler of water, untouched',
   },
   drape: {
     soiree: 'the red velvet curtains',
     hall: 'a hanging of worked cloth',
     desert: 'the covering over every face',
     corridor: 'painted linen, carried',
-    bulb: 'a sheet thrown over the far chair',
+    bulb: 'the curtain cord, laid out on the steel',
   },
   aperture: {
     soiree: 'the four tall windows',
     hall: '—',
-    desert: 'the gap between two palms',
+    desert: 'the gap between two frames',
     corridor: 'a doorway, painted shut',
     bulb: 'the dark past the bulb',
   },
@@ -156,13 +156,13 @@ export const OBJECT_NAMES: Readonly<Record<ObjectId, Readonly<Record<RoomId, str
   'seat-for-two': {
     soiree: 'the plush velvet couch',
     hall: 'a double throne, empty',
-    desert: 'two saddles set down together',
+    desert: 'two mooring bitts, set down together',
     corridor: 'two figures seated, facing',
     bulb: '—',
   },
   'watchers-chair': {
     soiree: 'the chair turned to face the room',
-    hall: 'a statue seated apart from the rest',
+    hall: 'the tenth frame, hung facing the other nine, with nothing in it',
     desert: 'a watcher on the ridge',
     corridor: 'a figure standing still while others move',
     bulb: 'the chair across the table from yours',
@@ -170,26 +170,26 @@ export const OBJECT_NAMES: Readonly<Record<ObjectId, Readonly<Record<RoomId, str
   tally: {
     soiree: 'the guest list, nineteen names',
     hall: 'a tablet of scores cut in stone',
-    desert: 'notches in a palm trunk',
+    desert: 'a count cut into a hull frame',
     corridor: 'the ledger',
     bulb: 'a count scratched into the table edge',
   },
   ground: {
     soiree: 'the parquet, scuffed in one place',
     hall: 'an iron drain set into the marble',
-    desert: 'sand, and what the wind has not taken',
+    desert: 'the bottom, and what the ebb has not taken',
     corridor: 'painted flagstones',
     bulb: 'the floor drain',
   },
   record: {
     soiree: 'the valuation letter, unopened',
     hall: 'an inscription naming what was paid',
-    desert: 'writing cut into the trunks',
+    desert: 'the notation cut into the plating',
     corridor: 'the struck-out line',
     bulb: 'the papers from the safe',
   },
   'house-model': {
-    soiree: 'the mahogany model of the house',
+    soiree: 'the painting that hangs out of true',
     hall: 'a model of the hall, inside the hall',
     desert: 'a map drawn in the sand',
     corridor: 'the house, painted flat, both floors at once',
@@ -279,13 +279,13 @@ export const SIGHTINGS: Readonly<Record<ClueId, Sighting>> = {
   survey: {
     clue: 'survey',
     on: 'ground',
-    look: 'The sand is plotted and pegged for a hundred yards in every direction, in the notation you have just learned to read.',
+    look: 'The bottom is plotted and pegged for a hundred yards in every direction, in the notation you have just learned to read.',
     take: 'A salvage survey of three hulls, signed and dated eighteen months ago. Every seacock on all three was opened from inside, by hand, in sequence. Weather does not do that. Weather cannot do that.',
   },
   hatch: {
     clue: 'hatch',
     on: 'ground',
-    look: 'On the third hull, forward of the pegs, a cargo hatch lying flush in the sand.',
+    look: 'On the third hull, forward of the pegs, a cargo hatch lying flush in the bottom.',
     take: 'Dogged shut, and the dogs are on the outside. A hatch is dogged from the deck, never from below. There were eight men under it, and they were under it before the water was.',
   },
   knife: {
@@ -345,7 +345,7 @@ export const GLYPH_LESSON = {
   id: GLYPHS,
   on: 'record' as ObjectId,
   room: 'desert' as RoomId,
-  look: 'The plots are pegged out across the sand in marks rather than words — the same twenty or so, over and over, in a different order each time.',
+  look: 'The plots are pegged out across the bottom in marks rather than words — the same twenty or so, over and over, in a different order each time.',
   take: 'They are a notation, and a working one: one mark for a depth, one for a fix, one for the state of the tide, and the order carries the meaning. A surveyor writes a wreck down this way because words are slower and wetter. By the fourth plot you are reading them without working at it — and you have seen marks like these somewhere else, in a book, in a house, and at the time you took them for a pattern in the plaster.',
 } as const;
 

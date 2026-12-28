@@ -1,18 +1,28 @@
 /**
  * The Hall of the Nine — Theodora's account.
  *
- * Black marble veined green, a fountain running into a basin with no outlet
- * you can see, and seven paintings the size of doors, each a man being
- * punished by something larger than himself. Between them, on plinths, the
- * statues: all of them looking at the floor.
+ * Black marble veined gold, a fountain running into a basin with no outlet you
+ * can see, and nine paintings the size of doors: nine gods, each lit from
+ * below by its own lamp, each with its name cut into brass under it.
  *
- * Nine statues. Nobody in the game ever says why there are nine, and the room
- * is named for them, and she built it. That is the whole of what this account
- * admits, and it admits it the way she does — in the architecture, never out
- * loud.
+ * Nine paintings. Nobody in the game ever says why there are nine, and the
+ * room is named for them, and she built it. That is the whole of what this
+ * account admits, and it admits it the way she does — in the architecture,
+ * never out loud. **She hung gods where the names should have been.**
  *
- * The one thing this room is missing is a window. `aperture` is the object
- * her account drops: nothing can be seen in or out of what she built.
+ * There are no statues in this house. There were, once, and they were wrong:
+ * a carved figure with its head bowed is a room apologising, and she has never
+ * apologised for anything. A commissioned painting of a god is what a person
+ * does instead — it is expensive, it is beautiful, it is about somebody else,
+ * and it hangs in the place a memorial would have gone.
+ *
+ * Hades is at the head of the hall, facing the fountain. He is the only god in
+ * the room with anything to do with what she actually did.
+ *
+ * The tenth frame is empty. It hangs facing the other nine.
+ *
+ * The one thing this room is missing is a window. `aperture` is the object her
+ * account drops: nothing can be seen in or out of what she built.
  */
 
 import {
@@ -28,105 +38,145 @@ import {
   SRGBColorSpace,
 } from 'three';
 import { NO_DRESS, NO_OUTLINE } from '@/engine/dress';
-import { PAINTINGS, paintingTexture } from '../paintings';
-import { figure, mesh, pickable, rand, type Pickable, type RoomBuild } from '../kit';
+import { PAINTINGS, paintingTexture, plateTexture, type Painting } from '../paintings';
+import { mesh, pickable, rand, type Pickable, type RoomBuild } from '../kit';
 
 const TONE = {
-  marble: 0x14201b,
-  vein: 0x27463a,
-  floor: 0x0d1512,
-  stone: 0x8e8a7a,
-  statue: 0xcfc8b4,
+  /** Darker than it was. The old marble was lit for carved stone and read as a bathroom. */
+  marble: 0x100f0d,
+  vein: 0x3b3121,
+  floor: 0x0a0908,
+  stone: 0x6f6757,
   gold: 0xb8862f,
+  brass: 0xa98643,
   water: 0x3f6b63,
   iron: 0x2a2724,
-  frame: 0x7a5c22,
+  frame: 0x6d5120,
+  /** Behind every cutout. A painting hung on nothing is a hole in the wall. */
+  gesso: 0x120e0a,
 } as const;
 
 const WIDTH = 13;
-const LENGTH = 40;
+// Shortened from forty. At forty, the head of the hall was thirty-six metres
+// from where the player arrives, and Hades — the one painting in here that has
+// to be seen — was ninety pixels of dark blue behind a fountain.
+const LENGTH = 32;
 const HEIGHT = 11;
 
 /**
- * A statue: a standing figure with its head bowed, on a plinth.
+ * How big a canvas is, given the shape of what goes in it.
  *
- * Modelled rather than scanned. The museum scans that would suit this room are
- * CC BY-NC-SA, and the ShareAlike arm travels into anything the dresser does
- * to them; these cost nothing and belong to nobody.
+ * Not one format for all nine. The gods are supplied as cutouts and no two of
+ * them are the same shape — Poseidon is half as tall as he is wide, Nyx is the
+ * other way about — and a fixed portrait frame leaves the wide ones floating
+ * in two square metres of empty ground, which is what the first hang looked
+ * like. So the frame is cut to the figure: a constant margin round the
+ * picture, and a deeper one at the foot where a plate would be read from.
+ *
+ * The figure is sized to whichever of its two dimensions runs out first, so a
+ * tall god and a wide god end up about as *present* as each other on the wall,
+ * which is what matters in a room where the count is the clue.
  */
-function statue(seed: number, seated = false): Group {
-  const g = new Group();
-
-  const height = seated ? 0.62 : 1.25;
-  const plinth = mesh(new BoxGeometry(seated ? 1.5 : 1.0, height, 1.2), 'plinth', TONE.stone);
-  plinth.position.y = height / 2;
-  g.add(plinth);
-
-  const moulding = mesh(new BoxGeometry(seated ? 1.66 : 1.16, 0.1, 1.36), 'moulding', TONE.stone);
-  moulding.position.y = height + 0.05;
-  g.add(moulding);
-
-  // The seated one is sitting on its own plinth rather than standing on it,
-  // which is the whole of what sets it apart: it is at the height of a person
-  // who has been waiting, and it is still looking at the floor.
-  const body = figure('nothing', TONE.statue);
-  body.scale.setScalar(1.12);
-  body.position.y = height + 0.1;
-  if (seated) {
-    body.position.y = height + 0.02;
-    const legs = mesh(new BoxGeometry(0.42, 0.22, 0.82), 'legs', TONE.statue);
-    legs.position.set(0, 0.2, 0.42);
-    body.add(legs);
-  }
-  // Every one of them is looking at the floor.
-  body.rotation.y = (rand(seed, 3) - 0.5) * 1.1;
-  const head = body.children[1];
-  if (head) head.position.y -= 0.06;
-
-  // A bowed shoulder line, so the posture reads from across the hall.
-  const shoulders = mesh(new BoxGeometry(0.52, 0.1, 0.26), 'shoulders', TONE.statue);
-  shoulders.position.y = 1.12;
-  shoulders.rotation.z = (rand(seed, 7) - 0.5) * 0.3;
-  body.add(shoulders);
-
-  g.add(body);
-  return g;
+function canvasFor(ratio: number): { w: number; h: number; fw: number; fh: number } {
+  const fh = ratio <= 1 ? 2.4 : Math.min(2.4, 2.3 / ratio);
+  const fw = fh * ratio;
+  return { w: fw + 0.3, h: fh + 0.5, fw, fh };
 }
 
-/** A frame with a plate in it, and the painting itself once the file exists. */
-function framed(index: number, height: number): Group {
+/**
+ * A hung painting: frame, gesso ground, the figure, a brass plate, and a lamp
+ * throwing light up the canvas from a hood above it.
+ *
+ * The frame is a fixed portrait format rather than cut to the picture, because
+ * the pictures are cutouts with transparency and no two have the same shape. A
+ * frame cut to a cutout is a frame cut to the outline of a god's raised arm.
+ *
+ * Returns the glow mesh as well, so the room can gutter the lamps.
+ */
+function hung(painting: Painting | null, seed: number): { group: Group; glow: Mesh } {
   const g = new Group();
-  const painting = PAINTINGS[index]!;
-  const width = height * painting.ratio;
 
-  const frame = mesh(new BoxGeometry(width + 0.3, height + 0.3, 0.12), 'frame', TONE.frame);
-  frame.position.z = -0.06;
-  g.add(frame);
+  // An empty frame takes the format of a tall one, because an empty frame has
+  // to look like a frame somebody meant to fill.
+  const cut = canvasFor(painting ? painting.ratio : 0.78);
 
-  // The picture is not dressed: it is a photograph of a real painting, and the
-  // dresser's job is to re-tint, which on a painting means defacing it.
-  const surface = new MeshBasicMaterial({ color: 0x1b1b19, toneMapped: false });
-  const canvasMesh = new Mesh(new PlaneGeometry(width, height), surface);
-
-  const plate = paintingTexture(painting, (texture) => {
-    surface.map?.dispose();
-    surface.map = texture;
-    surface.color.set(0xffffff);
-    surface.needsUpdate = true;
-  });
-  if (plate) {
-    plate.colorSpace = SRGBColorSpace;
-    surface.map = plate;
-    surface.color.set(0xffffff);
+  // The frame: four mouldings rather than one slab, so the corners catch the
+  // lamp and the thing reads as carved and gilded.
+  const outerW = cut.w + 0.34;
+  const outerH = cut.h + 0.34;
+  for (const [w, h, x, y] of [
+    [outerW, 0.17, 0, outerH / 2 - 0.085],
+    [outerW, 0.17, 0, -outerH / 2 + 0.085],
+    [0.17, outerH, -outerW / 2 + 0.085, 0],
+    [0.17, outerH, outerW / 2 - 0.085, 0],
+  ] as const) {
+    const moulding = mesh(new BoxGeometry(w, h, 0.16), 'frame', TONE.frame);
+    moulding.position.set(x, y, 0);
+    g.add(moulding);
   }
-  canvasMesh.name = `painting:${painting.file}`;
-  // In front of the frame's face, not inside it. At z = 0 the picture sat
-  // within the 12 cm depth of the frame box and was simply never visible.
-  canvasMesh.position.z = 0.012;
-  canvasMesh.userData[NO_DRESS] = true;
-  g.add(canvasMesh);
 
-  return g;
+  // The ground. Dressed like everything else, because it is gesso on board and
+  // not a photograph — it is *meant* to take the room's colour.
+  const ground = mesh(new PlaneGeometry(cut.w, cut.h), 'gesso', TONE.gesso);
+  ground.position.z = 0.02;
+  ground.userData[NO_OUTLINE] = true;
+  g.add(ground);
+
+  if (painting) {
+    const { fw: w, fh: h } = cut;
+
+    const surface = new MeshBasicMaterial({ transparent: true, toneMapped: false, opacity: 0 });
+    const figurePlane = new Mesh(new PlaneGeometry(w, h), surface);
+    // Transparent until the file arrives, so a missing painting is an empty
+    // frame rather than a white rectangle.
+    paintingTexture(painting, (texture) => {
+      texture.colorSpace = SRGBColorSpace;
+      surface.map = texture;
+      surface.opacity = 1;
+      surface.needsUpdate = true;
+    });
+    figurePlane.name = `painting:${painting.file}`;
+    // Clear of the ground, and clear of the frame's own 16 cm depth.
+    // Sat up off the centre line by half the extra foot margin, so the deeper
+            // gap is at the bottom where the plate is.
+            figurePlane.position.set(0, 0.1, 0.05);
+    figurePlane.userData[NO_DRESS] = true;
+    g.add(figurePlane);
+
+    // The plate, screwed to the wall under the frame.
+    const brass = new MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
+    const plate = new Mesh(new PlaneGeometry(0.62, 0.113), brass);
+    const drawn = plateTexture(painting);
+    if (drawn) plate.material.map = drawn;
+    else brass.color.set(TONE.brass);
+    plate.name = `plate:${painting.plate}`;
+    plate.position.set(0, -outerH / 2 - 0.2, 0.06);
+    plate.userData[NO_DRESS] = true;
+    g.add(plate);
+  }
+
+  // The lamp: a hood on two arms, and a bar of light under it aimed down the
+  // canvas. This is what the room was missing — the old hall was lit evenly
+  // from the vault, which is how you light a corridor, not a picture.
+  const hood = mesh(new BoxGeometry(0.72, 0.07, 0.3), 'hood', TONE.brass);
+  hood.position.set(0, outerH / 2 + 0.3, 0.2);
+  g.add(hood);
+  for (const side of [-1, 1] as const) {
+    const arm = mesh(new CylinderGeometry(0.018, 0.018, 0.34, 6), 'lamp-arm', TONE.brass);
+    arm.rotation.x = Math.PI / 2.3;
+    arm.position.set(side * 0.3, outerH / 2 + 0.22, 0.1);
+    g.add(arm);
+  }
+  const glow = mesh(new BoxGeometry(0.6, 0.05, 0.05), 'lamp', 0xffd9a0);
+  glow.position.set(0, outerH / 2 + 0.26, 0.24);
+  glow.userData[NO_OUTLINE] = true;
+  glow.userData[NO_DRESS] = true;
+  g.add(glow);
+  // Each lamp sits at its own point in its own cycle, so nine of them never
+  // breathe together.
+  glow.userData.phase = rand(seed, 11) * Math.PI * 2;
+
+  return { group: g, glow };
 }
 
 export function buildHall(entries: readonly Pickable[]): RoomBuild {
@@ -143,8 +193,8 @@ export function buildHall(entries: readonly Pickable[]): RoomBuild {
   floor.rotation.x = -Math.PI / 2;
   root.add(floor);
 
-  // Green veins in the black marble, which is the only colour the room has
-  // that she did not pay for.
+  // Gold veins in the black marble. They were green once, and green marble in
+  // a room lit by brass is a room at odds with itself.
   for (let i = 0; i < 26; i += 1) {
     const vein = mesh(new BoxGeometry(rand(i, 3) * 3 + 0.6, 0.004, 0.05), 'vein', TONE.vein);
     vein.position.set(-WIDTH / 2 + rand(i, 5) * WIDTH, 0.004, -LENGTH / 2 + rand(i, 9) * LENGTH);
@@ -171,33 +221,42 @@ export function buildHall(entries: readonly Pickable[]): RoomBuild {
   be(vault, 'ceiling');
   root.add(vault);
 
-  // The seven paintings, alternating walls down the length.
-  PAINTINGS.forEach((_, i) => {
-    const side: -1 | 1 = i % 2 === 0 ? -1 : 1;
-    const picture = framed(i, 3.2);
-    picture.position.set((side * (WIDTH / 2 - 0.1)), 3.1, -13 + i * 4.3);
-    picture.rotation.y = side * -(Math.PI / 2);
-    root.add(picture);
-  });
+  const lamps: Mesh[] = [];
 
-  // Nine statues, between the paintings, all looking down.
-  for (let i = 0; i < 9; i += 1) {
-    const s = statue(i);
-    const side = i % 2 === 0 ? -1 : 1;
-    s.position.set(side * (WIDTH / 2 - 1.5), 0, -14.5 + i * 3.6);
-    root.add(s);
+  // Hades, at the head of the hall, on the back wall, facing the fountain and
+  // everybody who walks up to it.
+  //
+  // Half again the size of the other eight. She will not say why there are
+  // nine, and she will not say why one of them is bigger — but a hall has a
+  // picture it was built around, and this is a room built by somebody who
+  // knows exactly which god she owes.
+  const head = hung(PAINTINGS[0]!, 0);
+  head.group.scale.setScalar(1.55);
+  head.group.position.set(0, 3.3, LENGTH / 2 - 0.22);
+  head.group.rotation.y = Math.PI;
+  lamps.push(head.glow);
+  root.add(head.group);
+
+  // The other eight, four to a wall, down the length.
+  for (let i = 1; i < PAINTINGS.length; i += 1) {
+    const side: -1 | 1 = i % 2 === 0 ? -1 : 1;
+    const along = Math.floor((i - 1) / 2);
+    const one = hung(PAINTINGS[i]!, i);
+    one.group.position.set(side * (WIDTH / 2 - 0.22), 2.5, -10.5 + along * 5.9);
+    one.group.rotation.y = side * -(Math.PI / 2);
+    lamps.push(one.glow);
+    root.add(one.group);
   }
 
-  // And one more, seated, apart from the rest, facing back down the hall at
-  // the other nine. Nobody in the game remarks on it.
-  const watcher = statue(21, true);
-  watcher.position.set(-WIDTH / 2 + 2.6, 0, -2.4);
-  watcher.rotation.y = -0.6;
-  be(watcher, 'watchers-chair');
-  root.add(watcher);
-  // The body inside it, so one thing in this hall can turn. `statue()` adds
-  // the plinth, its moulding, and then the body: last in, so last out.
-  const watching = watcher.children[watcher.children.length - 1]!;
+  // The tenth frame, hung apart from the rest and facing them, with nothing in
+  // it. There is no plate under this one. Nobody in the game remarks on it.
+  const empty = hung(null, 31);
+  empty.group.position.set(-WIDTH / 2 + 0.22, 2.4, -2.4);
+  empty.group.rotation.y = Math.PI / 2;
+  lamps.push(empty.glow);
+  be(empty.group, 'watchers-chair');
+  root.add(empty.group);
+  const emptyLamp = empty.glow;
 
   // The fountain: a basin with no outlet you can see.
   const fountain = new Group();
@@ -229,7 +288,8 @@ export function buildHall(entries: readonly Pickable[]): RoomBuild {
   be(fountain, 'vessel');
   root.add(fountain);
 
-  // The brazier above the basin. This room's light, such as it is.
+  // The brazier above the basin. The room's one light that is not aimed at a
+  // painting, which is the point: everything else in here is lit for display.
   const brazier = new Group();
   const bowlFire = mesh(new CylinderGeometry(0.52, 0.3, 0.3, 14), 'brazier', TONE.gold);
   brazier.add(bowlFire);
@@ -257,9 +317,9 @@ export function buildHall(entries: readonly Pickable[]): RoomBuild {
   be(drain, 'ground');
   root.add(drain);
 
-  // A hanging of worked cloth.
+  // A hanging of worked cloth, between two of the frames.
   const hanging = mesh(new PlaneGeometry(2.1, 4.4), 'hanging', TONE.gold);
-  hanging.position.set(-WIDTH / 2 + 0.14, 3.4, 8.6);
+  hanging.position.set(-WIDTH / 2 + 0.14, 3.4, 10.4);
   hanging.rotation.y = Math.PI / 2;
   be(hanging, 'drape');
   root.add(hanging);
@@ -284,11 +344,12 @@ export function buildHall(entries: readonly Pickable[]): RoomBuild {
     leg.position.set(x, 0.36, 0);
     throne.add(leg);
   }
-  throne.position.set(0, 0, 13.5);
+  throne.position.set(2.4, 0, 11.2);
   be(throne, 'seat-for-two');
   root.add(throne);
 
-  // A tablet of scores cut in stone.
+  // A tablet of scores cut in stone. Nine death certificates are folded into
+  // the fountain rim; this is where the player learns to count things here.
   const tablet = new Group();
   const face = mesh(new BoxGeometry(1.1, 1.6, 0.12), 'tablet', TONE.stone);
   face.position.y = 0.8;
@@ -302,7 +363,7 @@ export function buildHall(entries: readonly Pickable[]): RoomBuild {
   be(tablet, 'tally');
   root.add(tablet);
 
-  // An inscription naming what was paid.
+  // An inscription naming what was paid. Low on the back wall, under Hades.
   const inscription = new Group();
   const panel = mesh(new BoxGeometry(2.6, 1.0, 0.08), 'inscription', TONE.stone);
   inscription.add(panel);
@@ -313,12 +374,12 @@ export function buildHall(entries: readonly Pickable[]): RoomBuild {
       inscription.add(letter);
     }
   }
-  inscription.position.set(0, 2.1, LENGTH / 2 - 0.2);
+  inscription.position.set(0, 0.74, LENGTH / 2 - 0.3);
   inscription.rotation.y = Math.PI;
   be(inscription, 'record');
   root.add(inscription);
 
-  // A model of the hall, inside the hall.
+  // A model of the hall, inside the hall — with nine frames in it.
   const model = new Group();
   const base = mesh(new BoxGeometry(1.5, 0.12, 2.4), 'model-base', TONE.stone);
   model.add(base);
@@ -326,6 +387,11 @@ export function buildHall(entries: readonly Pickable[]): RoomBuild {
     const w = mesh(new BoxGeometry(0.06, 0.5, 2.4), 'model-wall', TONE.marble);
     w.position.set(side * 0.72, 0.3, 0);
     model.add(w);
+    for (let i = 0; i < 4; i += 1) {
+      const tiny = mesh(new BoxGeometry(0.02, 0.2, 0.14), 'model-frame', TONE.frame);
+      tiny.position.set(side * 0.68, 0.32, -0.8 + i * 0.5);
+      model.add(tiny);
+    }
   }
   const modelBasin = mesh(new CylinderGeometry(0.16, 0.18, 0.08, 14), 'model-basin', TONE.stone);
   modelBasin.position.set(0, 0.1, -0.4);
@@ -336,36 +402,38 @@ export function buildHall(entries: readonly Pickable[]): RoomBuild {
 
   return {
     root,
-    // Stops short of the fountain. The first version let the player walk to
-    // the middle of the hall, which is where the fountain's column stands —
-    // the camera ended up inside it and the room rendered black.
+    // Stops short of the fountain. Walking to the middle of the hall puts the
+    // camera inside the fountain's column and the room renders black.
     range: [-17, -0.5],
     eye: 1.66,
     start: -16,
-    lookY: 1.9,
+    lookY: 2.2,
     fov: 62,
     sky: TONE.floor,
-    fog: { colour: TONE.floor, near: 16, far: 52 },
-    // Thirteen metres across, and the statues stand a metre and a half in
-    // from each wall. This keeps you off their plinths.
+    // Pushed back twice. At near 18 the hall swallowed Hades before the
+    // player was halfway down it, and he is the one that has to be seen.
+    fog: { colour: TONE.floor, near: 30, far: 78 },
+    // Thirteen metres across, and the frames are on the walls, so this is
+    // about keeping you far enough off a canvas to see the whole of it.
     span: [-4.2, 4.2],
     /**
-     * Green-black shadow, blazing gold from the brazier, and a cold teal rising
-     * out of the water. The nine are lit warm from one side and cold from the
-     * other, which is what gives a bowed stone head an expression.
+     * Near-black warm shadow, gold from the brazier, cold teal off the water,
+     * and ten lamps aimed at ten canvases. Lower ambient than the old hall:
+     * light that falls on everything equally is light that says nothing about
+     * which things in a room were paid for.
      */
-    glow: { strength: 0.7, vignette: 0.6 },
+    glow: { strength: 0.78, vignette: 0.62 },
     lights: {
-      ambient: 0.3,
-      ambientColour: 0x16231f,
-      key: { colour: 0xffcf7e, intensity: 0.66, at: [0, 7, 8] },
-      rim: { colour: 0x4fd4c6, intensity: 0.3, at: [0, 0.6, 6.2] },
-      hemisphere: { sky: 0x0d1a17, ground: 0x2f6a60, intensity: 0.3 },
+      ambient: 0.26,
+      ambientColour: 0x1a1510,
+      key: { colour: 0xffcf7e, intensity: 0.62, at: [0, 7, 8] },
+      rim: { colour: 0x4fd4c6, intensity: 0.26, at: [0, 0.6, 6.2] },
+      hemisphere: { sky: 0x141009, ground: 0x4a3a1c, intensity: 0.34 },
     },
     /**
-     * The flame moves, the water moves, and the tenth statue turns its head to
-     * follow you down the hall. The other nine never move at all — which is
-     * the only reason noticing the tenth is worth anything.
+     * The flame moves, the water moves, and the lamps breathe out of phase.
+     * The one over the empty frame comes up as you approach it — which is the
+     * only reason noticing the empty frame is worth anything.
      */
     tick: (t, _delta, eye) => {
       flame.scale.set(
@@ -387,13 +455,17 @@ export function buildHall(entries: readonly Pickable[]): RoomBuild {
         }
       }
 
-      // Slowly, and never quite arriving. Damping toward the player rather
-      // than snapping to them is the difference between a stone figure
-      // noticing you and a turret tracking you.
-      const dx = eye[0]! - (watcher.position.x + root.position.x);
-      const dz = eye[2]! - (watcher.position.z + root.position.z);
-      const want = Math.atan2(dx, dz) - watcher.rotation.y;
-      watching.rotation.y += (want - watching.rotation.y) * Math.min(1, 0.4 * _delta);
+      for (const lamp of lamps) {
+        const phase = (lamp.userData.phase as number) ?? 0;
+        // A filament, not a candle: a tenth of a stop, slowly.
+        lamp.scale.y = 1 + Math.sin(t * 1.9 + phase) * 0.07;
+      }
+
+      // How near the player is to the empty frame, as nothing to one.
+      const dx = eye[0]! - emptyLamp.parent!.position.x;
+      const dz = eye[2]! - emptyLamp.parent!.position.z;
+      const near = Math.max(0, 1 - Math.hypot(dx, dz) / 9);
+      emptyLamp.scale.setScalar(0.85 + near * 0.5);
     },
   };
 }

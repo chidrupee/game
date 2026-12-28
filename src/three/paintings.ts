@@ -1,134 +1,164 @@
 /**
- * The seven paintings.
+ * The paintings.
  *
- * Every one is a real work in the public domain, and none of them is in this
- * repository. They are loaded at runtime from `public/paintings/`, and if a
- * file is not there the frame hangs with a plate on it naming what belongs in
- * it. That is deliberate on two counts.
+ * Every statue in this house is a painting now. The Hall of the Nine carries
+ * nine framed gods round the fountain, each with its name on a brass plate,
+ * and the count is the clue: nine paintings for nine drowned men. She hung
+ * gods where the names should have been.
  *
- * First, the standing constraint: no artwork in this game is machine
- * generated, ever. An empty frame is the correct state of a frame whose
- * painting has not been downloaded yet. Inventing something to fill it is the
- * one thing that must not happen.
+ * Two standing constraints govern this file.
  *
- * Second, these are photographs of paintings, so the dresser leaves them
- * alone — re-tinting a Titian to match the marble is not a style choice, it
- * is defacing the thing the room exists to show.
+ * First: **no artwork in this game is machine generated, ever.** These files
+ * were supplied by the owner of the project. An empty frame is the correct
+ * state of a frame whose file is missing. Inventing something to fill it is
+ * the one thing that must not happen.
+ *
+ * Second: the dresser leaves them alone. Every other surface in the game is
+ * stripped and re-tinted in the room's palette on load, which on a painting
+ * means defacing the thing the room exists to show.
+ *
+ * The files are cutouts with transparency, not rectangular canvases, so a
+ * frame is not cut to the picture — the frame is a fixed portrait format with
+ * a dark gesso ground, and the figure is fitted inside it. Hanging a cutout
+ * with no ground behind it puts a god-shaped hole in the wall.
  */
 
 import { CanvasTexture, LinearFilter, SRGBColorSpace, Texture, TextureLoader } from 'three';
 
 export interface Painting {
-  /** The file to drop into public/paintings/. */
+  /** The file in public/paintings/. */
   readonly file: string;
-  readonly title: string;
-  readonly painter: string;
-  readonly died: number;
-  /** Roughly w/h, so the frame is cut to the picture rather than the reverse. */
+  /** What is on the brass plate. One word, because she gave no more. */
+  readonly plate: string;
+  /** Width over height of the supplied cutout, so it is fitted and not stretched. */
   readonly ratio: number;
-  /** Why this one hangs in the hall of a woman who drowned nine men. */
+  /** Why it is on that wall. Never said aloud in the game. */
   readonly because: string;
 }
 
+/**
+ * The nine, in the order they hang — Hades first, at the head of the hall,
+ * facing the fountain, because he is the only god in that room with anything
+ * to do with what she actually did.
+ */
 export const PAINTINGS: readonly Painting[] = [
   {
-    file: 'charon.jpg',
-    title: 'Charon Crossing the Styx',
-    painter: 'Joachim Patinir',
-    died: 1524,
-    ratio: 1.55,
-    because: 'A ferryman, and water with people under it.',
+    file: 'hades.png',
+    plate: 'Hades',
+    ratio: 0.823,
+    because: 'Lord of the dead. At the head of the hall, facing the fountain.',
   },
   {
-    file: 'dante.jpg',
-    title: 'Dante and Virgil in Hell',
-    painter: 'William-Adolphe Bouguereau',
-    died: 1905,
-    ratio: 1.22,
-    because: 'Two men watching something they will not stop.',
+    file: 'poseidon.png',
+    plate: 'Poseidon',
+    ratio: 1.662,
+    because: 'The sea. The one that took them.',
   },
   {
-    file: 'sisyphus.jpg',
-    title: 'Sisyphus',
-    painter: 'Titian',
-    died: 1576,
-    ratio: 0.62,
-    because: 'Work that is never finished and never counted.',
+    file: 'zeus.png',
+    plate: 'Zeus',
+    ratio: 1.344,
+    because: 'Authority, and the storm.',
   },
   {
-    file: 'prometheus.jpg',
-    title: 'Prometheus Bound',
-    painter: 'Peter Paul Rubens',
-    died: 1640,
-    ratio: 1.16,
-    because: 'Punished for the thing he was right about.',
+    file: 'nyx.webp',
+    plate: 'Nyx',
+    ratio: 0.833,
+    because: 'Night, which is the hour it happened in.',
   },
   {
-    file: 'hydra.jpg',
-    title: 'Hercules and the Hydra',
-    painter: 'Gustave Moreau',
-    died: 1898,
-    ratio: 0.74,
-    because: 'Nine heads. She has never explained this one.',
+    file: 'athena.png',
+    plate: 'Athena',
+    ratio: 0.755,
+    because: 'The one who plans it beforehand.',
   },
   {
-    file: 'orpheus.jpg',
-    title: 'Orpheus',
-    painter: 'Gustave Moreau',
-    died: 1898,
-    ratio: 0.78,
-    because: 'A head carried away from the body, still singing.',
+    file: 'demeter.png',
+    plate: 'Demeter',
+    ratio: 0.915,
+    because: 'Grief that will not thaw.',
   },
   {
-    file: 'perseus.jpg',
-    title: 'Perseus and Andromeda',
-    painter: 'Frederic Leighton',
-    died: 1896,
-    ratio: 0.71,
-    because: 'A rescue, from a monster, by somebody who was paid.',
+    file: 'artemis.webp',
+    plate: 'Artemis',
+    ratio: 1.085,
+    because: 'The hunt, and the thing hunted.',
+  },
+  {
+    file: 'aphrodite.png',
+    plate: 'Aphrodite',
+    ratio: 0.807,
+    because: 'What a marriage is for.',
+  },
+  {
+    file: 'dionysus.png',
+    plate: 'Dionysus',
+    ratio: 0.965,
+    because: 'The decanter, and who filled it.',
   },
 ] as const;
 
-/** Where the files go. Also printed on the empty plate, so it is findable. */
+/**
+ * The two that do not hang in the hall.
+ *
+ * They are in the Long Room, which is the real house rather than anybody's
+ * account of it — so they hang as ordinary pictures, unlit and unlabelled,
+ * and one of them has a plan sheet pushed in behind it.
+ */
+export const SPARES: readonly Painting[] = [
+  {
+    file: 'ares.webp',
+    plate: 'Ares',
+    ratio: 1.143,
+    because: 'Doing it, rather than arranging it.',
+  },
+  {
+    file: 'hermes.webp',
+    plate: 'Hermes',
+    ratio: 1.272,
+    because: 'Messenger, and the god of thieves.',
+  },
+] as const;
+
+/** Where the files live. Also printed on an empty plate, so it is findable. */
 export const PAINTING_DIR = '/paintings/';
 
 /**
- * The plate on an empty frame: the title, the painter, and the filename to
- * drop in. Drawn, not generated — it is a label, not a picture.
+ * The brass plate under a frame: the god's name, cut into brass.
+ *
+ * Drawn rather than modelled. Nine letters of extruded geometry per plate is
+ * nine plates' worth of glyph meshes for text two centimetres high, and a
+ * texture of small caps on a metal ground reads better at every distance the
+ * player is ever at.
  */
-function plate(painting: Painting, width = 512): CanvasTexture | null {
-  // No DOM: the room builders are unit-tested headless, where there is no
-  // canvas to draw a plate on and no point loading an image. The frame hangs
-  // empty and every structural test still runs.
+export function plateTexture(painting: Painting, width = 512): CanvasTexture | null {
+  // No DOM in the headless builder tests. The plate stays blank brass, and
+  // every structural test still runs.
   if (typeof document === 'undefined') return null;
 
-  const height = Math.round(width / painting.ratio);
+  const height = Math.round(width / 5.5);
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d');
 
   if (ctx) {
-    ctx.fillStyle = '#2b2a26';
+    ctx.fillStyle = '#9d7f3f';
     ctx.fillRect(0, 0, width, height);
-    ctx.strokeStyle = '#6a6250';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(14, 14, width - 28, height - 28);
+    // A darker line inside the edge, which is what makes a flat rectangle read
+    // as a plate screwed to a wall rather than a swatch.
+    ctx.strokeStyle = '#6d5526';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(7, 7, width - 14, height - 14);
 
-    ctx.fillStyle = '#c9bfa6';
+    ctx.fillStyle = '#2a2008';
     ctx.textAlign = 'center';
-    const mid = height / 2;
-
-    ctx.font = `italic ${Math.round(width / 16)}px Georgia, serif`;
-    wrap(ctx, painting.title, width / 2, mid - width / 14, width - 70, width / 13);
-
-    ctx.font = `${Math.round(width / 26)}px Georgia, serif`;
-    ctx.fillStyle = '#9d947f';
-    ctx.fillText(painting.painter, width / 2, mid + width / 22);
-
-    ctx.font = `${Math.round(width / 34)}px ui-monospace, monospace`;
-    ctx.fillStyle = '#7b7362';
-    ctx.fillText(`${PAINTING_DIR}${painting.file}`, width / 2, mid + width / 10);
+    ctx.textBaseline = 'middle';
+    ctx.font = `${Math.round(height * 0.44)}px Georgia, serif`;
+    // Letter-spaced by hand: canvas has no tracking, and a name cut in brass
+    // without it reads as a caption.
+    const name = painting.plate.toUpperCase().split('').join('\u2009\u2009');
+    ctx.fillText(name, width / 2, height / 2 + 1);
   }
 
   const texture = new CanvasTexture(canvas);
@@ -136,41 +166,19 @@ function plate(painting: Painting, width = 512): CanvasTexture | null {
   return texture;
 }
 
-function wrap(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  x: number,
-  y: number,
-  max: number,
-  lineHeight: number,
-): void {
-  const words = text.split(' ');
-  let line = '';
-  let at = y;
-  for (const word of words) {
-    const next = line ? `${line} ${word}` : word;
-    if (ctx.measureText(next).width > max && line) {
-      ctx.fillText(line, x, at);
-      line = word;
-      at += lineHeight;
-    } else {
-      line = next;
-    }
-  }
-  ctx.fillText(line, x, at);
-}
-
 const loader = new TextureLoader();
 
 /**
- * The texture for a frame: the plate now, and the painting itself later if the
- * file turns out to be there. `onLoaded` fires only on success, so a missing
- * file costs one 404 and changes nothing.
+ * The cutout for a frame.
+ *
+ * Returns null and loads nothing when there is no DOM, so the frame hangs with
+ * its gesso ground and its plate and the room still builds. `onLoaded` fires
+ * only on success: a missing file costs one 404 and changes nothing.
  */
 export function paintingTexture(
   painting: Painting,
   onLoaded: (texture: Texture) => void,
-): CanvasTexture | null {
+): null {
   if (typeof document === 'undefined') return null;
 
   loader.load(
@@ -182,9 +190,8 @@ export function paintingTexture(
     },
     undefined,
     () => {
-      // Expected until the files are downloaded. Not an error worth logging on
-      // every entry to the room.
+      // Expected while a file is missing. Not worth logging on every entry.
     },
   );
-  return plate(painting);
+  return null;
 }

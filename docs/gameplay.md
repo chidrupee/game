@@ -171,18 +171,41 @@ You can be right about three of the four parts and still be wrong.
 
 ## What the code has to grow
 
-1. **Seven people** where there are four: `SUSPECTS`, `CLAIMS`, `TRUTH` and the
-   portraits all widen, and two rooms carry two narrators.
-2. **Attempts as first-class objects.** Six of them, each provable, each needing
-   to be set aside rather than merely noticed — a new verdict beside proven /
-   thin / unfounded.
-3. **A new killer and a new proof.** `SOLUTION` becomes Sunde, the
+1. **Seven people** where there are four — done. `SUSPECTS`, `CLAIMS`, `TRUTH`
+   and the case notes all widened, and every room carries its own narrator.
+2. **Attempts as first-class objects** — done. `ATTEMPTS` holds seven, six of
+   them failed, and `SOLUTION_REQUIRES` will not accept the accusation until
+   the other six are each proven and set aside.
+3. **A new killer and a new proof** — done. `SOLUTION` is Sunde, the
    conservatory, 23:40, proven by the hitch.
-4. **The notation becomes chart marks** rather than glyphs: a rename, and a new
-   set of symbols for Act III and Act IV.
+4. **The notation becomes chart marks** rather than glyphs — done. `GLYPH_LESSON`
+   is depth, fix and tide, taught on the Hundred Mile Table.
 5. **Non-interactive playback** for the prologue, and a card-turn sequence.
+   **Still to build.** The seven cards are cut and in `public/cards/`; nothing
+   turns them yet, and there is no conservatory scene for them to follow.
 6. **Act gating** — done. The hall's doors open one act at a time, and a test
    plays the acts in order to prove the house opens all the way.
+7. **The five rooms rebuilt to the new story** — done.
+   - The **Hall of the Nine** has no statues in it. Nine framed gods on darker
+     marble, each lit from below by its own brass lamp and named on a brass
+     plate, Hades half again the size of the rest at the head of the hall
+     facing the fountain — and a tenth frame, hung apart, facing them, empty.
+   - The **Hundred Mile Table** is a drained seabed, not a palm grove: three
+     barge hulls picked down to their frames, lying in a line with the sheer
+     still in them, the bottom pegged and plotted, and the hatch of the third
+     lying flush in the sand with its dogs on the outside.
+   - The **Corridor of Figures** carries one panel more than it is asked for:
+     she has painted a glazed lantern with a figure up a ladder at it, which is
+     what she did at 23:10, in her own account, at eye height, uncommented.
+   - **One Bulb, One Table** is Sunde's, not Rauch's, and what is laid out on
+     the steel is the curtain cord, flat, with the lay crushed in two places a
+     foot apart — because that is what the player is told they are looking at.
+   - The **Long Room** got the modelling pass: pleated velvet instead of ten
+     red columns, a couch with rolled arms and a buttoned back, a grand piano
+     cut in nine slices down its bent side, and the chandelier moved over the
+     near end of the table so it is overhead on arrival rather than a bright
+     speck at the far end of a dark box. Ares and Hermes hang there, unlit and
+     unlabelled, and Sheet 1 is behind Hermes.
 
 ## Still open
 

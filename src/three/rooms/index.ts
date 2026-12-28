@@ -32,8 +32,8 @@ export const BUILDERS: Partial<Record<RoomId, RoomBuilder>> = {
 export const HINTS: Partial<Record<RoomId, string>> = {
   corridor: 'A and D, arrows or scroll to read along the wall \u00b7 click a panel',
   bulb: 'WASD or arrows to lean in \u00b7 drag to look \u00b7 click what is on the table',
-  desert: 'WASD or arrows to walk out \u00b7 drag to look \u00b7 click a trunk to read it',
-  hall: 'WASD or arrows to walk the hall \u00b7 drag to look \u00b7 click a statue, the fountain, the floor',
+  desert: 'WASD or arrows to walk out \u00b7 drag to look \u00b7 click a hull frame to read it',
+  hall: 'WASD or arrows to walk the hall \u00b7 drag to look \u00b7 click a painting, the fountain, the floor',
   soiree: 'WASD or arrows to cross the room \u00b7 drag to look \u00b7 click anything',
 };
 

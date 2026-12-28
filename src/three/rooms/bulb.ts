@@ -1,10 +1,14 @@
 /**
- * One Bulb, One Table — Rauch's account.
+ * One Bulb, One Table — Sunde's account.
  *
  * The room is the size of the light. That is the whole design: a hard pool on
  * a steel table, two chairs, and past the edge of it a room that continues and
- * does not say how far. Rauch's account of the evening is a man being asked
+ * does not say how far. Sunde's account of the evening is a man being asked
  * questions, and a man being asked questions cannot see the room he is in.
+ *
+ * He is the only one of the seven whose account is an interrogation, and he
+ * is the one telling it. That is the joke the room is built on: the man across
+ * the table from you has put you in the chair.
  *
  * So this one is a lighting problem solved geometrically, because the room is
  * toon-shaded and takes almost no light: the pool is *built*, as a bright
@@ -114,11 +118,43 @@ export function buildBulb(entries: readonly Pickable[]): RoomBuild {
   be(theirs, 'watchers-chair');
   root.add(theirs);
 
-  // A sheet thrown over the far chair.
-  const sheet = mesh(new BoxGeometry(0.52, 0.56, 0.1), 'sheet', TONE.pool);
-  sheet.position.set(0, 0.72, 1.42);
-  be(sheet, 'drape');
-  root.add(sheet);
+  // The curtain cord, laid out on the steel under the bulb.
+  //
+  // In the Long Room this is four metres of red velvet to the floor. Here it
+  // is the cord off it, flat on a steel table with a tag on the end, which is
+  // the morph doing the one job it exists for: the same object in two
+  // accounts, and only the account has changed.
+  //
+  // It is laid out *flat* because that is how the clue is examined — the lay
+  // is crushed in two places about a foot apart, and you cannot see that in a
+  // coil. It was a folded sheet on a chair for three builds, which did not
+  // match a word of what the player reads when they click it.
+  const cordLaid = new Group();
+  const lengths: readonly (readonly [number, number, number])[] = [
+    [0.62, -0.26, 0.02],
+    [0.58, 0.3, -0.03],
+    [0.3, 0.02, 0.16],
+  ];
+  for (const [i, [len, x, z]] of lengths.entries()) {
+    const run = mesh(new CylinderGeometry(0.012, 0.012, len, 7), 'cord', TONE.pool);
+    run.rotation.z = Math.PI / 2;
+    run.rotation.y = i === 2 ? 0.9 : (rand(i, 3) - 0.5) * 0.18;
+    run.position.set(x, 0.808, z);
+    cordLaid.add(run);
+  }
+  // The two crushed places, a foot apart, flattened where the load was.
+  for (const x of [-0.08, 0.22]) {
+    const crushed = mesh(new CylinderGeometry(0.016, 0.016, 0.05, 7), 'crush', TONE.pool);
+    crushed.rotation.z = Math.PI / 2;
+    crushed.scale.y = 0.55;
+    crushed.position.set(x, 0.804, 0.015);
+    cordLaid.add(crushed);
+  }
+  const tag = mesh(new BoxGeometry(0.07, 0.004, 0.045), 'tag', TONE.steel);
+  tag.position.set(-0.58, 0.806, 0.02);
+  cordLaid.add(tag);
+  be(cordLaid, 'drape');
+  root.add(cordLaid);
 
   /**
    * The bulb, its flex, and the shade over it, hung from a pivot at the
@@ -162,11 +198,24 @@ export function buildBulb(entries: readonly Pickable[]): RoomBuild {
   be(drain, 'ground');
   root.add(drain);
 
-  // The tin cup.
-  const cup = mesh(new CylinderGeometry(0.048, 0.038, 0.1, 12), 'cup', TONE.steel);
-  cup.position.set(0.55, 0.815, 0.12);
-  be(cup, 'vessel');
-  root.add(cup);
+  // The tumbler, untouched, set down by whoever examined him. Water in a
+  // glass on a steel table, in the account of the man who had been telling
+  // him for a month not to drink anything else.
+  const tumbler = new Group();
+  const glass = mesh(new CylinderGeometry(0.042, 0.036, 0.11, 14, 1, true), 'tumbler', TONE.pool);
+  glass.position.y = 0.82;
+  tumbler.add(glass);
+  const bottom = mesh(new CylinderGeometry(0.036, 0.036, 0.008, 14), 'tumbler-base', TONE.pool);
+  bottom.position.y = 0.769;
+  tumbler.add(bottom);
+  // The meniscus, two thirds up, which is the only thing that distinguishes a
+  // glass with water in it from a glass.
+  const surface = mesh(new CylinderGeometry(0.039, 0.039, 0.004, 14), 'water', TONE.bulb);
+  surface.position.y = 0.845;
+  tumbler.add(surface);
+  tumbler.position.set(0.55, 0, 0.12);
+  be(tumbler, 'vessel');
+  root.add(tumbler);
 
   // The papers out of the safe, in no order, the way a man leaves them when
   // he is reading standing up.

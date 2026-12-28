@@ -22,11 +22,14 @@ import {
   CylinderGeometry,
   Group,
   Mesh,
+  MeshBasicMaterial,
   Object3D,
   PlaneGeometry,
   SphereGeometry,
+  SRGBColorSpace,
 } from 'three';
-import { NO_OUTLINE } from '@/engine/dress';
+import { NO_DRESS, NO_OUTLINE } from '@/engine/dress';
+import { SPARES, paintingTexture, type Painting } from '../paintings';
 import { flute, mesh, motes, pickable, rand, type Pickable, type RoomBuild } from '../kit';
 
 const TONE = {
@@ -89,35 +92,119 @@ function chandelier(): { group: Group; flames: Mesh[] } {
   return { group: g, flames };
 }
 
-/** A grand piano, lid closed, because one glass is standing on it. */
+/**
+ * A grand piano, lid closed, because one glass is standing on it.
+ *
+ * The bent side is the silhouette the eye checks a piano against, so it is
+ * stepped in nine slices rather than three blocks. Nine is the point at which
+ * the outline stops reading as a staircase, and it costs nothing: the whole
+ * instrument is still under forty triangles' worth of boxes.
+ */
 function piano(): Group {
   const g = new Group();
 
-  const body = mesh(new BoxGeometry(1.5, 0.26, 2.4), 'piano-body', TONE.mahogany);
-  body.position.y = 0.84;
+  const LEN = 2.4;
+  const body = mesh(new BoxGeometry(0.9, 0.28, LEN), 'piano-body', TONE.mahogany);
+  body.position.set(-0.26, 0.84, 0);
   g.add(body);
 
-  // The curved flank, roughed in with three blocks rather than a spline: at
-  // this distance the silhouette is all that survives anyway.
-  for (const [i, [w, z, x]] of ([[1.1, 0.4, 0.42], [0.8, 1.1, 0.62], [0.5, 1.6, 0.72]] as const).entries()) {
-    const flank = mesh(new BoxGeometry(w, 0.26, 0.6), 'piano-flank', TONE.mahogany);
-    flank.position.set(x - i * 0.06, 0.84, z);
-    g.add(flank);
+  // The bent side. Widest at the keyboard, tapering to the tail.
+  for (let i = 0; i < 9; i += 1) {
+    const along = i / 8;
+    // A quarter-ellipse, which is near enough to how a grand is actually cut.
+    const reach = 0.72 * Math.sqrt(Math.max(0, 1 - along * along * 0.86));
+    const slice = mesh(new BoxGeometry(reach, 0.28, LEN / 9 + 0.01), 'piano-flank', TONE.mahogany);
+    slice.position.set(0.19 + reach / 2, 0.84, -LEN / 2 + (i + 0.5) * (LEN / 9));
+    g.add(slice);
+    // The lid over that slice, a shade proud of the body.
+    const lidSlice = mesh(new BoxGeometry(reach + 0.9, 0.05, LEN / 9 + 0.01), 'piano-lid', TONE.mahogany);
+    lidSlice.position.set(0.19 + reach / 2 - 0.45, 0.995, slice.position.z);
+    g.add(lidSlice);
   }
 
-  const lid = mesh(new BoxGeometry(1.46, 0.05, 2.36), 'piano-lid', TONE.mahogany);
-  lid.position.y = 0.99;
-  g.add(lid);
+  // The rim, standing a centimetre above the lid all the way round. This is
+  // what makes a closed grand look lacquered rather than merely dark.
+  const rim = mesh(new BoxGeometry(0.06, 0.04, LEN), 'piano-rim', TONE.gild);
+  rim.position.set(-0.69, 1.02, 0);
+  g.add(rim);
 
-  const keys = mesh(new BoxGeometry(1.3, 0.05, 0.3), 'keys', TONE.ivory);
-  keys.position.set(0, 0.86, -1.26);
+  // The keyboard end: the fall, the keys, and a music desk standing folded.
+  const cheek = mesh(new BoxGeometry(1.42, 0.16, 0.2), 'piano-cheek', TONE.mahogany);
+  cheek.position.set(0.04, 0.9, -LEN / 2 - 0.12);
+  g.add(cheek);
+  const keys = mesh(new BoxGeometry(1.24, 0.045, 0.3), 'keys', TONE.ivory);
+  keys.position.set(0.02, 0.88, -LEN / 2 - 0.02);
   g.add(keys);
+  const sharps = mesh(new BoxGeometry(1.18, 0.03, 0.17), 'sharps', TONE.night);
+  sharps.position.set(0.02, 0.915, -LEN / 2 - 0.07);
+  g.add(sharps);
+  const desk = mesh(new BoxGeometry(1.1, 0.42, 0.03), 'music-desk', TONE.mahogany);
+  desk.position.set(0.02, 1.2, -LEN / 2 + 0.16);
+  desk.rotation.x = -0.18;
+  g.add(desk);
 
-  for (const [x, z] of [[-0.6, -1.0], [0.6, -1.0], [0, 1.5]] as const) {
-    const leg = mesh(new CylinderGeometry(0.06, 0.05, 0.72, 6), 'piano-leg', TONE.mahogany);
+  // Three legs, tapered, and the pedal lyre under the keyboard end.
+  for (const [x, z] of [[-0.62, -1.02], [0.72, -1.02], [-0.2, 1.06]] as const) {
+    const leg = mesh(new CylinderGeometry(0.075, 0.045, 0.72, 8), 'piano-leg', TONE.mahogany);
     leg.position.set(x, 0.36, z);
     g.add(leg);
+    const castor = mesh(new CylinderGeometry(0.05, 0.05, 0.05, 8), 'castor', TONE.gild);
+    castor.position.set(x, 0.025, z);
+    g.add(castor);
   }
+  const lyre = mesh(new BoxGeometry(0.22, 0.34, 0.05), 'lyre', TONE.mahogany);
+  lyre.position.set(0.02, 0.47, -LEN / 2 + 0.3);
+  g.add(lyre);
+  for (const x of [-0.05, 0.05]) {
+    const pedal = mesh(new BoxGeometry(0.05, 0.02, 0.16), 'pedal', TONE.gild);
+    pedal.position.set(0.02 + x, 0.3, -LEN / 2 + 0.38);
+    g.add(pedal);
+  }
+
+  return g;
+}
+
+/**
+ * A picture on the wall of the real house.
+ *
+ * Two of the gods did not go into the Hall of the Nine, and these are them.
+ * They hang here as ordinary pictures: no lamp, no brass plate, nothing to
+ * say they are anything but what a shipowner buys. Hermes is the one that
+ * hangs a half inch out of true.
+ */
+function picture(painting: Painting, height: number): Group {
+  const g = new Group();
+  const width = height * 0.74;
+
+  for (const [w, h, x, y] of [
+    [width + 0.16, 0.08, 0, height / 2 + 0.04],
+    [width + 0.16, 0.08, 0, -height / 2 - 0.04],
+    [0.08, height + 0.16, -width / 2 - 0.04, 0],
+    [0.08, height + 0.16, width / 2 + 0.04, 0],
+  ] as const) {
+    const moulding = mesh(new BoxGeometry(w, h, 0.09), 'picture-frame', TONE.gild);
+    moulding.position.set(x, y, 0);
+    g.add(moulding);
+  }
+
+  const ground = mesh(new PlaneGeometry(width, height), 'picture-ground', TONE.night);
+  ground.position.z = 0.015;
+  ground.userData[NO_OUTLINE] = true;
+  g.add(ground);
+
+  const w = Math.min(width - 0.14, (height - 0.2) * painting.ratio);
+  const surface = new MeshBasicMaterial({ transparent: true, toneMapped: false, opacity: 0 });
+  const figurePlane = new Mesh(new PlaneGeometry(w, w / painting.ratio), surface);
+  paintingTexture(painting, (texture) => {
+    texture.colorSpace = SRGBColorSpace;
+    surface.map = texture;
+    surface.opacity = 1;
+    surface.needsUpdate = true;
+  });
+  figurePlane.name = `painting:${painting.file}`;
+  figurePlane.position.z = 0.04;
+  figurePlane.userData[NO_DRESS] = true;
+  g.add(figurePlane);
 
   return g;
 }
@@ -187,20 +274,39 @@ export function buildLongRoom(entries: readonly Pickable[]): RoomBuild {
   root.add(windows);
 
   // Red velvet to the floor, on both long walls.
+  //
+  // Built as pleats rather than as one fall. A single tapering section reads
+  // as a pillar at any distance — which is what this room looked like for two
+  // builds, a drawing room with ten red columns in it. Velvet is legible only
+  // through the alternation of a lit face and a dark gather beside it, so each
+  // curtain is seven narrow boxes of varying depth, and the depth is what the
+  // light catches.
   const curtains = new Group();
   for (const side of [-1, 1] as const) {
     for (let i = 0; i < 5; i += 1) {
-      // Flattened against the wall. At a round section they read as pillars,
-      // which is the opposite of velvet.
-      const fall = mesh(new CylinderGeometry(0.34, 0.42, 4.2, 10, 1, true), 'curtain', TONE.velvet);
-      fall.scale.set(0.42, 1, 1);
-      fall.position.set(side * (WIDTH / 2 - 0.16), 2.1, -9 + i * 4.4);
-      curtains.add(fall);
+      const atZ = -9 + i * 4.4;
+      for (let pleat = 0; pleat < 7; pleat += 1) {
+        const deep = rand(i * 7 + pleat, 3) * 0.1;
+        const fall = mesh(new BoxGeometry(0.13 + deep, 4.2, 0.17), 'curtain', TONE.velvet);
+        fall.position.set(
+          side * (WIDTH / 2 - 0.09 - deep / 2),
+          2.1,
+          atZ - 0.54 + pleat * 0.18,
+        );
+        // A slight splay at the hem, which is where a floor-length curtain
+        // stops being a flat thing hanging and starts being cloth.
+        fall.rotation.z = side * (rand(i * 7 + pleat, 5) - 0.5) * 0.03;
+        curtains.add(fall);
+      }
 
-      // A pelmet, so the fall has somewhere to hang from.
-      const pelmet = mesh(new BoxGeometry(0.26, 0.4, 0.95), 'pelmet', TONE.velvet);
-      pelmet.position.set(side * (WIDTH / 2 - 0.16), 4.3, -9 + i * 4.4);
+      // A pelmet, so the falls have somewhere to hang from.
+      const pelmet = mesh(new BoxGeometry(0.3, 0.42, 1.5), 'pelmet', TONE.velvet);
+      pelmet.position.set(side * (WIDTH / 2 - 0.14), 4.34, atZ);
       curtains.add(pelmet);
+      const rod = mesh(new CylinderGeometry(0.03, 0.03, 1.6, 8), 'rod', TONE.gild);
+      rod.rotation.x = Math.PI / 2;
+      rod.position.set(side * (WIDTH / 2 - 0.08), 4.18, atZ);
+      curtains.add(rod);
     }
   }
   be(curtains, 'drape');
@@ -250,28 +356,66 @@ export function buildLongRoom(entries: readonly Pickable[]): RoomBuild {
 
   // The crystal chandelier, lit, with nobody under it.
   const { group: light, flames } = chandelier();
-  light.position.set(0, HEIGHT - 1.0, 1.0);
+  // Over the near end of the table rather than the middle of the room. At
+  // z = 1 it was eleven metres from where the player arrives, which made the
+  // one lit thing in the house a bright speck at the far end of a dark box.
+  light.position.set(0, HEIGHT - 1.0, -3.4);
   be(light, 'key-light');
   root.add(light);
 
   // The plush velvet couch, still holding the shape of people.
+  //
+  // The rolled arms are the whole of why this now reads as a couch: a padded
+  // seat between two boxes is a bench, and the eye finds the curve of an arm
+  // before it finds anything else about a piece of upholstery.
   const couch = new Group();
-  const seat = mesh(new BoxGeometry(2.1, 0.34, 0.82), 'couch-seat', TONE.velvet);
-  seat.position.y = 0.42;
-  couch.add(seat);
-  const backRest = mesh(new BoxGeometry(2.1, 0.7, 0.2), 'couch-back', TONE.velvet);
-  backRest.position.set(0, 0.78, -0.33);
+  const frameRail = mesh(new BoxGeometry(2.24, 0.14, 0.9), 'couch-rail', TONE.mahogany);
+  frameRail.position.y = 0.33;
+  couch.add(frameRail);
+
+  // Two cushions, not one slab, with the join between them off centre.
+  for (const [i, x] of [-0.53, 0.55].entries()) {
+    const cushion = mesh(new BoxGeometry(1.02, 0.22, 0.8), 'couch-cushion', TONE.velvet);
+    cushion.position.set(x, 0.51, 0.01);
+    cushion.rotation.z = (i === 0 ? 1 : -1) * 0.012;
+    couch.add(cushion);
+  }
+
+  // A buttoned back: the panel, then the buttons sunk into it.
+  const backRest = mesh(new BoxGeometry(2.1, 0.72, 0.18), 'couch-back', TONE.velvet);
+  backRest.position.set(0, 0.8, -0.35);
+  backRest.rotation.x = -0.1;
   couch.add(backRest);
+  for (let i = 0; i < 10; i += 1) {
+    const button = mesh(new SphereGeometry(0.028, 6, 5), 'button', TONE.mahogany);
+    button.position.set(-0.76 + (i % 5) * 0.38, 0.66 + Math.floor(i / 5) * 0.3, -0.27);
+    couch.add(button);
+  }
+
   for (const x of [-1, 1]) {
-    const arm = mesh(new BoxGeometry(0.2, 0.44, 0.82), 'couch-arm', TONE.velvet);
-    arm.position.set(x * 1.05, 0.56, 0);
+    // The roll, lying along the arm, and a pad under it.
+    const roll = mesh(new CylinderGeometry(0.15, 0.15, 0.84, 10), 'couch-roll', TONE.velvet);
+    roll.rotation.x = Math.PI / 2;
+    roll.position.set(x * 1.04, 0.69, 0);
+    couch.add(roll);
+    const arm = mesh(new BoxGeometry(0.19, 0.32, 0.84), 'couch-arm', TONE.velvet);
+    arm.position.set(x * 1.04, 0.44, 0);
     couch.add(arm);
   }
+
+  // Turned feet, short, so the whole thing sits on the parquet rather than
+  // growing out of it.
+  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
+    const foot = mesh(new CylinderGeometry(0.035, 0.05, 0.26, 7), 'couch-foot', TONE.mahogany);
+    foot.position.set(x * 0.98, 0.13, z * 0.36);
+    couch.add(foot);
+  }
+
   // Two dents, which is the whole point of mentioning the couch at all.
   for (const x of [-0.5, 0.52]) {
     const dent = mesh(new SphereGeometry(0.3, 10, 6), 'dent', TONE.mahogany);
-    dent.scale.set(1, 0.16, 0.9);
-    dent.position.set(x, 0.58, 0.02);
+    dent.scale.set(1, 0.1, 0.84);
+    dent.position.set(x, 0.59, 0.02);
     couch.add(dent);
   }
   couch.position.set(-3.1, 0, -2.2);
@@ -297,26 +441,35 @@ export function buildLongRoom(entries: readonly Pickable[]): RoomBuild {
   be(chair, 'watchers-chair');
   root.add(chair);
 
-  // The mahogany model of the house, on its own stand by the back wall.
-  const model = new Group();
-  const stand = mesh(new BoxGeometry(1.0, 0.8, 0.8), 'model-stand', TONE.mahogany);
-  stand.position.y = 0.4;
-  model.add(stand);
-  const ground = mesh(new BoxGeometry(1.1, 0.06, 0.9), 'model-ground', TONE.mahogany);
-  ground.position.y = 0.83;
-  model.add(ground);
-  const house = mesh(new BoxGeometry(0.66, 0.44, 0.52), 'model-house', TONE.plaster);
-  house.position.y = 1.08;
-  model.add(house);
-  const roof = mesh(new BoxGeometry(0.7, 0.14, 0.56), 'model-roof', TONE.mahogany);
-  roof.position.y = 1.37;
-  model.add(roof);
-  const conservatory = mesh(new BoxGeometry(0.3, 0.2, 0.28), 'model-conservatory', TONE.crystal);
-  conservatory.position.set(0.44, 0.96, 0.1);
-  model.add(conservatory);
-  model.position.set(-3.6, 0, 7.4);
-  be(model, 'house-model');
-  root.add(model);
+  // Ares, on the right-hand wall. Scenery: the god of doing it rather than
+  // arranging it, hanging in the room where it was announced.
+  const ares = picture(SPARES[0]!, 1.5);
+  ares.position.set(WIDTH / 2 - 0.1, 2.3, -4.6);
+  ares.rotation.y = -Math.PI / 2;
+  root.add(ares);
+
+  // Hermes, on the left-hand wall, hanging a half inch out of true — and
+  // Sheet 1 of the plans pushed in behind it against the plaster. Messenger,
+  // and the god of thieves. This is `house-model`: the house as a drawing,
+  // which is the only form of it anybody in this game is allowed to hold.
+  const outOfTrue = new Group();
+  const hermes = picture(SPARES[1]!, 1.5);
+  hermes.rotation.z = 0.035;
+  outOfTrue.add(hermes);
+  // The corner of the sheet, showing behind the lower edge. The slack wire
+  // above it is what the player is told to look for.
+  const sheet = mesh(new BoxGeometry(0.44, 0.3, 0.008), 'plan-sheet', TONE.plaster);
+  sheet.position.set(0.18, -0.64, -0.03);
+  sheet.rotation.z = -0.14;
+  outOfTrue.add(sheet);
+  const wire = mesh(new BoxGeometry(0.006, 0.34, 0.006), 'wire', TONE.mahogany);
+  wire.position.set(-0.04, 0.9, -0.02);
+  wire.rotation.z = 0.5;
+  outOfTrue.add(wire);
+  outOfTrue.position.set(-WIDTH / 2 + 0.1, 2.3, 7.4);
+  outOfTrue.rotation.y = Math.PI / 2;
+  be(outOfTrue, 'house-model');
+  root.add(outOfTrue);
 
   // Dust in the warm air under the chandelier, drifting up and across. The
   // room was left in a hurry twenty minutes ago; this is what that looks like.
