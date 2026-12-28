@@ -346,6 +346,27 @@ export function motes(options: {
   );
   points.name = 'motes';
   points.userData[NO_DRESS] = true;
+  /**
+   * Dust does not stop a pointer.
+   *
+   * three.js raycasts a `Points` cloud by testing each vertex against a
+   * `threshold` in world units, and the default threshold is **1 metre** — so
+   * a cloud of two hundred specks is two hundred invisible one-metre spheres
+   * hanging in the air between the player and the room. Whatever is behind
+   * one is unclickable, and the player gets no feedback at all, because a
+   * mote carries no `pick` and the hit resolves to nothing.
+   *
+   * That is what made the Long Room's painting and the hall's open door
+   * refuse to answer a click while sitting there looking clickable: the ray
+   * was landing on dust a metre in front of them. The hall was the clearest
+   * case — the one door the player is allowed through was behind the cloud,
+   * so the game could not be started by clicking at all.
+   *
+   * Emptying `raycast` is the whole fix. The cloud still renders; it simply
+   * stops being geometry as far as the pointer is concerned, which is what
+   * dust is.
+   */
+  points.raycast = () => {};
 
   const drift = (delta: number, by: readonly [number, number, number]) => {
     const attribute = geometry.getAttribute('position') as BufferAttribute;
