@@ -159,3 +159,58 @@
     }
   }
 }
+
+/* ------------------------------------------------------------ the prologue */
+
+/*
+ * A card, and the turn.
+ *
+ * The slot keeps its size whether the card is face up or face down, so the
+ * layout does not jump as the deal lands — the two images are the same 402 ×
+ * 720 cut and the slot is sized to that ratio.
+ *
+ * The turn is a Y rotation with the perspective on the slot rather than on
+ * the page, so one card rotating does not shear everything behind it.
+ */
+.card-slot {
+  width: 15rem;
+  aspect-ratio: 402 / 720;
+  perspective: 1100px;
+}
+
+@media (max-width: 640px) {
+  .card-slot {
+    width: 10.5rem;
+  }
+}
+
+.card-face {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  backface-visibility: hidden;
+  transition: transform 620ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  /* Lifted off the background, because a card lying flat on a dark page reads
+     as a picture of a card rather than as a card on a table. */
+  filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.65));
+}
+
+/* Each beat arrives rather than appearing. */
+.prologue-line {
+  animation: prologue-rise 900ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+@keyframes prologue-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-face,
+  .prologue-line {
+    transition: none;
+    animation: none;
+  }
+}

@@ -534,12 +534,17 @@ export function Stage({
         </p>
       ) : null}
 
-      <p className="over-text pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 text-center text-[0.6rem] smallcaps uppercase opacity-50">
-        {hint ??
-          (flat
-            ? 'A and D, arrows or scroll to read along \u00b7 click a panel'
-            : 'WASD or arrows to walk \u00b7 drag to look \u00b7 click to examine')}
-      </p>
+      {/* An empty hint means a space with nothing to be told: the prologue
+          passes one, because a room you cannot walk in must not print
+          instructions for walking. */}
+      {hint === '' ? null : (
+        <p className="over-text pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 text-center text-[0.6rem] smallcaps uppercase opacity-50">
+          {hint ??
+            (flat
+              ? 'A and D, arrows or scroll to read along \u00b7 click a panel'
+              : 'WASD or arrows to walk \u00b7 drag to look \u00b7 click to examine')}
+        </p>
+      )}
     </div>
   );
 }

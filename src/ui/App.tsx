@@ -17,6 +17,7 @@ import type { RoomId } from '@/game/mystery';
 import { ROOM_CHROME } from '@/game/discovery';
 import { playAmbience, unlockAudio } from '@/engine/audio';
 import { blots, provenIds, useGame } from '@/game/store';
+import { Prologue } from './Prologue';
 import { Room } from './Room';
 import { Journal } from './Journal';
 import { Playbook } from './Playbook';
@@ -37,6 +38,8 @@ export function App() {
   const enter = useGame((s) => s.enter);
   const leave = useGame((s) => s.leave);
   const begin = useGame((s) => s.begin);
+  const seenPrologue = useGame((s) => s.seenPrologue);
+  const finishPrologue = useGame((s) => s.finishPrologue);
   const [open, setOpen] = useState<'book' | 'playbook' | null>(null);
   // Read inside the key handler, which is bound once and must not see a stale
   // `open` from the render it was created in.
@@ -83,6 +86,11 @@ export function App() {
   }, [leave]);
 
   if (!started) return <Title onBegin={() => { unlockAudio(); begin(); }} />;
+
+  // The conservatory, and then the seven cards. Once, and never again on this
+  // save — a prologue you have to sit through twice is a prologue people skip
+  // the first time in case they have to.
+  if (!seenPrologue) return <Prologue onDone={finishPrologue} />;
 
   // Once the case has been presented the house has nothing left to show but
   // what happened. There is no going back into the rooms to tidy the record.
@@ -142,7 +150,8 @@ function Hall() {
       <SmallCaps className="text-[0.62rem] uppercase opacity-70">Veyle House</SmallCaps>
       <h1 className="text-xl font-light tracking-wide">The Entrance Hall</h1>
       <p className="mt-1 text-[0.72rem] leading-snug opacity-75">
-        Five doors, and five accounts of the same evening behind them. Walk to one.
+        Five doors, and five accounts of the same evening behind them. They open one at a
+        time. Walk to one that will.
       </p>
       <p className="mt-2 text-[0.6rem] smallcaps uppercase opacity-60">
         {visited.length} of 5 entered
@@ -164,17 +173,17 @@ function Title({ onBegin }: { onBegin: () => void }) {
     <div className="grid min-h-full place-items-center px-6">
       <div className="max-w-xl text-center">
         <SmallCaps className="text-[0.65rem] uppercase opacity-40">Veyle House</SmallCaps>
-        <h1 className="mt-2 text-5xl font-light tracking-wider">The Unobserved Hour</h1>
+        <h1 className="mt-2 text-5xl font-light tracking-wider">Nine Fathoms</h1>
         <div className="rule mx-auto my-7 w-16" />
         <p className="leading-relaxed opacity-75">
-          Auguste Veyle was found under the glass roof of his own conservatory at twenty past
-          midnight. Nineteen guests, four accounts of the evening, and not one of them true all the
-          way through.
+          Auguste Veyle was found on the tiles of his own conservatory at twenty past midnight,
+          drowned, and dry. Seven people were in the house, the causeway was under water, and all
+          seven of them tried.
         </p>
         <p className="mt-4 text-sm leading-relaxed opacity-50">
-          You begin in the entrance hall. Five doors, any order, as often as you like. Nothing is
-          timed and nothing is missable. The only thing the house asks is that you be able to say
-          what your conclusions rest on.
+          Six attempts failed. One did not. The house opens one account at a time, and you may
+          always walk back into a room you have been in. Nothing is timed and nothing is missable.
+          The only thing the house asks is that you be able to say what your conclusions rest on.
         </p>
         <div className="mt-9">
           <Button tone="loud" onClick={onBegin}>

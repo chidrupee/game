@@ -87,6 +87,16 @@ export interface GameState {
   readonly outcome: Verdict_ | null;
   /** False until the player has clicked something, so audio can unlock. */
   readonly started: boolean;
+  /**
+   * Whether the prologue has been watched.
+   *
+   * Separate from `started` because they answer different questions. `started`
+   * is "has the player touched the page", which is what the audio context
+   * needs; this is "has the player been shown the body", which is what the
+   * house needs. Persisted, so a player who closes the tab in the middle of
+   * Act III does not get the conservatory again on the way back in.
+   */
+  readonly seenPrologue: boolean;
 }
 
 export interface GameActions {
@@ -100,6 +110,8 @@ export interface GameActions {
   cite: (findingId: string, cited: readonly ClueId[]) => Judgement;
   accuse: (accusation: Accusation) => Verdict_;
   begin: () => void;
+  /** The prologue has been watched, or skipped. Either way it does not return. */
+  finishPrologue: () => void;
   abandon: () => void;
 }
 
@@ -115,10 +127,11 @@ const FRESH: GameState = {
   accusation: null,
   outcome: null,
   started: false,
+  seenPrologue: false,
 };
 
 /** Bump on any shape change. Saves from older versions are discarded. */
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 const SAVE_KEY = 'veyle.case';
 
 /**
@@ -158,6 +171,8 @@ export const useGame = create<GameState & GameActions>()(
       ...FRESH,
 
       begin: () => set({ started: true }),
+
+      finishPrologue: () => set({ seenPrologue: true }),
 
       enter: (room) =>
         set((s) => {
@@ -259,6 +274,7 @@ export const useGame = create<GameState & GameActions>()(
         accusation: s.accusation,
         outcome: s.outcome,
         started: s.started,
+        seenPrologue: s.seenPrologue,
       }),
       // No repair. A save from another shape of the game starts over.
       migrate: () => FRESH,

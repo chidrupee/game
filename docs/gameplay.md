@@ -180,9 +180,14 @@ You can be right about three of the four parts and still be wrong.
    conservatory, 23:40, proven by the hitch.
 4. **The notation becomes chart marks** rather than glyphs — done. `GLYPH_LESSON`
    is depth, fix and tide, taught on the Hundred Mile Table.
-5. **Non-interactive playback** for the prologue, and a card-turn sequence.
-   **Still to build.** The seven cards are cut and in `public/cards/`; nothing
-   turns them yet, and there is no conservatory scene for them to follow.
+5. **Non-interactive playback** for the prologue, and a card-turn sequence —
+   done. The conservatory is built (`src/three/prologue.ts`), the camera is
+   pinned so WASD does nothing, and five beats are written over it one at a
+   time. Then the seven cards turn: face down, then the figure and the trade
+   with no name on it, then the name, the age, where they came from and why
+   they are in the house. It closes on the line and a door into the hall.
+   Watched once per save, skippable, and `cards.test.ts` holds the line on
+   what a card is allowed to say.
 6. **Act gating** — done. The hall's doors open one act at a time, and a test
    plays the acts in order to prove the house opens all the way.
 7. **The five rooms rebuilt to the new story** — done.
