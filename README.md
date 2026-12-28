@@ -108,7 +108,18 @@ stacks. Howler for audio beds, `@use-gesture/react` for the plan overlay.
 Dev-only: vitest for the mystery solvability proof, leva for live tuning,
 `@gltf-transform/cli` for the asset pipeline. Every version pinned exactly.
 
-Deploys to Vercel as a static bundle.
+## Deploying
+
+Deploys to Vercel as a static bundle: `vercel.json` sets the build command,
+the output directory, the SPA rewrite and the cache headers, so there is
+nothing to configure in the dashboard except one thing.
+
+**Set `GAME_PASSWORD` in the Vercel project's environment variables.** It is
+the only piece of configuration the game has, it is never in this repository,
+and while it is unset the door stands open — which is what makes `vite dev`
+and `vite preview` work locally without ceremony, and what would make a
+deployment public by accident. `middleware.ts` runs at the edge, so a visitor
+without the word is never sent the HTML, the bundle or the artwork.
 
 ```bash
 npm install
@@ -117,11 +128,18 @@ npm run dev
 
 ## Artwork
 
-No generated imagery is used anywhere in this project. The paintings in the
-mythological hall are named, attributed public-domain works, listed with their
-holding museums in `docs/room-dressing.html`. Statuary is modelled or sourced
-from CC0 museum scans rather than photographed, because a photograph of a
-sculpture carries its own copyright even when the marble does not.
+**No generated imagery is used anywhere in this project**, and none ever will
+be. Every image was supplied by the owner.
+
+There is no statuary. The Hall of the Nine was nine carved figures on plinths
+and is now nine framed gods, each lit from below and named on a brass plate —
+the count is the clue. Two more hang in the Long Room. They are in
+`public/paintings/` and documented in `docs/paintings.md`.
+
+The seven Major Arcana the prologue turns are in `public/cards/`, documented
+in `docs/cards.md`. Both notes files live in `docs/` rather than beside the
+images, because everything under `public/` is served at a public URL and those
+notes explain the puzzle.
 
 ## Branches
 
