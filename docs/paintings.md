@@ -74,3 +74,7 @@ seven would hold up better.
 These are the only textures in the game the dresser does not touch. Every
 other surface is stripped and re-tinted in the room's palette on load, which
 on a painting would mean recolouring it to match the marble.
+
+---
+
+*This file lived beside the paintings in `public/paintings/` and was moved here. Everything in `public/` is copied into `dist/` verbatim and served at a public URL, so a notes file next to the assets is a notes file on the internet — and this one explains what the count of the paintings means.*

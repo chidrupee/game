@@ -21,3 +21,7 @@ clearing — or replacing with Rider–Waite–Smith, which is out of copyright 
 before this was ever made public.
 
 Cut from the sheet at 134×240 and resampled ×3, so each file is 402×720.
+
+---
+
+*This file lived beside the cards in `public/cards/` and was moved here. Everything in `public/` is copied into `dist/` verbatim and served at a public URL, so a notes file next to the assets is a notes file on the internet — and this one explains what the count of the paintings means.*
