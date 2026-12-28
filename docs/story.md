@@ -213,8 +213,8 @@ Three things, and the third is the only one that is his alone.
    means he was moved — so wherever he was found is not where he died.
 2. **The basin.** Four stones displaced off the rim, and the lilies crushed to
    one side. The hour comes from the candle; the place comes from the basin.
-3. **The knot.** To shift sixteen stone of dead man out of a basin alone, he
-   used the fallen curtain cord — and tied it off with a **rolling hitch**, a
+3. **The knot.** To shift two hundred and twenty pounds of dead man out of a
+   basin alone, he used the fallen curtain cord — and tied it off with a **rolling hitch**, a
    knot for hauling a load along a spar, which no lawyer, priest, doctor, widow
    or housekeeper in the world ties by accident. He cast it off afterwards. He
    did not think about the cord keeping the shape.
