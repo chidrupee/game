@@ -16,7 +16,7 @@ import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import type { RoomId } from '@/game/mystery';
 import { ROOM_CHROME } from '@/game/discovery';
 import { playAmbience, unlockAudio } from '@/engine/audio';
-import { blots, provenIds, useGame } from '@/game/store';
+import { blots, provenIds, useGame, useHoldingUp } from '@/game/store';
 import { Prologue } from './Prologue';
 import { Room } from './Room';
 import { Journal } from './Journal';
@@ -145,6 +145,7 @@ export function App() {
 /** The hall's own corner of the HUD. */
 function Hall() {
   const visited = useGame((s) => s.visited);
+  const waiting = useHoldingUp();
   return (
     <header className="over-text absolute left-5 top-4 max-w-xs">
       <SmallCaps className="text-[0.62rem] uppercase opacity-70">Veyle House</SmallCaps>
@@ -153,6 +154,14 @@ function Hall() {
         Five doors, and five accounts of the same evening behind them. They open one at a
         time. Walk to one that will.
       </p>
+      {/* Why the rest are shut. Not what is missing, and not where — only
+          which room has not finished with you, so that standing in a hall of
+          shut doors is never a dead end with no reason given. */}
+      {waiting && waiting.left > 0 ? (
+        <p className="mt-2 text-[0.72rem] italic leading-snug opacity-70">
+          {ROOM_CHROME[waiting.room].title} has not finished with you.
+        </p>
+      ) : null}
       <p className="mt-2 text-[0.6rem] smallcaps uppercase opacity-60">
         {visited.length} of 5 entered
       </p>

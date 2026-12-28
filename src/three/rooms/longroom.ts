@@ -532,6 +532,7 @@ export function buildLongRoom(entries: readonly Pickable[]): RoomBuild {
   const ares = picture(SPARES[0]!, 1.5);
   ares.position.set(WIDTH / 2 - 0.1, 2.3, -4.6);
   ares.rotation.y = -Math.PI / 2;
+  pickable(ares, { pick: 'painting', label: SPARES[0]!.plate, painting: SPARES[0]!.file });
   root.add(ares);
 
   // Hermes, on the left-hand wall, hanging a half inch out of true — and

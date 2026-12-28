@@ -231,6 +231,11 @@ export function buildHall(entries: readonly Pickable[]): RoomBuild {
   // picture it was built around, and this is a room built by somebody who
   // knows exactly which god she owes.
   const head = hung(PAINTINGS[0]!, 0);
+  pickable(head.group, {
+    pick: 'painting',
+    label: PAINTINGS[0]!.plate,
+    painting: PAINTINGS[0]!.file,
+  });
   head.group.scale.setScalar(1.55);
   head.group.position.set(0, 3.3, LENGTH / 2 - 0.22);
   head.group.rotation.y = Math.PI;
@@ -242,6 +247,11 @@ export function buildHall(entries: readonly Pickable[]): RoomBuild {
     const side: -1 | 1 = i % 2 === 0 ? -1 : 1;
     const along = Math.floor((i - 1) / 2);
     const one = hung(PAINTINGS[i]!, i);
+    pickable(one.group, {
+      pick: 'painting',
+      label: PAINTINGS[i]!.plate,
+      painting: PAINTINGS[i]!.file,
+    });
     one.group.position.set(side * (WIDTH / 2 - 0.22), 2.5, -10.5 + along * 5.9);
     one.group.rotation.y = side * -(Math.PI / 2);
     lamps.push(one.glow);

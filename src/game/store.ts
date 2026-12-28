@@ -23,6 +23,8 @@ import {
   ROOMS,
   SOLUTION,
   SOLUTION_REQUIRES,
+  ACT_ORDER,
+  actClosed,
   isOpen,
   outstandingIn,
   availableFindings,
@@ -343,4 +345,28 @@ export function useOutstanding(): readonly string[] {
   const held = useGame((s) => s.held);
   const room = useGame((s) => s.room);
   return outstandingIn(room, held);
+}
+
+/**
+ * Which room is holding the house up, and whether it still has anything.
+ *
+ * A playthrough found the dead end this exists to prevent. The Long Room
+ * closes on `candle` and `sheet-one`. The candle is on the chandelier, which
+ * is only on screen in the top fifth of the window, and `sheet-one` is behind
+ * a painting a metre and a half tall at the far end of a side wall. A player
+ * who clicks everything at eye level in the middle of the room comes away
+ * with neither, walks back to the hall, finds every door still shut and no
+ * reason given — and the game is over for them, in Act I, with nothing wrong.
+ *
+ * This does not say what is missing or where it is. It says which room has
+ * not finished, which is the difference between a hint and a map.
+ */
+export function useHoldingUp(): { readonly room: RoomId; readonly left: number } | null {
+  const held = useGame((s) => s.held);
+  for (const room of ACT_ORDER) {
+    if (!actClosed(room, held)) {
+      return { room, left: outstandingIn(room, held).length };
+    }
+  }
+  return null;
 }

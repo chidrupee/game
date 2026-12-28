@@ -18,8 +18,9 @@ import { CLUES, GLYPHS, ROOM_NARRATOR, type ObjectId, type RoomId } from '@/game
 import { isBuilt } from '@/three/built';
 import { GLYPH_LESSON, OBJECT_NAMES, ROOM_CHROME, SIGHTINGS, cluesOn } from '@/game/discovery';
 import { CASE_NOTES } from '@/game/people';
-import { useGame } from '@/game/store';
+import { useGame, useOutstanding } from '@/game/store';
 import { Rule, SmallCaps, Glossed } from './atoms';
+import { Plate } from './Plate';
 
 /**
  * three.js is 680 kB and only the rooms need it. Loading it lazily means the
@@ -39,6 +40,9 @@ export function Room({ room, hud: controls }: { room: RoomId; hud?: React.ReactN
   const [open, setOpen] = useState<ObjectId | null>(null);
   /** The arrival text, until the first thing is looked at. */
   const [arrived, setArrived] = useState(true);
+  /** A painting lifted off the wall and shown whole. */
+  const [plate, setPlate] = useState<string | null>(null);
+  const outstanding = useOutstanding();
 
   const openObject = (object: ObjectId) => {
     setOpen(object);
@@ -59,7 +63,13 @@ export function Room({ room, hud: controls }: { room: RoomId; hud?: React.ReactN
     }
   };
 
-  const onPick = (pick: string, leakId?: string) => {
+  const onPick = (pick: string, leakId?: string, painting?: string) => {
+    if (pick === 'painting') {
+      // Not one of the twelve, and nothing to examine — a painting is a thing
+      // to look at, so looking at it is the whole interaction.
+      if (painting) setPlate(painting);
+      return;
+    }
     if (pick === 'leak') {
       if (leakId) {
         mark(leakId);
@@ -83,6 +93,22 @@ export function Room({ room, hud: controls }: { room: RoomId; hud?: React.ReactN
             ? `${CASE_NOTES[narrator].name}'s account. One thing that should be here is not.`
             : 'Nobody is telling you about this room.'}
         </p>
+        {/* How much of this room is still unread. A count and nothing else:
+            it stops a player leaving a room they have not finished without
+            telling them which object or where to look. Look up, and look at
+            the far ends of the walls — the two things this room is gated on
+            are a chandelier and a picture at the end of a wall, and a
+            playthrough that clicked only the middle of the screen came away
+            with neither and could not open a single further door. */}
+        {outstanding.length > 0 ? (
+          <p className="mt-2 text-[0.6rem] smallcaps uppercase opacity-55">
+            {outstanding.length} still to find here
+          </p>
+        ) : (
+          <p className="mt-2 text-[0.6rem] smallcaps uppercase opacity-45">
+            nothing left in this room
+          </p>
+        )}
       </header>
 
       {/* Bottom centre: the caption card. Over the room, never beside it. */}
@@ -111,9 +137,10 @@ export function Room({ room, hud: controls }: { room: RoomId; hud?: React.ReactN
 
   return (
     <Suspense fallback={<Drawing title={chrome.title} />}>
-      <RoomView room={room} onPick={(p) => onPick(p.pick, p.leakId)}>
+      <RoomView room={room} onPick={(p) => onPick(p.pick, p.leakId, p.painting)}>
         {hud}
       </RoomView>
+      {plate ? <Plate file={plate} onClose={() => setPlate(null)} /> : null}
     </Suspense>
   );
 }

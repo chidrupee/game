@@ -241,3 +241,62 @@
   border-bottom-color: var(--accent);
   color: var(--accent);
 }
+
+/* ------------------------------------------------------- a painting, close */
+
+/*
+ * The sheet a painting is shown on.
+ *
+ * Darker than the room it came out of and not quite black, so the gods — who
+ * are cutouts on transparency — have a ground to sit on rather than a void.
+ * The frame is the same gilded moulding as the wall, drawn in CSS rather than
+ * modelled, because at this size a mesh frame would be the only thing in the
+ * view with visible polygons in it.
+ */
+.plate-sheet {
+  background: radial-gradient(ellipse at 38% 42%, #1b1611 0%, #0b0907 62%, #060504 100%);
+  backdrop-filter: blur(3px);
+  animation: plate-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes plate-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.plate-frame {
+  flex: 0 0 auto;
+  max-width: min(46vw, 30rem);
+  padding: 0.9rem;
+  border: 2px solid color-mix(in srgb, var(--accent) 60%, #000);
+  outline: 1px solid rgba(0, 0, 0, 0.6);
+  outline-offset: 0.55rem;
+  background: radial-gradient(ellipse at 50% 38%, #171310 0%, #0d0a08 72%);
+  box-shadow:
+    0 2rem 4rem rgba(0, 0, 0, 0.75),
+    inset 0 0 3rem rgba(0, 0, 0, 0.8);
+}
+
+.plate-art {
+  display: block;
+  max-height: min(70vh, 34rem);
+  max-width: 100%;
+  width: auto;
+  object-fit: contain;
+}
+
+@media (max-width: 640px) {
+  .plate-frame {
+    max-width: 78vw;
+  }
+  .plate-art {
+    max-height: 42vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plate-sheet {
+    animation: none;
+  }
+}

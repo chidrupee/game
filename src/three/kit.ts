@@ -30,9 +30,19 @@ import type { ObjectId } from '@/game/mystery';
 
 /** Anything the player can click carries this. The stage reads it on hit. */
 export interface Pickable {
-  readonly pick: ObjectId | 'leak' | 'figure' | 'door';
+  readonly pick: ObjectId | 'leak' | 'figure' | 'door' | 'painting';
   readonly label: string;
   readonly leakId?: string;
+  /**
+   * Paintings only: the file in `public/paintings/`.
+   *
+   * A hung painting is not one of the twelve canonical objects — it is a
+   * thing on a wall — but it is the thing a player most wants to *look* at,
+   * and a room full of pictures you cannot get closer to is a room that keeps
+   * telling you to look at pictures you cannot see. Clicking one lifts it off
+   * the wall and shows it whole.
+   */
+  readonly painting?: string;
   /** Doors only: the room on the other side of it. */
   readonly doorTo?: string;
   /**
