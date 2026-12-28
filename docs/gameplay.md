@@ -38,7 +38,7 @@ is shut. You can see how much house is left.
 Rain on the glass from above and the sound of it. The body on the tiles,
 **dry-faced**. The **lily basin** beside him, four stones off the rim, lilies
 crushed to one side. The **storm candle, snuffed** rather than burnt out. The
-**lantern pane missing from its frame** overhead, and the glass face down in
+**pane missing from the glass roof** overhead, and the glass face down in
 his empty wicker chair. On the table, the **deed of
 release, unsigned**.
 
@@ -122,9 +122,9 @@ Flat, square on, read left to right, because it is **her drawing of the house**
 no faces, and under each panel a line of the marks you just learned.
 
 - **The storm logbook**: 23:00 candles lit, 23:00 cellar bolted, **23:10
-  lantern light attended to**, in her own hand — the most honest euphemism in
+  glass roof seen to**, in her own hand — the most honest euphemism in
   the game. Her attempt, written down by the only person who would write it
-  down. The putty shavings are still on the sill and a glazing pin is in her
+  down. The chips of old sealant are still on the sill and a roof clip is in her
   apron.
 - **Sheet 2** behind the logbook — the service stair, the storm door, the
   terrace.
@@ -142,7 +142,7 @@ only room with a living person in it who talks back — and the man you have
 spent four acts feeling sorry for.
 
 - **Stack Sheet 1 and Sheet 2.** The terrace is the conservatory's glass roof,
-  and the lantern light is set into it — so the only way into that room
+  and the glass roof is part of it — so the only way into that room
   without crossing the Long Room is down through the pane Austra had just
   loosened.
 - **The 1962 crew list**, and the one name on it still breathing.
@@ -195,7 +195,7 @@ You can be right about three of the four parts and still be wrong.
      still in them, the bottom pegged and plotted, and the hatch of the third
      lying flush in the sand with its dogs on the outside.
    - The **Corridor of Figures** carries one panel more than it is asked for:
-     she has painted a glazed lantern with a figure up a ladder at it, which is
+     she has painted a glass roof with a figure up a ladder at it, which is
      what she did at 23:10, in her own account, at eye height, uncommented.
    - **One Bulb, One Table** is Sunde's, not Rauch's, and what is laid out on
      the steel is the curtain cord, flat, with the lay crushed in two places a

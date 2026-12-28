@@ -186,7 +186,7 @@ describe('the people', () => {
     // Deliberately narrow: "a half share in a coastal barge" is how he began
     // and gives nothing away, while "three barges" is the crime.
     const GIVEAWAYS =
-      /scuttl|drowned|nine men|nine families|three barges|seacock|dogged|glazing pin|chalk|waiver|release|said nothing|could not/i;
+      /scuttl|drowned|nine men|nine families|three barges|seacock|dogged|pane loose|glass roof|chalk|waiver|release|said nothing|could not/i;
     for (const who of PEOPLE) {
       for (const line of CASE_NOTES[who].notes) {
         if (GIVEAWAYS.test(line.text)) {

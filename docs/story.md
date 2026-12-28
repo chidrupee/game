@@ -64,7 +64,7 @@ and the man who gets there first is the one who was never a victim at all.
 - **22:30** He announces the signing. Midnight, in the Long Room, witnessed.
 - **23:00** The power cuts. The house goes onto storm candles — one to a room,
   burning at a known rate.
-- **23:10** Austra unpins the lantern pane above his chair.
+- **23:10** Austra works loose a pane of the glass roof above his chair.
 - **23:15** Théodora doses the decanter.
 - **23:20** Ocampo waits on the service stair with a reason to be there and
   loses his nerve.
@@ -170,7 +170,7 @@ were abandoned, and every one of them left something behind.
 
 | | Who | What they did | Why it failed |
 |---|---|---|---|
-| 23:10 | **Austra** | Picked the putty out of the great lantern light over his wicker chair and drew the glazing pins, so the gale would bring forty pounds of glass down on a man who sat under it at eleven every night of his life | He was not in the chair. The pane came down at 00:05, into an empty seat — and the loose pane is how somebody else got in |
+| 23:10 | **Austra** | Took a ladder up onto the glass roof of the conservatory and worked one pane loose over his chair, so the gale would bring forty pounds of glass down on a man who sat under it at eleven every night of his life | He was not in the chair. The pane fell at 00:05, into an empty seat — and the loose pane is how somebody else got in |
 | 23:15 | **Théodora** | Dosed the decanter | He had stopped drinking a month ago, on Rauch's orders. The glass is still full |
 | — | **Rauch** | Swapped his heart tablets for chalk, a week ago | Slow. It had not worked yet, and now never will — but it is in him, and it will be found |
 | 23:20 | **Ocampo** | Waited on the service stair for a man with a stick and a bad heart to come down it | Lost his nerve, and left a cigarette end on the eighth step |
@@ -194,7 +194,7 @@ divers to the wrecks and a court to the question. **Auguste signing is the end
 of him** — the only man in the house for whom the signing is not profit or
 justice but a rope.
 
-At **23:35** he found the lantern pane loose above the conservatory — Austra
+At **23:35** he found a pane loose in the conservatory roof — Austra
 had unpinned it an hour earlier — lifted it out of its frame and lowered
 himself through on the terrace rail, which is nothing to a man who has spent
 forty years going down hatches on a rope. At **23:40** he

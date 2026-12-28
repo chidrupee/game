@@ -182,10 +182,10 @@ export const CASE_NOTES: Readonly<Record<PersonId, CaseNote>> = {
         'Her father was on the second barge. She came to work in the house of the man who had drowned him and she has kept his floors for thirty years.',
         needs: ['certificates'] },
       { text:
-        'She writes down everything she does. Thirty years of logbooks in her own notation, and the entry for eleven o’clock on the thirteenth, between the candles and the cellar bolt, reads: the lantern light attended to.',
+        'She writes down everything she does. Thirty years of logbooks in her own notation, and the entry for eleven o’clock on the thirteenth, between the candles and the cellar bolt, reads: the glass roof seen to.',
         needs: ['logbook'] },
       { text:
-        'Attending to the lantern light meant going up with a ladder, picking the putty out of the pane above his chair and drawing the glazing pins, so that a gale would bring forty pounds of glass down on a man who sat under it at eleven every night of his life.',
+        'Seeing to the glass roof meant going up a ladder with a knife and working one pane loose — the one over the chair he sat in at eleven every night of his life — so that the gale would bring forty pounds of glass down on him.',
         needs: ['attempt-austra'] },
       { text:
         'He was not in the chair. The pane came down at five past midnight into an empty seat. And the pane she loosened is how the man who did manage it got in, which she will never know and you do.',

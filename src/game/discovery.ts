@@ -250,7 +250,7 @@ export const SIGHTINGS: Readonly<Record<ClueId, Sighting>> = {
     clue: 'sheet-one',
     on: 'house-model',
     look: 'One painting on the long wall hangs a half inch out of true, and the wire behind it is slack where something has been pushed in against the plaster.',
-    take: 'Veyle Plans, Sheet 1: the ground floor, drawn to scale. The Long Room, the conservatory, the lily basin. No stair, no roof, no lantern — this is one of a pair and the other sheet is not behind this painting.',
+    take: 'Veyle Plans, Sheet 1: the ground floor, drawn to scale. The Long Room, the conservatory, the lily basin. No stair, no roof — this is one of a pair and the other sheet is not behind this painting.',
   },
   'claim-file': {
     clue: 'claim-file',
@@ -298,13 +298,13 @@ export const SIGHTINGS: Readonly<Record<ClueId, Sighting>> = {
     clue: 'logbook',
     on: 'tally',
     look: 'A long book, ruled in columns, filled top to bottom in marks rather than words. Thirty years of them on the shelf behind.',
-    take: 'You can read it now. Not accounts — the house. Candles at eleven. The cellar bolted at twenty past. And at eleven, between the two, in her own hand and her own notation: the lantern light attended to. She writes down everything she does, which is the one thing nobody in this house has understood about her.',
+    take: 'You can read it now. Not accounts — the house. Candles at eleven. The cellar bolted at twenty past. And at eleven, between the two, in her own hand and her own notation: the glass roof seen to. She writes down everything she does, which is the one thing nobody in this house has understood about her.',
   },
   'sheet-two': {
     clue: 'sheet-two',
     on: 'house-model',
     look: 'The logbook stands proud of the shelf, as if something flat were behind it.',
-    take: 'Veyle Plans, Sheet 2: the first floor and the roof. The service stair. The terrace — and the terrace is not a balcony, it is the flat roof of the conservatory, with a glazed lantern set into it. Lay this over the other sheet and the house stands up.',
+    take: 'Veyle Plans, Sheet 2: the first floor and the roof. The service stair. The terrace — and the terrace is not a balcony. It is the roof of the conservatory, and most of that roof is glass. You can stand on it, and you are standing over his head. Lay this over the other sheet and the house stands up.',
   },
   stub: {
     clue: 'stub',

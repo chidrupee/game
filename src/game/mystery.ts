@@ -17,7 +17,7 @@
  *   1. A finding must cite clues. The player cannot log a conclusion they have
  *      not earned, which is what stops a correct guess from being enterable.
  *   2. Clues gate other clues. You cannot read the logbook before you can read
- *      the chart marks, and you cannot know what the lantern is until the two
+ *      the chart marks, and you cannot know what the glass roof is until the two
  *      plan sheets are stacked.
  *
  * `mystery.test.ts` proves the result is solvable, that the chokepoints really
@@ -87,7 +87,7 @@ export const TRUTH: Readonly<Record<PersonId, Timeline>> = {
   auguste: {
     '22:40': 'long-room',
     '23:00': 'long-room',
-    '23:20': 'conservatory', // his chair, under the lantern, every night of his life
+    '23:20': 'conservatory', // his chair, under the glass roof, every night of his life
     '23:40': 'conservatory', // killed
     '00:00': 'conservatory',
     '00:20': 'conservatory', // found
@@ -118,7 +118,7 @@ export const TRUTH: Readonly<Record<PersonId, Timeline>> = {
   },
   austra: {
     '22:40': 'kitchen',
-    '23:00': 'terrace', // the lantern pane
+    '23:00': 'terrace', // the pane she worked loose
     '23:20': 'cellar', // the storm round, bolting
     '23:40': 'kitchen',
     '00:00': 'kitchen',
@@ -144,7 +144,7 @@ export const TRUTH: Readonly<Record<PersonId, Timeline>> = {
     '22:40': 'boathouse',
     '23:00': 'terrace',
     '23:20': 'terrace', // finds the pane unpinned
-    '23:40': 'conservatory', // down through the lantern
+    '23:40': 'conservatory', // down through the hole in the roof
     '00:00': 'terrace',
     '00:20': 'long-room',
   },
@@ -281,12 +281,12 @@ export interface Leak {
 export const LEAKS: readonly Leak[] = [
   {
     id: 'pin',
-    object: 'a glazing pin, bright, on the steel table',
+    object: 'a roof clip, bright, on the steel table',
     from: 'corridor',
     foundIn: 'bulb',
     slot: '23:00',
     narratorMentions: false,
-    proves: 'Sunde was at the lantern while Austra was drawing the pins out of it.',
+    proves: 'Sunde was on the glass roof while Austra was working the pane loose.',
   },
   {
     id: 'wax',
@@ -340,7 +340,7 @@ export const PLANT: Leak = {
  * is a cheat.
  */
 export const SIGHTLINES: readonly (readonly [LocationId, LocationId])[] = [
-  // The glazed lantern. This is the whole of the case.
+  // The glass roof. This is the whole of the case.
   ['terrace', 'conservatory'],
   // The foot of the stair opens on the conservatory passage.
   ['service-stair', 'conservatory'],
@@ -441,7 +441,7 @@ export const CLUES: Readonly<Record<ClueId, Clue>> = {
     room: 'soiree',
     requires: [],
     establishes:
-      'The ground floor: the Long Room, the conservatory, the lily basin. No stair, no roof, no lantern — those are on the other sheet.',
+      'The ground floor: the Long Room, the conservatory, the lily basin. No stair and no roof — those are on the other sheet.',
   },
   'claim-file': {
     id: 'claim-file',
@@ -501,7 +501,7 @@ export const CLUES: Readonly<Record<ClueId, Clue>> = {
     room: 'corridor',
     requires: [GLYPHS],
     establishes:
-      'Candles at 23:00, the cellar bolted at 23:20, and at 23:00, in her own hand, the lantern light attended to.',
+      'Candles at 23:00, the cellar bolted at 23:20, and at 23:00, in her own hand, the glass roof seen to.',
   },
   'sheet-two': {
     id: 'sheet-two',
@@ -509,7 +509,7 @@ export const CLUES: Readonly<Record<ClueId, Clue>> = {
     room: 'corridor',
     requires: [],
     establishes:
-      'The first floor and the roof: the service stair, the terrace, and the glazed lantern set into the conservatory ceiling.',
+      'The first floor and the roof: the service stair, and the terrace — which is the conservatory roof, and most of it is glass.',
   },
   stub: {
     id: 'stub',
@@ -579,7 +579,7 @@ export const ATTEMPTS: readonly Attempt[] = [
     slot: '23:00',
     where: 'terrace',
     method:
-      'Picked the putty out of the lantern light over his chair and drew the glazing pins, so the gale would bring forty pounds of glass down on him.',
+      'Worked a pane of the conservatory roof loose over his chair, so the gale would bring forty pounds of glass down on him.',
     failed:
       'He was not in the chair. The pane came down at five past midnight into an empty seat — and the pane she loosened is how somebody else got in.',
     finding: 'attempt-austra',
@@ -628,7 +628,7 @@ export const ATTEMPTS: readonly Attempt[] = [
     slot: '23:40',
     where: 'conservatory',
     method:
-      'Lifted the loosened pane out of the lantern, lowered himself in on the terrace rail, and drowned him in four inches of water in the lily basin.',
+      'Lifted the loosened pane out of the roof, lowered himself in on the terrace rail, and drowned him in four inches of water in the lily basin.',
     failed: '',
     finding: 'sunde-in-conservatory',
     succeeded: true,
@@ -724,8 +724,8 @@ export const FINDINGS: readonly Finding[] = [
   },
   {
     id: 'attempt-austra',
-    question: 'Account for the lantern.',
-    text: 'Austra drew the pins from the lantern pane at 23:00, so the gale would bring it down on him.',
+    question: 'Account for the glass roof.',
+    text: 'Austra worked a pane of the glass roof loose at 23:00, so the gale would bring it down on him.',
     proofs: [['logbook', 'sheet-two']],
     about: 'austra',
   },
@@ -763,7 +763,7 @@ export const FINDINGS: readonly Finding[] = [
   {
     id: 'the-way-in',
     question: 'Establish how anybody reached that room without crossing the Long Room.',
-    text: 'Down through the lantern, on the terrace rail, by way of the pane Austra had loosened.',
+    text: 'Down through the roof, on the terrace rail, by way of the pane Austra had loosened.',
     proofs: [['sheet-one', 'sheet-two']],
   },
   {
