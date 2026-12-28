@@ -19,7 +19,7 @@ import { isBuilt } from '@/three/built';
 import { GLYPH_LESSON, OBJECT_NAMES, ROOM_CHROME, SIGHTINGS, cluesOn } from '@/game/discovery';
 import { CASE_NOTES } from '@/game/people';
 import { useGame } from '@/game/store';
-import { Rule, SmallCaps } from './atoms';
+import { Rule, SmallCaps, Glossed } from './atoms';
 
 /**
  * three.js is 680 kB and only the rooms need it. Loading it lazily means the
@@ -88,7 +88,7 @@ export function Room({ room, hud: controls }: { room: RoomId; hud?: React.ReactN
       {/* Bottom centre: the caption card. Over the room, never beside it. */}
       {arrived ? (
         <Caption title={chrome.title}>
-          <p className="leading-relaxed">{chrome.arrival}</p>
+          <p className="leading-relaxed"><Glossed text={chrome.arrival} /></p>
           <p className="mt-3 text-sm italic opacity-80">{chrome.costume}</p>
         </Caption>
       ) : open !== null ? (
@@ -177,9 +177,9 @@ export function Sighting({
   if (isLesson) {
     return (
       <>
-        <p className="leading-relaxed">{GLYPH_LESSON.look}</p>
+        <p className="leading-relaxed"><Glossed text={GLYPH_LESSON.look} /></p>
         <Rule className="my-4" />
-        <p className="leading-relaxed">{GLYPH_LESSON.take}</p>
+        <p className="leading-relaxed"><Glossed text={GLYPH_LESSON.take} /></p>
         <p className="mt-3 text-xs smallcaps uppercase text-[var(--accent)]">
           You can read the notation
         </p>
@@ -203,11 +203,11 @@ export function Sighting({
         const gateOpen = CLUES[clue].requires.every((n) => held.includes(n));
         return (
           <div key={clue}>
-            <p className="leading-relaxed">{sighting.look}</p>
+            <p className="leading-relaxed"><Glossed text={sighting.look} /></p>
             {gateOpen ? (
               <>
                 <Rule className="my-4" />
-                <p className="leading-relaxed">{sighting.take}</p>
+                <p className="leading-relaxed"><Glossed text={sighting.take} /></p>
                 <p className="mt-3 text-xs smallcaps uppercase text-[var(--accent)]">
                   {held.includes(clue) ? `Taken — ${CLUES[clue].name}` : CLUES[clue].name}
                 </p>

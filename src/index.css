@@ -220,3 +220,24 @@
     animation: none;
   }
 }
+
+/* --------------------------------------------------------------- the gloss */
+
+/*
+ * A sea word with its meaning behind it.
+ *
+ * Dotted rather than solid, and in the room's own accent at low strength, so
+ * a paragraph with four of them in it still reads as a paragraph. The cursor
+ * is the real affordance: `help` is the one cursor that means "this will
+ * explain itself" and costs no ink at all.
+ */
+.gloss {
+  border-bottom: 1px dotted color-mix(in srgb, var(--accent) 70%, transparent);
+  cursor: help;
+  text-underline-offset: 3px;
+}
+
+.gloss:hover {
+  border-bottom-color: var(--accent);
+  color: var(--accent);
+}

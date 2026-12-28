@@ -1,6 +1,7 @@
 /** The small shared pieces. Nothing here knows anything about the mystery. */
 
 import type { ReactNode } from 'react';
+import { gloss } from '@/game/glossary';
 
 export function Rule({ className = '' }: { className?: string }) {
   return <div className={`rule ${className}`} />;
@@ -8,6 +9,37 @@ export function Rule({ className = '' }: { className?: string }) {
 
 export function SmallCaps({ children, className = '' }: { children: ReactNode; className?: string }) {
   return <span className={`smallcaps ${className}`}>{children}</span>;
+}
+
+/**
+ * A passage with the sea words explained in place.
+ *
+ * This game is built on a shipping fraud, and shipping has its own vocabulary:
+ * barges are scuttled by opening their seacocks, the men below are under a
+ * hatch that has been dogged from the deck side, and the knot that convicts
+ * the killer is a rolling hitch. A mystery whose solution turns on a word the
+ * player does not know is not a mystery, it is a vocabulary test.
+ *
+ * So each term is marked the first time it appears in a passage and says what
+ * it means when asked. `title` rather than a popover on purpose: it is the one
+ * tooltip that works on every browser, needs no layer, cannot be clipped by
+ * the caption's own scroll box, and is read aloud by a screen reader. The
+ * dotted underline is the whole of the invitation.
+ */
+export function Glossed({ text }: { text: string }) {
+  return (
+    <>
+      {gloss(text).map((run, i) =>
+        run.term ? (
+          <span key={i} className="gloss" title={`${run.term.word}: ${run.term.means}`}>
+            {run.text}
+          </span>
+        ) : (
+          <span key={i}>{run.text}</span>
+        ),
+      )}
+    </>
+  );
 }
 
 export function Button({

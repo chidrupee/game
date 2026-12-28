@@ -21,28 +21,14 @@
  */
 
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
-import { CARDS, CARD_BACK, CARD_CLOSE, CARD_DIR } from '@/game/cards';
+import { CARDS, CARD_BACK, CARD_CLOSE, CARD_DIR, PROLOGUE_BEATS } from '@/game/cards';
 import { Button } from './atoms';
 
 const Scene = lazy(() =>
   import('@/three/PrologueScene').then((m) => ({ default: m.PrologueScene })),
 );
 
-/**
- * What is said over the conservatory, in order.
- *
- * Each one names a thing that is on the screen while it is being said, and
- * every one of them is evidence the player will be asked about later. They
- * are written as observations rather than as narration: nobody is explaining
- * this room, the player is being walked round it.
- */
-const BEATS: readonly string[] = [
-  'Twenty past midnight. The causeway is under water and the telephone has been dead since ten.',
-  'Auguste Veyle is on the tiles of his own conservatory, face up, and his face is dry.',
-  'The lily basin is two yards from him. Four stones are off the rim and the lilies are crushed to one side.',
-  'There is one pane missing from the glass roof. It is lying face down in the chair he sits in every night of his life.',
-  'On the table: a storm candle, put out rather than burnt out — and the deed, squared to the edge, unsigned.',
-];
+const BEATS = PROLOGUE_BEATS;
 
 type Phase = 'scene' | 'cards' | 'close';
 

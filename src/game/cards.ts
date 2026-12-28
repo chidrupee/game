@@ -132,6 +132,26 @@ export const CARD_BACK = 'back.png';
 /** Where the files live. */
 export const CARD_DIR = '/cards/';
 
+/**
+ * What is said over the conservatory, in order, before the cards.
+ *
+ * Each one names a thing that is on the screen while it is being said, and
+ * every one of them is evidence the player will be asked about later. They are
+ * written as observations rather than as narration: nobody is explaining this
+ * room, the player is being walked round it.
+ *
+ * Here rather than in the component because it is content, and content is
+ * tested — the glossary has to know these words exist, and the spoiler guard
+ * has to be able to read them.
+ */
+export const PROLOGUE_BEATS: readonly string[] = [
+  'Twenty past midnight. The causeway is under water and the telephone has been dead since ten.',
+  'Auguste Veyle is on the tiles of his own conservatory, face up, and his face is dry.',
+  'The lily basin is two yards from him. Four stones are off the rim and the lilies are crushed to one side.',
+  'There is one pane missing from the glass roof. It is lying face down in the chair he sits in every night of his life.',
+  'On the table: a storm candle, put out rather than burnt out \u2014 and the deed, squared to the edge, unsigned.',
+] as const;
+
 /** The line the reading closes on. */
 export const CARD_CLOSE = 'Seven people, and not one of them wanted him to see morning.';
 
