@@ -172,7 +172,7 @@ function Deal({ index, turned, named }: { index: number; turned: boolean; named:
           />
         </div>
 
-        <div className="min-h-[13rem] flex-1 text-center sm:text-left">
+        <div className="min-h-[15rem] flex-1 text-center sm:text-left">
           <span
             className="smallcaps text-[0.6rem] uppercase"
             style={{ color: '#8fa6bb', opacity: turned ? 0.7 : 0, transition: 'opacity 700ms ease' }}

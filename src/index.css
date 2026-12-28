@@ -166,21 +166,27 @@
  * A card, and the turn.
  *
  * The slot keeps its size whether the card is face up or face down, so the
- * layout does not jump as the deal lands — the two images are the same 402 ×
- * 720 cut and the slot is sized to that ratio.
+ * layout does not jump as the deal lands — every card and the back are the
+ * same 143 × 245 cut off the contact sheet, and the slot is sized to that.
+ *
+ * The width is deliberately modest. A card carries about 143 pixels of real
+ * information across, so showing it at 240 CSS px is already a blow-up of
+ * nearly two, and on a 2× screen nearer four. Anything wider stops reading as
+ * a small card well reproduced and starts reading as a big card badly
+ * reproduced, which is the same pixels and a worse impression.
  *
  * The turn is a Y rotation with the perspective on the slot rather than on
  * the page, so one card rotating does not shear everything behind it.
  */
 .card-slot {
-  width: 15rem;
-  aspect-ratio: 402 / 720;
+  width: 13.5rem;
+  aspect-ratio: 143 / 245;
   perspective: 1100px;
 }
 
 @media (max-width: 640px) {
   .card-slot {
-    width: 10.5rem;
+    width: 10rem;
   }
 }
 
