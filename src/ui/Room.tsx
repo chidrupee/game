@@ -16,11 +16,12 @@
 import { Suspense, lazy, useState } from 'react';
 import { CLUES, GLYPHS, ROOM_NARRATOR, type ObjectId, type RoomId } from '@/game/mystery';
 import { isBuilt } from '@/three/built';
-import { GLYPH_LESSON, OBJECT_NAMES, ROOM_CHROME, SIGHTINGS, cluesOn } from '@/game/discovery';
+import { GLYPH_LESSON, ROOM_CHROME, cluesOn } from '@/game/discovery';
 import { CASE_NOTES } from '@/game/people';
 import { useGame, useOutstanding } from '@/game/store';
-import { Rule, SmallCaps, Glossed } from './atoms';
+import { Glossed, SmallCaps } from './atoms';
 import { Plate } from './Plate';
+import { Examine } from './Examine';
 
 /**
  * three.js is 680 kB and only the rooms need it. Loading it lazily means the
@@ -117,10 +118,6 @@ export function Room({ room, hud: controls }: { room: RoomId; hud?: React.ReactN
           <p className="leading-relaxed"><Glossed text={chrome.arrival} /></p>
           <p className="mt-3 text-sm italic opacity-80">{chrome.costume}</p>
         </Caption>
-      ) : open !== null ? (
-        <Caption title={OBJECT_NAMES[open][room]} onClose={() => setOpen(null)}>
-          <Sighting room={room} object={open} held={held} />
-        </Caption>
       ) : null}
 
       {marked.length > 0 ? (
@@ -140,6 +137,9 @@ export function Room({ room, hud: controls }: { room: RoomId; hud?: React.ReactN
       <RoomView room={room} onPick={(p) => onPick(p.pick, p.leakId, p.painting)}>
         {hud}
       </RoomView>
+      {open !== null ? (
+        <Examine room={room} object={open} held={held} onClose={() => setOpen(null)} />
+      ) : null}
       {plate ? <Plate file={plate} onClose={() => setPlate(null)} /> : null}
     </Suspense>
   );
@@ -186,67 +186,6 @@ function Caption({
         </div>
         <div className="mt-3">{children}</div>
       </div>
-    </div>
-  );
-}
-
-/** What one object says, and what it gives up once you can read it. */
-export function Sighting({
-  room,
-  object,
-  held,
-}: {
-  room: RoomId;
-  object: ObjectId;
-  held: readonly string[];
-}) {
-  const isLesson = object === GLYPH_LESSON.on && room === GLYPH_LESSON.room;
-  if (isLesson) {
-    return (
-      <>
-        <p className="leading-relaxed"><Glossed text={GLYPH_LESSON.look} /></p>
-        <Rule className="my-4" />
-        <p className="leading-relaxed"><Glossed text={GLYPH_LESSON.take} /></p>
-        <p className="mt-3 text-xs smallcaps uppercase text-[var(--accent)]">
-          You can read the notation
-        </p>
-      </>
-    );
-  }
-
-  const clues = cluesOn(room, object);
-  if (clues.length === 0) {
-    return (
-      <p className="leading-relaxed opacity-80">
-        Nothing in it. Which is worth knowing, in a room somebody built to be looked at.
-      </p>
-    );
-  }
-
-  return (
-    <div className="space-y-5">
-      {clues.map((clue) => {
-        const sighting = SIGHTINGS[clue];
-        const gateOpen = CLUES[clue].requires.every((n) => held.includes(n));
-        return (
-          <div key={clue}>
-            <p className="leading-relaxed"><Glossed text={sighting.look} /></p>
-            {gateOpen ? (
-              <>
-                <Rule className="my-4" />
-                <p className="leading-relaxed"><Glossed text={sighting.take} /></p>
-                <p className="mt-3 text-xs smallcaps uppercase text-[var(--accent)]">
-                  {held.includes(clue) ? `Taken — ${CLUES[clue].name}` : CLUES[clue].name}
-                </p>
-              </>
-            ) : (
-              <p className="mt-3 text-sm italic opacity-70">
-                You can see there is something here and you cannot make it mean anything yet.
-              </p>
-            )}
-          </div>
-        );
-      })}
     </div>
   );
 }
