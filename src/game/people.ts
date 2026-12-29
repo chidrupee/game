@@ -86,7 +86,7 @@ export const CASE_NOTES: Readonly<Record<PersonId, CaseNote>> = {
 
   theodora: {
     id: 'theodora',
-    name: 'Theodora Veyle',
+    name: 'Théodora Veyle',
     short: 'Theodora',
     standing: 'His wife',
     age: 51,

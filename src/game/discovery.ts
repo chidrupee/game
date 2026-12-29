@@ -71,7 +71,7 @@ export const ROOM_CHROME: Readonly<Record<RoomId, RoomChrome>> = {
   hall: {
     id: 'hall',
     title: 'The Hall of the Nine',
-    place: 'Theodora’s account',
+    place: 'Théodora’s account',
     arrival:
       'Black marble veined gold, and a fountain running into a basin with no outlet you can see. Nine paintings, each the size of a door, each one a god, each lit from below by its own brass lamp and named on a brass plate under it. Nothing else in the hall is lit at all. The air tastes of wet stone and coins.',
     costume: 'Something heavier than you arrived in. Gold at the cuff. It fits exactly.',
@@ -255,7 +255,7 @@ export const SIGHTINGS: Readonly<Record<ClueId, Sighting>> = {
   'claim-file': {
     clue: 'claim-file',
     on: 'record',
-    look: 'A bound file in the base of the fountain plinth, kept somewhere nobody would look because nobody looks at a plinth.',
+    look: 'At the far end of the hall, low on the wall under the great painting, a panel of letters cut into the stone: a sum, and the year it was paid.',
     take: 'Three hulls, one claim, four times their worth, paid in full in the spring of 1962. The correspondence is addressed to the owner and answered in her hand throughout, and the final letter thanks her for her patience.',
   },
   certificates: {
@@ -267,13 +267,13 @@ export const SIGHTINGS: Readonly<Record<ClueId, Sighting>> = {
   'fee-ledger': {
     clue: 'fee-ledger',
     on: 'table',
-    look: 'A doctor’s day-book, old, with a newer hand filling the blank pages at the back.',
+    look: 'On the offering slab, where a gift would be laid, somebody has left a doctor’s day-book, old, open at the blank pages at the back.',
     take: 'What the nine signatures were worth, entered as a consultancy and paid across four quarters. The sum is written out twice, which is what a man does when he wants to be sure of a figure he will never discuss.',
   },
   tablets: {
     clue: 'tablets',
     on: 'vessel',
-    look: 'A brown bottle standing among the glasses where it does not belong, dispensed a week ago.',
+    look: 'Lying in the fountain basin under a hand’s depth of water, a brown bottle, dispensed a week ago, that nobody has fished out.',
     take: 'Chalk. Pressed, scored and weighed to pass for the real thing, and a week of doses gone from it. The real tablets are not in this house. A week of chalk will not kill a man tonight, but it is in him, and a post-mortem reads a heart as easily as a page.',
   },
   survey: {
@@ -291,7 +291,7 @@ export const SIGHTINGS: Readonly<Record<ClueId, Sighting>> = {
   knife: {
     clue: 'knife',
     on: 'seat-for-two',
-    look: 'Pushed down the side of the seat, where somebody has sat for a long time with something they did not want to be holding.',
+    look: 'Wedged down in the gap between the two bitts, where somebody sat a long time with something they did not want to be holding.',
     take: 'A fisherman’s knife, forty years old, with a name scratched into the scale that also appears on the crew list. The edge has been put on it recently and nothing has been cut with it. The sheath is not here; it is in a room on the other side of the house.',
   },
   logbook: {
@@ -309,13 +309,13 @@ export const SIGHTINGS: Readonly<Record<ClueId, Sighting>> = {
   stub: {
     clue: 'stub',
     on: 'ground',
-    look: 'On the eighth step of the service stair, trodden into the angle where the tread meets the riser.',
+    look: 'Where the painted flagstones run up into a flight of steps, the eighth stone from the bottom has something small and dark trodden into the angle of it.',
     take: 'Smoked to the cork and stood on. Not dropped in passing — a man does not get a cigarette that far down while walking. Somebody stood on this step long enough to finish one, and the eighth step is where the stair turns and you cannot be seen from either end.',
   },
   cord: {
     clue: 'cord',
     on: 'drape',
-    look: 'One of the curtain cords is off its hook, coiled on the floor in a seaman’s flat coil rather than looped back the way the house keeps them.',
+    look: 'Among the painted linen the figures are carrying, one length is not linen at all — a cord, laid out on the ground in a flat coil, which is not how this house keeps them.',
     take: 'Cast off and coiled, and still holding the memory of a knot — the lay is crushed flat in two places about a foot apart, the way rope sets when it has taken a heavy load and been cast off wet. Whatever this held, it held once, and hard, and not for long.',
   },
   'crew-list': {
