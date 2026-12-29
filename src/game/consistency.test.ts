@@ -216,6 +216,54 @@ describe('the attempts and the solution agree', () => {
   });
 });
 
+describe('the ending tells this story', () => {
+  /**
+   * The ending is the one screen nobody reaches by accident. It is reached
+   * after an accusation, which is reached after the whole case — so a
+   * playthrough that stops short of it never sees it, and a rewrite that
+   * forgets it leaves the payoff of the game describing a different crime.
+   *
+   * That is exactly what happened. For four story versions the correct ending
+   * congratulated the player and then told them, in six paragraphs, that
+   * Théodora did it with a safe and a gold token.
+   *
+   * So: the prose that states the solution has to name the person who did it,
+   * the place, and the hour, and must not name the people who did not.
+   */
+  it('names the killer, the place and the hour, and no other culprit', async () => {
+    const source: string = await import('node:fs').then((fs) =>
+      fs.readFileSync(new URL('../ui/Ending.tsx', import.meta.url), 'utf8'),
+    );
+    const killer = CASE_NOTES[SOLUTION.who];
+
+    expect(source, 'the ending does not name the killer').toContain(killer.name);
+    expect(source, 'the ending does not say where').toContain(SOLUTION.where);
+    // Either the hour itself or the constant that holds it. Referring to
+    // HOUR_OF_DEATH is better than writing 23:40 into prose, so the check
+    // must not push the file the wrong way to satisfy itself.
+    expect(
+      source.includes(SOLUTION.when) || source.includes('HOUR_OF_DEATH'),
+      'the ending does not say when',
+    ).toBe(true);
+
+    // Nobody else may be described as having done it. Named in passing is
+    // fine — six of them tried — so this looks for the claim, not the name.
+    for (const who of SUSPECTS) {
+      if (who === SOLUTION.who) continue;
+      const name = CASE_NOTES[who].name;
+      const didIt = new RegExp(`${name}[^.]{0,80}\\b(killed|murdered|did it|was the one)`, 'i');
+      expect(didIt.test(source), `the ending says ${name} did it`).toBe(false);
+    }
+  });
+
+  it('does not still be called by the old name', async () => {
+    const source: string = await import('node:fs').then((fs) =>
+      fs.readFileSync(new URL('../ui/Ending.tsx', import.meta.url), 'utf8'),
+    );
+    expect(source).not.toMatch(/The Unobserved Hour/);
+  });
+});
+
 describe('every finding can be reached', () => {
   it('asks for clues that exist', () => {
     for (const finding of FINDINGS) {

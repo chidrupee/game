@@ -11,19 +11,34 @@
  * who walked out of it.
  */
 
-import { CLUES, FINDINGS, HOUR_OF_DEATH, SOLUTION, type ClueId } from '@/game/mystery';
+import { CLUES, CLUE_IDS, FINDINGS, HOUR_OF_DEATH, SOLUTION, type ClueId } from '@/game/mystery';
 import { PLACE_NAMES } from '@/game/discovery';
 import { CASE_NOTES } from '@/game/people';
 import { blots, heldClues, provenIds, useGame } from '@/game/store';
 import { Panel, Rule, SmallCaps } from './atoms';
 
+/**
+ * What actually happened, told straight.
+ *
+ * This was six paragraphs about a gold token, a safe dial heard through a
+ * floor register, and Théodora in the conservatory at twenty to twelve — the
+ * ending of a different game, left behind by the rewrite and still being
+ * printed as the payoff of this one. A player who solved Nine Fathoms
+ * correctly was congratulated and then told the solution to something else.
+ *
+ * It is the hour as the house actually ran it now. All seven tried; one
+ * worked. The order matters, because six of these people spend the game being
+ * suspected of the thing the seventh did while they were failing at it.
+ */
 const TRUTH_OF_IT: readonly string[] = [
-  'Theodora Veyle left the drawing room at twenty past ten, went up the service stair, and passed the open study door, where Dr Rauch was standing at the desk with the safe open. Neither of them has ever mentioned seeing the other, which is the only thing in this house the two of them agreed on without discussing.',
-  'At eleven o’clock Austra Belrose lit the conservatory candle, drew the bolt on the bonded cellar from the stair side with Nestor Ocampo inside it counting stock, and went up to turn down the beds. Through the floor register of Auguste’s room she heard the dial of the safe turning, four feet below her, and wrote it down as she writes everything down.',
-  'At twenty to twelve Theodora went into the conservatory, where her husband was sitting under the glass, beside the candle Austra had lit at eleven. He had seven months left and had told her none of it. She had read the will eleven days before and told him none of that. Neither of them said what they knew. It took very little time.',
-  'The candle went out rather than burnt down, which is how the hour is known.',
-  'She came back along the passage at the foot of the stair and did not see the housekeeper coming down it. Austra saw her, and saw the gold token she must have dropped going in, and went back to the kitchen and wrote the slot down, as she has written every slot for thirty-one years. Then she struck it out.',
-  'She did it because four winters ago her hands failed her for a month, and Theodora kept her on and quietly did her work and told nobody. Austra does not know about the barges. She has never seen a company record. She was being loyal to the only person in the house who was ever kind to her, and it is the single thing that destroyed the perfect plan, because a struck-out line is not an absence. It is a record of a decision.',
+  'At ten o’clock the gale took the telephone line and the causeway went under. Nobody could leave and nobody could be sent for. At half past Auguste told the table he would sign at midnight, and let them believe it was a reckoning. It was a deed of release: a payment to each of the nine families against a waiver of every claim arising out of 1962, for ever, with the fraud recited in a sealed schedule that no court would ever see. Four of the seven are named in that schedule. Three of them needed it never signed.',
+  'At eleven the power failed and the house went onto storm candles, one to a room, burning at a known rate — which is why the hour of his death can be known at all. Nestor Ocampo, who drafted the deed and had been quietly taking from the estate for six years, left the engrossed copy where Maren Lindqvist would read it. He wanted the signing stopped and would rather a surveyor did it than an auditor found him. She read it. She told Austra. Austra told Moreau.',
+  'At ten past eleven Austra Belrose took a ladder up onto the glass roof of the conservatory and worked one pane loose over the wicker chair he sat in at eleven every night of his life. Her father was on the second barge. She had waited thirty years for his name on that paper and wanted him alive to sign it — and she wanted him dead the moment she learned that signing closed the question for ever.',
+  'At a quarter past, Théodora doused the decanter. He had stopped drinking a month before on his doctor’s orders and she did not know. At twenty past, Ocampo stood on the eighth step of the service stair waiting for a man with a stick and a bad heart, and lost his nerve, and smoked a cigarette to the cork while he lost it. At half past, Maren went down with her grandfather’s knife and could not, and carried it away again, and left the sheath.',
+  'At twenty-five to twelve Halvard Sunde came out onto the terrace, which is the conservatory roof, and found a pane sitting loose in its frame. He is a bosun and has spent forty years going down holes on a rope. He lifted it out, made the curtain cord fast to the terrace rail, and lowered himself through.',
+  'At twenty to twelve he drowned Auguste Veyle in four inches of water in the lily basin. Then he lifted him clear — two hundred and twenty pounds of dead man, alone, on the cord — laid him out dry-faced on the tiles two yards away, and pinched out the candle so that nobody standing on the glass above could see down.',
+  'He did it because he is the ninth man. In 1962 he opened the seacocks on the third barge himself, for a share, and came up because he was the one who knew when to; the eight who did not come up were under a hatch he dogged shut from the deck side. He has lived thirty years on the money and the sympathy. Maren’s survey says the seacocks were opened from inside, and the signing would have brought divers to the wrecks and a court to the question. He was the only person in that house for whom midnight was not profit and not justice. It was a rope.',
+  'At ten to twelve Father Sébastien Moreau walked into the conservatory, saw him on the tiles, and said nothing to anybody for half an hour. At five past midnight the pane Austra had loosened came down into an empty chair, twenty-five minutes too late to matter. At twenty past, the body was found, and the deed on the table was unsigned.',
 ];
 
 export function Ending() {
@@ -45,7 +60,7 @@ export function Ending() {
         {right ? 'The case holds' : 'The case does not hold'}
       </SmallCaps>
       <h1 className="mt-2 text-4xl font-light tracking-wide">
-        {right ? 'The Unobserved Hour' : `You named ${named.short}`}
+        {right ? 'Nine Fathoms' : `You named ${named.short}`}
       </h1>
       <Rule className="my-7" />
 
@@ -70,19 +85,21 @@ export function Ending() {
       <p className="text-[1.05rem] leading-relaxed">
         {right ? (
           <>
-            Her motive was never the money and never a man. It was that he was closing the company
-            she built, scrubbing her name out of twenty-two years of records so that nobody could
-            ever prosecute her for the nine, and dying inside the year. He was protecting her, and
-            the protection erased her. She killed the only person alive who knew she had made any
-            of it, and then wrote the sentence that convicts her into nobody&rsquo;s hands but a
-            housekeeper&rsquo;s.
+            He gave himself away three times, and only the third is his alone. He drowned, and he
+            was dry, so he was moved. Four stones were off the rim of the basin and the lilies were
+            crushed to one side, so you know where he was moved from. And to shift him out of it by
+            himself Sunde made the curtain cord fast with a rolling hitch — a knot for hauling a
+            load along a spar, which no lawyer, priest, doctor, widow or housekeeper in this house
+            ties by accident. He cast it off afterwards. He did not think about the rope keeping
+            the shape of it.
           </>
         ) : (
           <>
-            Theodora Veyle was in the conservatory at {HOUR_OF_DEATH}. The case against her rested
-            on a line in a housekeeper&rsquo;s ledger that was written and then struck out, and on
-            a gold token lying in the scene that line described. You had both of those, or you
-            could have.
+            Halvard Sunde was in the conservatory at {HOUR_OF_DEATH}, and he is the only person in
+            the house who could have got into it: the way in was a loosened pane four metres up and
+            a rope off the terrace rail. The case rested on water that was in him and not on him, on
+            four stones off the rim of a basin, and on the knot the cord was still holding the shape
+            of. You had all three of those, or you could have.
           </>
         )}
       </p>
@@ -95,8 +112,8 @@ export function Ending() {
           {CLUES[accusation.provenBy].name.toLowerCase()}.
         </p>
         <p className="mt-2 text-sm opacity-60">
-          {proven.size} findings proven &middot; {heldClues({ held }).size} of 16 clues found
-          &middot; {blots({ diary })} blots
+          {proven.size} findings proven &middot; {heldClues({ held }).size} of {CLUE_IDS.length}{' '}
+          clues found &middot; {blots({ diary })} blots
         </p>
         {unproven.length > 0 ? (
           <>
