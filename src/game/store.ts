@@ -132,6 +132,54 @@ const FRESH: GameState = {
   seenPrologue: false,
 };
 
+/**
+ * Make a loaded save safe to render.
+ *
+ * A save is untrusted input: it lives in the player's own browser, it survives
+ * every rename this game has been through, and it can be edited by hand.
+ * `version` catches a save of a *different shape*; it does not catch a save of
+ * the right shape holding a room that no longer exists.
+ *
+ * One of those took the whole game down. `room` was read straight into
+ * `ROOM_CHROME[room]`, which was undefined, and the app threw on first render:
+ * a white screen, on every reload, with no way back short of knowing to clear
+ * site data. An end-to-end run found it by loading a save naming a room from
+ * an older version of the house.
+ *
+ * So anything used as a key is checked, and a save that fails a check is
+ * corrected rather than honoured. The player keeps their clues and their
+ * diary; they merely start in the hall.
+ *
+ * Pure, and exported, so it can be tested without a browser.
+ */
+export function repairSave(persisted: unknown): GameState {
+  const saved = (persisted ?? {}) as Partial<GameState>;
+
+  // Anything used as a key into a table is checked against the real list.
+  const room = ROOMS.includes(saved.room as RoomId) ? (saved.room as RoomId) : FRESH.room;
+  const visited = (saved.visited ?? FRESH.visited).filter((r) => ROOMS.includes(r));
+
+  // Written out field by field rather than spread, so that every value the
+  // game will run on has been looked at once, on purpose, in one place. A
+  // spread of a partial save silently carries `undefined` into a field the
+  // rest of the code has been told is always an array.
+  return {
+    room,
+    // A room that is not real is not a room you can be standing in.
+    inHub: saved.room === room ? (saved.inHub ?? true) : true,
+    visited: visited.length > 0 ? visited : FRESH.visited,
+    examined: saved.examined ?? FRESH.examined,
+    held: saved.held ?? FRESH.held,
+    marked: saved.marked ?? FRESH.marked,
+    heard: saved.heard ?? FRESH.heard,
+    diary: saved.diary ?? FRESH.diary,
+    accusation: saved.accusation ?? FRESH.accusation,
+    outcome: saved.outcome ?? FRESH.outcome,
+    started: saved.started ?? FRESH.started,
+    seenPrologue: saved.seenPrologue ?? FRESH.seenPrologue,
+  };
+}
+
 /** Bump on any shape change. Saves from older versions are discarded. */
 export const SAVE_VERSION = 4;
 const SAVE_KEY = 'veyle.case';
@@ -280,6 +328,22 @@ export const useGame = create<GameState & GameActions>()(
       }),
       // No repair. A save from another shape of the game starts over.
       migrate: () => FRESH,
+      /**
+       * A save is untrusted input.
+       *
+       * It lives in the player's own browser, it survives renames, and it can
+       * be edited by hand. `version` catches a *different shape* of the game;
+       * it does not catch a save of the right shape holding a room that no
+       * longer exists. One of those took the whole game down: `room` was read
+       * straight into `ROOM_CHROME[room]`, which was undefined, and the app
+       * threw on the first render — a white screen, on every reload, with no
+       * way back short of knowing to clear site data.
+       *
+       * So anything that is used as a key is checked here, and a save that
+       * fails a check is corrected rather than honoured. The player keeps
+       * their clues and their diary; they merely start in the hall.
+       */
+      merge: (persisted, current) => ({ ...current, ...repairSave(persisted) }),
     },
   ),
 );
